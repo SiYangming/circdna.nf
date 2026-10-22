@@ -52,6 +52,20 @@
                 ],
                 "help_text": "Optional raw BAM input for long-read (PacBio/ONT) samples when entrypoint is subreads or hifi_bam."
             },
+            "bam": {
+                "errorMessage": "BAM file cannot contain spaces and must have extension '.bam'",
+                "anyOf": [
+                    {
+                        "type": "string",
+                        "pattern": "^\\S+\\.bam$"
+                    },
+                    {
+                        "type": "string",
+                        "maxLength": 0
+                    }
+                ],
+                "help_text": "Short-read BAM input when --input_format BAM (sample,bam samplesheet)."
+            },
             "entrypoint": {
                 "type": "string",
                 "enum": ["cleaned_fastq", "raw_fastq", "subreads", "hifi_bam"],
@@ -88,10 +102,10 @@
                 "help_text": "Study grouping key (e.g. bioproject). Used by ECCsplorer clu joins (only illumina circleseq ⋈ illumina wgs with the same pair) and kept for downstream eccdna.smk."
             },
             "concatemer": {
-                "type": "string",
-                "enum": ["true", "false"],
+                "type": ["boolean", "string"],
+                "enum": [true, false, "true", "false"],
                 "errorMessage": "Concatemer must be true or false",
-                "help_text": "Long-read RCA only. true → TideHunter unit/asm runs; false (linearized RCA / T7 debranching) → TideHunter skipped."
+                "help_text": "Long-read RCA only. true → TideHunter unit/asm runs; false (linearized RCA / T7 debranching) → TideHunter skipped. Accepts boolean or string because CSV parsers may coerce unquoted true/false."
             },
             "read_type": {
                 "type": "string",
