@@ -3,6 +3,12 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- **`keep_duplicates=true` stays the default after a caller-level check.** Beta vulgaris `ERR6004146` (42.9% duplicates) was re-called from the existing marked BAM with `0x400` reads removed. CIRCexplorer2 and CircleFinder kept about 96% of calls within 20 bp; the calls that disappeared were mostly support 1. find_circ coordinates were unchanged, including 2 bp and ≥1 Mb intervals. Recorded in `docs/output.md`.
+
 ## v4.7.10 - [2026-10-21]
 
 ### `Added`

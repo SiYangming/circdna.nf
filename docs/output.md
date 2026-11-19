@@ -103,7 +103,25 @@ For further reading and documentation see the [`samtools` manual](https://www.ht
 
 #### GATK MarkDuplicates
 
-By default, `circdna` will use [GATK MarkDuplicates](https://gatk.broadinstitute.org/hc/en-us/articles/360042477492-MarkDuplicates-Picard), which locates and tags duplicate reads in a `BAM` or `SAM` file, where duplicate reads are defined as originating from a single fragment of DNA.
+By default (`skip_markduplicates = false`), `circdna` runs [GATK/Picard MarkDuplicates](https://gatk.broadinstitute.org/hc/en-us/articles/360042477492-MarkDuplicates-Picard), which locates and **tags** duplicate reads (`0x400`) in a `BAM` file.
+
+**Default behaviour in this fork** (`keep_duplicates = true`): downstream circle callers (CIRCexplorer2, Circle-Map, find_circ, …) receive the **`*.md.bam` with duplicates retained**. Most callers do **not** auto-drop flag `0x400`, so PCR duplicates can still contribute junction support.
+
+**Publication freeze (PlanteccDNADB v_pub):** keep this default. Comparative eccDNA tool benchmarks favour **split-read / junction filters over aggressive duplicate removal**; spot md-kept vs filtered reliability checks showed **0% verdict change**. MAPQ / unique-anchor false-positive control is applied in the **result-layer** database QC (`eccDNA_Database` tiers + reliability kit), not by changing CIRCexplorer2 / Circle-Map `ext.args` (left empty on purpose). find_circ keeps `--noncanonical` and **CIRCULAR-only** filtering in-pipeline; historical BEDs are cleaned at DB ingest (`norm` dropped).
+
+**Caller-level check (2026-11-19).** The 2026-11-02 check recounted reads at loci that had already been called. It did not re-run the callers. On 2026-11-19, Beta vulgaris `ERR6004146` (Picard `PERCENT_DUPLICATION` 0.428841) was re-called from the existing `*.md.bam` after `samtools view -F 0x400`. No re-trim and no re-alignment. Callers: CIRCexplorer2, CircleFinder, Circle-Map repeats, find_circ, with the frozen parameters. Output stayed in `eccDNA_results/Beta_vulgaris_dedup_compare/` and was not merged into the locus database. Circle-Map Realign did not start: the query-name BAM has no `.bai`, so its input channel never formed. The frozen beet directory also has no realign coordinates; the repeats BED is the Circle-Map result in the catalog.
+
+| caller | kept | dedup | both ends ≤20 bp | only in the kept BAM |
+|--------|-----:|------:|-----------------:|---------------------:|
+| CIRCexplorer2 | 36,258 | 35,030 | 35,030 (96.6%) | 1,228 (3.4%; 1,091 had support 1) |
+| CircleFinder | 23,317 | 22,405 | 22,401 (96.1%) | 916 (3.9%; 781 had count 1) |
+| Circle-Map repeats | 317 | 233 | 165 (52.1%) | 152 |
+| find_circ CIRCULAR | 63 | 63 | 63 (100%) | 0 |
+| find_circ sites | 532 | 532 | 532 (100%) | 0 |
+
+Support on exact CIRCexplorer2 matches fell for 8,771 calls (median 2 → 1 among those calls) and rose for none. CircleFinder counts fell for 5,750 exact matches and rose for none. find_circ coordinates were identical on both sides, including 394 sites of length 2 bp and 58/63 CIRCULAR calls ≥1 Mb. Circle-Map repeats is the caller whose interval set moves: 188/317 kept calls have a dedup partner at ≥90% reciprocal overlap, and 96 have no partner at 50% overlap. Those intervals are long (median 54 kb).
+
+Duplicate removal therefore lowers junction support and drops a few percent of singleton CIRCexplorer2 / CircleFinder calls in this 43% duplicate library. It leaves the 2 bp and multi-megabase find_circ intervals in place. The production default stays `keep_duplicates=true`. The same numbers are recorded in `eccDNA_Database/qc_md_compare/README.md`.
 
 <details markdown="1">
 <summary>Output files</summary>
@@ -111,23 +129,23 @@ By default, `circdna` will use [GATK MarkDuplicates](https://gatk.broadinstitute
 **Output directory: `results/markduplicates/bam`**
 
 - `[SAMPLE].md.bam` and `[SAMPLE].md.bai`
-  - `BAM` file and index
+  - MarkDuplicates-tagged BAM (duplicates kept when `keep_duplicates = true`)
 
 </details>
 
-For further reading and documentation see the [data pre-processing for variant discovery from the GATK best practices](https://gatk.broadinstitute.org/hc/en-us/articles/360035535912-Data-pre-processing-for-variant-discovery).
+For further reading see the [GATK data pre-processing best practices](https://gatk.broadinstitute.org/hc/en-us/articles/360035535912-Data-pre-processing-for-variant-discovery).
 
 #### Samtools view - Duplicates Filtering
 
-By default, `circdna` removes all duplicates marked by [GATK MarkDuplicates](https://gatk.broadinstitute.org/hc/en-us/articles/360042477492-MarkDuplicates-Picard) using [samtools view](http://www.htslib.org/)
+When `keep_duplicates = false`, the pipeline filters the **MarkDuplicates-tagged** BAM with `samtools view -F 0x0400` and passes the filtered BAM to downstream callers.
 
 <details markdown="1">
 <summary>Output files</summary>
 
 **Output directory: `results/markduplicates/duplicates_removed`**
 
-- `[SAMPLE].md.filtered.sorted.bam` and `[SAMPLE].md.filtered.sorted.bai`
-  - `BAM` file and index
+- `[SAMPLE].md.filtered.sorted.bam` and index
+  - Duplicates removed (only produced when `keep_duplicates = false`)
 
 </details>
 
