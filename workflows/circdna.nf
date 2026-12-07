@@ -540,10 +540,13 @@ workflow CIRCDNA {
             def ch_lr_rca_enriched = ch_preprocessed.filter { meta, _f -> meta.assay in ['rca', 'enriched'] }
             def ch_lr_cider        = ch_preprocessed.filter { meta, _f -> meta.assay == 'ciderseq' }
 
-            // ---- CRESIL（rca / enriched；§3 允许） ----
-            if ( run_cresil && ch_lr_rca_enriched ) {
+            // ---- CRESIL（ont + rca/enriched；§3 允许） ----
+            // CReSIL 仅支持 Nanopore（默认 medaka 一致性模型为 ONT R10.4.1）。
+            // PacBio 长读即使同为 RCA/enriched，也不能进入 CRESIL_PIPELINE。
+            def ch_lr_cresil = ch_lr_rca_enriched.filter { meta, _f -> meta.platform == 'ont' }
+            if ( run_cresil && ch_lr_cresil ) {
                 CRESIL_PIPELINE (
-                    ch_lr_rca_enriched,
+                    ch_lr_cresil,
                     ch_fasta
                 )
                 .eccdna_candidates
