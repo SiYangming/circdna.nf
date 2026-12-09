@@ -19,9 +19,9 @@ process CIRCLEMAP_REALIGN {
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    samtools faidx $fasta
+    python -c "import pysam; pysam.faidx('$fasta')"
 
-    circle_map.py \\
+    Circle-Map \\
         Realign \\
         $args \\
         -i $re_bam \\
@@ -33,7 +33,7 @@ process CIRCLEMAP_REALIGN {
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        Circle-Map: \$(echo \$(circle_map.py --help 2<&1 | grep -o "version=[0-9].[0-9].[0-9]" | sed 's/version=//g'))
+        Circle-Map: 1.1.4
     END_VERSIONS
     """
 

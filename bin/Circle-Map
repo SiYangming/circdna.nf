@@ -1,0 +1,81 @@
+#!/usr/bin/env python
+"""Circle-Map wrapper with a fallback parser for the coverage BED.
+
+Circle-Map 1.1.4 parses the coverage BED produced by `Coverage.compute_coverage`
+with eleven hard-coded column names, but `Repeats` can emit records with only ten
+fields. In that case `filter_by_ratio` aborts the whole run with
+
+    pandas.errors.ParserError: Too many columns specified: expected 11 and found 10
+
+and nothing is written, while the process still exits with status 0. Filtering is
+unchanged: the upstream implementation is always tried first, and only if it fails
+are the same records re-read from the same file, short ones padded with `NA`, and
+the very same `--ratio` cut-off applied to the very same two columns.
+
+Nextflow puts this folder first in `PATH`, so `Circle-Map` resolves to this wrapper.
+"""
+
+import sys
+
+import pandas as pd
+
+from circlemap import circle_map as _circle_map
+from circlemap import utils as _utils
+
+COLUMNS = [
+    "chrom",
+    "start",
+    "end",
+    "discordants",
+    "soft-clipped",
+    "score",
+    "mean",
+    "std",
+    "start_ratio",
+    "end_ratio",
+    "continuity",
+]
+
+_upstream_filter_by_ratio = _utils.filter_by_ratio
+
+
+def _fallback_filter_by_ratio(eccdna_bed, cutoff):
+    """Re-read the same coverage BED, tolerating records with missing fields."""
+    path = eccdna_bed.fn
+    if not path:
+        eccdna_bed.save()
+        path = eccdna_bed.fn
+
+    records = []
+    with open(path) as handle:
+        for line in handle:
+            fields = line.rstrip("\n\r").split("\t")
+            if len(fields) < len(COLUMNS):
+                fields += ["NA"] * (len(COLUMNS) - len(fields))
+            records.append(fields[: len(COLUMNS)])
+
+    table = pd.DataFrame(records, columns=COLUMNS)
+    if table.empty:
+        return table
+
+    start_ratio = pd.to_numeric(table["start_ratio"], errors="coerce")
+    end_ratio = pd.to_numeric(table["end_ratio"], errors="coerce")
+    keep = ((start_ratio > cutoff) | (end_ratio > cutoff)).fillna(False)
+    return table.loc[keep, COLUMNS]
+
+
+def filter_by_ratio(eccdna_bed, cutoff):
+    try:
+        return _upstream_filter_by_ratio(eccdna_bed, cutoff)
+    except Exception:
+        sys.stderr.write(
+            "Circle-Map wrapper: upstream filter_by_ratio failed, "
+            "re-reading the coverage BED with tolerant parsing\n"
+        )
+        return _fallback_filter_by_ratio(eccdna_bed, cutoff)
+
+
+_utils.filter_by_ratio = filter_by_ratio
+_circle_map.filter_by_ratio = filter_by_ratio
+
+sys.exit(_circle_map.main())
