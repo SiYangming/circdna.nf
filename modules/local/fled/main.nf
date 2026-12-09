@@ -11,6 +11,8 @@ process FLED {
 
     output:
     tuple val(meta), path("${task.ext.prefix ?: meta.id}.fled_junctions.txt"), emit: junctions
+    tuple val(meta), path("${task.ext.prefix ?: meta.id}.DiGraph.OnesegJunction.out"), emit: oneseg_out
+    tuple val(meta), path("${task.ext.prefix ?: meta.id}.DiGraph.MulsegFullJunction.out"), emit: mulseg_out
     tuple val(meta), path("${task.ext.prefix ?: meta.id}.DiGraph.*Junction.fa"), emit: sequences
     path "versions.yml", emit: versions
 
@@ -49,8 +51,11 @@ process FLED {
         -t ${task.cpus} \\
         $args
 
+    # Ensure both raw junction tables exist (empty when FLED produced none) so
+    # they are always published and the output: declarations are satisfied.
+    [ -f ${prefix}.DiGraph.OnesegJunction.out ]    || touch ${prefix}.DiGraph.OnesegJunction.out
+    [ -f ${prefix}.DiGraph.MulsegFullJunction.out ] || touch ${prefix}.DiGraph.MulsegFullJunction.out
     # Combine both junction outputs into a single candidates file.
-    # MulsegFullJunction.out is only produced when multi-segment eccDNAs exist.
     # `set -e` 下 cat 缺失文件会中止脚本，需 || true 容错。
     cat ${prefix}.DiGraph.OnesegJunction.out 2>/dev/null > ${prefix}.fled_junctions.txt || true
     cat ${prefix}.DiGraph.MulsegFullJunction.out 2>/dev/null >> ${prefix}.fled_junctions.txt || true
@@ -66,7 +71,10 @@ process FLED {
     def stub_prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${stub_prefix}.fled_junctions.txt
+    touch ${stub_prefix}.DiGraph.OnesegJunction.out
+    touch ${stub_prefix}.DiGraph.MulsegFullJunction.out
     touch ${stub_prefix}.DiGraph.OnesegJunction.fa
+    touch ${stub_prefix}.DiGraph.MulsegFullJunction.fa
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
