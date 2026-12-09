@@ -19,14 +19,10 @@ input:
       description: |
         Groovy Map containing sample information
         e.g. [ id:'test', single_end:false ]
-  - bam:
+  - fastq:
       type: file
-      description: BAM file containing aligned reads
-      pattern: "*.bam"
-  - bai:
-      type: file
-      description: BAM index file
-      pattern: "*.bai"
+      description: Long-read FASTQ file (gzipped or plain) used directly by FLED
+      pattern: "*.fastq.gz"
   - genome_fasta:
       type: file
       description: Reference genome FASTA file
@@ -38,14 +34,22 @@ output:
       description: |
         Groovy Map containing sample information
         e.g. [ id:'test', single_end:false ]
-  - circles_bed:
+  - junctions:
       type: file
-      description: Identified circular DNA candidates in BED format
-      pattern: "*.fled_circles.bed"
-  - report:
+      description: Concatenated single- and multi-segment junction candidates
+      pattern: "*.fled_junctions.txt"
+  - oneseg_out:
       type: file
-      description: FLED report file
-      pattern: "*.fled_report.txt"
+      description: Raw single-segment junction coordinate table (empty if none)
+      pattern: "*.DiGraph.OnesegJunction.out"
+  - mulseg_out:
+      type: file
+      description: Raw multi-segment junction coordinate table (empty if none)
+      pattern: "*.DiGraph.MulsegFullJunction.out"
+  - sequences:
+      type: file
+      description: Junction FASTA sequences for single- and multi-segment calls
+      pattern: "*.DiGraph.*Junction.fa"
   - versions:
       type: file
       description: File containing software versions
