@@ -3,9 +3,7 @@ process ECC_FINDER_ONT_ASM {
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ecc_finder_slim:1.0.0--0' :
-        'quay.io/bioinfortools/ecc_finder_slim:1.0.0' }"
+    container 'quay.io/bioinfortools/ecc_finder_slim:1.0.0'
 
     input:
     tuple val(meta), path(cluster_fa)

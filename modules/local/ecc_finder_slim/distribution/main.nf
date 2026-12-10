@@ -3,9 +3,7 @@ process ECC_FINDER_DISTRIBUTION {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ecc_finder_slim:1.0.0--0' :
-        'quay.io/bioinfortools/ecc_finder_slim:1.0.0' }"
+    container 'quay.io/bioinfortools/ecc_finder_slim:1.0.0'
 
     input:
     tuple val(meta), path(csv)
