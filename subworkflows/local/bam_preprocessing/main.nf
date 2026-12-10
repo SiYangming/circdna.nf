@@ -95,15 +95,23 @@ workflow BAM_PREPROCESSING {
     }
 
     // PICARD MARK_DUPLICATES
+    // keep_duplicates=true (default): downstream uses *.md.bam with DUP flagged but retained
+    // keep_duplicates=false: filter Picard-marked BAM with samtools view -F 0x0400
     if (!params.skip_markduplicates) {
         BAM_MARKDUPLICATES_PICARD (
             ch_bam_sorted,
             ch_fasta_fai
         )
+        ch_versions = ch_versions.mix(BAM_MARKDUPLICATES_PICARD.out.versions)
+        ch_markduplicates_stats     = BAM_MARKDUPLICATES_PICARD.out.stats
+        ch_markduplicates_flagstat  = BAM_MARKDUPLICATES_PICARD.out.flagstat
+        ch_markduplicates_idxstats  = BAM_MARKDUPLICATES_PICARD.out.idxstats
+        ch_markduplicates_multiqc   = BAM_MARKDUPLICATES_PICARD.out.metrics
 
         if (!params.keep_duplicates) {
+            // Must filter the *marked* BAM; pre-markdup input has no 0x400 flags.
             SAMTOOLS_VIEW_FILTER (
-                ch_bam_sorted.join(ch_bam_sorted_bai),
+                BAM_MARKDUPLICATES_PICARD.out.bam.join(BAM_MARKDUPLICATES_PICARD.out.index),
                 ch_fasta_fai,
                 channel.empty(),
                 channel.empty(),
@@ -126,13 +134,8 @@ workflow BAM_PREPROCESSING {
             ch_bam_sorted = SAMTOOLS_SORT_FILTERED.out.bam
             ch_bam_sorted_bai = SAMTOOLS_INDEX_FILTERED.out.index
         } else {
-            ch_bam_sorted               = BAM_MARKDUPLICATES_PICARD.out.bam
-            ch_bam_sorted_bai           = BAM_MARKDUPLICATES_PICARD.out.index
-            ch_markduplicates_stats     = BAM_MARKDUPLICATES_PICARD.out.stats
-            ch_markduplicates_flagstat  = BAM_MARKDUPLICATES_PICARD.out.flagstat
-            ch_markduplicates_idxstats  = BAM_MARKDUPLICATES_PICARD.out.idxstats
-            ch_markduplicates_multiqc   = BAM_MARKDUPLICATES_PICARD.out.metrics
-            ch_versions = ch_versions.mix(BAM_MARKDUPLICATES_PICARD.out.versions)
+            ch_bam_sorted     = BAM_MARKDUPLICATES_PICARD.out.bam
+            ch_bam_sorted_bai = BAM_MARKDUPLICATES_PICARD.out.index
         }
     } else {
         ch_markduplicates_stats         = channel.empty()

@@ -8,7 +8,7 @@ process FIND_CIRC {
         'quay.io/biocontainers/mulled-v2-c27e472038a09e49d9147bc52903e12836302c12:60ffb3b15a2c40c669f8d38382b1e6e4b065f5e4-0' }"
 
     input:
-    tuple val(meta), path(anchors)
+    tuple val(meta), path(anchors), path(seqmap)
     tuple val(meta2), path(index)
     path fasta
 
@@ -40,19 +40,20 @@ process FIND_CIRC {
         -q \\
         -x \$INDEX \\
         -U $anchors \\
-        | find_circ.py \\
+        | ${projectDir}/bin/find_circ.py \\
             --genome=$fasta \\
             --prefix=${prefix}_ \\
             --name=${prefix} \\
             --stats=${prefix}.sites.log \\
             --reads=${prefix}.sites.reads \\
+            --seqmap=$seqmap \\
             $args \\
             > ${prefix}.sites.bed
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         bowtie2: \$(echo \$(bowtie2 --version 2>&1) | sed 's/^.*bowtie2-align-s version //; s/ .*\$//')
-        find_circ: $VERSION
+        find_circ: ${VERSION}-planteccdnadb-seqmap
     END_VERSIONS
     """
 
