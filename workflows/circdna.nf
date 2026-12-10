@@ -30,6 +30,8 @@ include { CRESIL_PIPELINE               } from '../subworkflows/local/cresil_pip
 include { FLED_PIPELINE                 } from '../subworkflows/local/fled_pipeline/main'
 include { FLYE_PIPELINE                 } from '../subworkflows/local/flye_pipeline/main'
 include { REMAP_ASSEMBLED_CIRCLES       } from '../subworkflows/local/remap_assembled_circles/main'
+include { REMAP_ASSEMBLED_CIRCLES as FLYE_MINIMAP2_ASM5 } from '../subworkflows/local/remap_assembled_circles/main'
+include { FLYE_REMAP_QC                 } from '../modules/local/flye_remap_qc/main'
 include { LONG_READ_FILTERING as LONG_READ_FILTERING_CRESIL } from '../subworkflows/local/long_read_filtering/main'
 include { LONG_READ_FILTERING as LONG_READ_FILTERING_FLED   } from '../subworkflows/local/long_read_filtering/main'
 include { LONG_READ_FILTERING as LONG_READ_FILTERING_FLYE   } from '../subworkflows/local/long_read_filtering/main'
@@ -414,10 +416,13 @@ workflow CIRCDNA {
         }
     } else if ( params.input_format == "BAM" ) {
         if (ch_short_reads){
+            // nf-core samtools/sort expects tuple(meta, fasta, fai); [] is not a valid tuple
+            // CSI when chroms exceed BAI's ~512 Mb limit (params.use_csi_index /
+            // large_genome.config / find_circ backfill config).
             SAMTOOLS_SORT_BAM (
                 ch_short_reads,
-                channel.value([]),
-                'bai'
+                channel.value([[id: 'no_ref'], [], []]),
+                params.use_csi_index ? 'csi' : 'bai'
             )
             ch_versions         = ch_versions.mix(SAMTOOLS_SORT_BAM.out.versions_samtools)
             ch_bam_sorted       = SAMTOOLS_SORT_BAM.out.bam
@@ -582,15 +587,23 @@ workflow CIRCDNA {
                 ch_versions = ch_versions.mix(LONG_READ_FILTERING_FLED.out.versions)
             }
 
-            // ---- Flye（rca / enriched；组装 FASTA → remap → 统一 BED，§4.5/§8） ----
+            // ---- Flye（rca / enriched；circ.=Y contig → asm5 remap → 统一 BED） ----
             if ( run_flye && ch_lr_rca_enriched ) {
                 FLYE_PIPELINE ( ch_lr_rca_enriched )
                 ch_versions = ch_versions.mix(FLYE_PIPELINE.out.versions)
 
-                REMAP_ASSEMBLED_CIRCLES ( FLYE_PIPELINE.out.assembly, ch_fasta_meta )
-                ch_versions = ch_versions.mix(REMAP_ASSEMBLED_CIRCLES.out.versions)
+                FLYE_MINIMAP2_ASM5 ( FLYE_PIPELINE.out.circular_assembly, ch_fasta_meta )
+                ch_versions = ch_versions.mix(FLYE_MINIMAP2_ASM5.out.versions)
 
-                LONG_READ_FILTERING_FLYE ( REMAP_ASSEMBLED_CIRCLES.out.bed )
+                ch_flye_remap_qc = FLYE_PIPELINE.out.assembly_info
+                    .join(FLYE_PIPELINE.out.circ_ids, by: 0)
+                    .join(FLYE_PIPELINE.out.circular_assembly, by: 0)
+                    .join(FLYE_MINIMAP2_ASM5.out.raw_bed, by: 0)
+                    .join(FLYE_MINIMAP2_ASM5.out.bed, by: 0)
+                FLYE_REMAP_QC ( ch_flye_remap_qc )
+                ch_versions = ch_versions.mix(FLYE_REMAP_QC.out.versions)
+
+                LONG_READ_FILTERING_FLYE ( FLYE_MINIMAP2_ASM5.out.bed )
                 ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_FLYE.out.filtered_candidates)
                 ch_versions = ch_versions.mix(LONG_READ_FILTERING_FLYE.out.versions)
             }

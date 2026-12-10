@@ -37,9 +37,13 @@ workflow REMAP_ASSEMBLED_CIRCLES {
     )
     ch_versions = ch_versions.mix(SAMTOOLS_FAIDX.out.versions_samtools)
 
+    // fai 需供所有样本的 SAMTOOLS_SORT 重复消费：join 结果是单元素队列通道，
+    // 直接喂入只能拉起第一个样本的 sort，其余样本会被静默跳过。
+    // 用 first() 固化为 value 通道（与上方 ch_faidx_trigger 同一手法）。
     ch_fasta_fai = ch_fasta_meta
         .join(SAMTOOLS_FAIDX.out.fai, by: [0])
         .map { meta, fa, fai -> [ meta, fa, fai ] }
+        .first()
 
     MINIMAP2_REMAP (
         assemblies,
@@ -65,5 +69,6 @@ workflow REMAP_ASSEMBLED_CIRCLES {
 
     emit:
     bed      = COLLAPSE_CIRCLE_ALIGNMENTS.out.bed   // channel: [ val(meta), *.collapsed.bed ] (BED6+read_count)
+    raw_bed  = BEDTOOLS_BAMTOBED.out.bed            // channel: [ val(meta), *_all.bed ] (BED6 with query IDs)
     versions = ch_versions
 }

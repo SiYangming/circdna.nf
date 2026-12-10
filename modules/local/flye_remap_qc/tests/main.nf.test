@@ -1,0 +1,65 @@
+nextflow_process {
+
+    name "Test Process FLYE_REMAP_QC"
+    script "../main.nf"
+    process "FLYE_REMAP_QC"
+
+    tag "modules"
+    tag "flye"
+
+    test("summarize mapped circular contig") {
+        when {
+            params {
+                remap_min_mapq = 20
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("\${projectDir}/modules/local/flye_extract_circles/testdata/assembly_info.txt", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/circ_ids.txt", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/circ.fasta", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/raw.bed", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/collapsed.bed", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.qc.get(0).get(1)).readLines()
+            assertAll(
+                { assert process.success },
+                { assert lines[1] == 'test\t3\t1\t1\t1\t0\t1\t0\t1\t20\tok' }
+            )
+        }
+    }
+
+    test("no circular contig status") {
+        when {
+            params {
+                remap_min_mapq = 20
+            }
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("\${projectDir}/modules/local/flye_extract_circles/testdata/assembly_info_linear.txt", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/empty_ids.txt", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/empty.fasta", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/empty_raw.bed", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_remap_qc/testdata/empty_collapsed.bed", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            def lines = path(process.out.qc.get(0).get(1)).readLines()
+            assertAll(
+                { assert process.success },
+                { assert lines[1] == 'test\t3\t0\t0\t0\t0\t0\t0\t0\t20\tno_circular_contig' }
+            )
+        }
+    }
+}

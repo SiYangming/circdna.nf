@@ -1,0 +1,4 @@
+#seq_name	length	cov.	circ.	repeat	mult.
+contig_1	20	10	N	N	1
+contig_2	20	20	Y	N	1
+contig_3	20	5	N	N	1

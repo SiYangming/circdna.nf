@@ -1,0 +1,32 @@
+name: flye_remap_qc
+description: "Summarize Flye circular-contig reference remapping and filtering counts"
+keywords:
+  - flye
+  - minimap2
+  - qc
+  - eccdna
+input:
+  - assembly_info:
+      type: file
+      description: Flye assembly_info.txt
+  - circ_ids:
+      type: file
+      description: IDs selected by circ.=Y
+  - circ_fasta:
+      type: file
+      description: Extracted circular-contig FASTA
+  - raw_bed:
+      type: file
+      description: BED6 converted from the sorted remapping BAM
+  - collapsed_bed:
+      type: file
+      description: Collapsed genomic eccDNA candidate BED
+output:
+  - qc:
+      type: file
+      description: One-row TSV with contig counts, locus count, and status
+  - versions:
+      type: file
+      description: Module and Python versions
+authors:
+  - "@SiYangming"

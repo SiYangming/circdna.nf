@@ -1,0 +1,26 @@
+name: flye_extract_circles
+description: "Extract Flye contigs marked circ.=Y and verify sequence-ID concordance"
+keywords:
+  - flye
+  - circular
+  - eccdna
+  - seqkit
+input:
+  - assembly:
+      type: file
+      description: Flye assembly FASTA, optionally gzip-compressed
+  - assembly_info:
+      type: file
+      description: Flye assembly_info.txt with circ. in column 4
+output:
+  - fasta:
+      type: file
+      description: FASTA containing exactly the circ.=Y contigs
+  - ids:
+      type: file
+      description: Newline-delimited circ.=Y contig IDs
+  - versions:
+      type: file
+      description: Module and SeqKit versions
+authors:
+  - "@SiYangming"

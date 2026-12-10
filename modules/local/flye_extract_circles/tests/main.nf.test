@@ -1,0 +1,54 @@
+nextflow_process {
+
+    name "Test Process FLYE_EXTRACT_CIRCLES"
+    script "../main.nf"
+    process "FLYE_EXTRACT_CIRCLES"
+
+    tag "modules"
+    tag "flye"
+
+    test("extract only circ Y contig") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("\${projectDir}/modules/local/flye_extract_circles/testdata/assembly.fasta", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_extract_circles/testdata/assembly_info.txt", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.ids.get(0).get(1)).readLines() == ['contig_2'] },
+                { assert path(process.out.fasta.get(0).get(1)).readLines().findAll { it.startsWith('>') } == ['>contig_2 circular'] },
+                { assert path(process.out.fasta.get(0).get(1)).readLines().findAll { !it.startsWith('>') }.join('') == 'CCCCCCCCCCCCCCCCCCCC' }
+            )
+        }
+    }
+
+    test("all linear contigs produce empty outputs") {
+        when {
+            process {
+                """
+                input[0] = [
+                    [ id:'test' ],
+                    file("\${projectDir}/modules/local/flye_extract_circles/testdata/assembly.fasta", checkIfExists: true),
+                    file("\${projectDir}/modules/local/flye_extract_circles/testdata/assembly_info_linear.txt", checkIfExists: true)
+                ]
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.ids.get(0).get(1)).text == '' },
+                { assert path(process.out.fasta.get(0).get(1)).text == '' }
+            )
+        }
+    }
+}
