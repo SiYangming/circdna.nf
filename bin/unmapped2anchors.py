@@ -15,6 +15,7 @@ set (the pipeline always does):
 from __future__ import print_function
 
 import hashlib
+import multiprocessing
 import random
 import sys
 from optparse import OptionParser
@@ -128,6 +129,14 @@ parser.add_option(
     default=None,
     help="write prefix\\tfull_sequence TSV; A QNAME becomes prefix_A__MAP (SAM-safe)",
 )
+parser.add_option(
+    "-t",
+    "--threads",
+    dest="threads",
+    type=int,
+    default=1,
+    help="parallel worker processes for BAM input (default: 1)",
+)
 
 options, args = parser.parse_args()
 
@@ -211,6 +220,68 @@ def handle_read(read):
     print(B_f(qual[-options.asize :]))
 
 
+def process_parallel_record(record):
+    ordinal, qname, seq, qual, is_unmapped = record
+    if not is_unmapped:
+        return "", ""
+
+    seq, qual = read_f(seq), read_f(qual)
+    nq = numpy.fromstring(qual, dtype=numpy.uint8) - 35
+    if nq[: options.asize].mean() < options.minqual or nq[-options.asize :].mean() < options.minqual:
+        return "", ""
+
+    if options.rev == "C":
+        seq = rev_comp(seq)
+        qual = reverse(qual)
+
+    # Include the input ordinal so duplicate hashes across worker batches
+    # cannot collide while preserving deterministic output order.
+    key = "%d:%s" % (ordinal, qname)
+    prefix = hashlib.md5(key.encode("utf-8", "replace")).hexdigest()[:HASH_LEN]
+    if options.seqmap is not None:
+        seqmap_line = "%s\t%s\n" % (prefix, seq)
+        a_name = "%s%s%s" % (prefix, A_INFIX, MAP_TOKEN)
+    else:
+        seqmap_line = ""
+        a_name = embed_a_name(prefix, seq)
+
+    qfa_lines = [
+        "@%s" % a_name,
+        A_f(seq[: options.asize]),
+        "+",
+        A_f(qual[: options.asize]),
+        "@%s_B" % prefix,
+        B_f(seq[-options.asize :]),
+        "+",
+        B_f(qual[-options.asize :]),
+    ]
+    return seqmap_line, "\n".join(qfa_lines) + "\n"
+
+
+def process_parallel_batch(batch):
+    seqmap_parts = []
+    qfa_parts = []
+    for record in batch:
+        seqmap_line, qfa_text = process_parallel_record(record)
+        if qfa_text:
+            seqmap_parts.append(seqmap_line)
+            qfa_parts.append(qfa_text)
+    return "".join(seqmap_parts), "".join(qfa_parts)
+
+
+def parallel_bam_records(path, batch_size):
+    batch = []
+    ordinal = 0
+    for read in pysam.Samfile(path, "rb"):
+        batch.append((ordinal, read.qname, read.seq, read.qual, read.is_unmapped))
+        ordinal += 1
+        if len(batch) >= batch_size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+
 if options.reads:
     N = 0
     for line in file(args[0]):
@@ -245,6 +316,21 @@ elif options.fasta:
         read.qual = "b" * len(seq)
         handle_read(read)
 
+elif options.threads > 1 and options.rev != "P":
+    pool = multiprocessing.Pool(processes=options.threads)
+    try:
+        for seqmap_chunk, qfa_chunk in pool.imap(
+            process_parallel_batch,
+            parallel_bam_records(args[0], 4000),
+            chunksize=1,
+        ):
+            if _seqmap_fh is not None and seqmap_chunk:
+                _seqmap_fh.write(seqmap_chunk)
+            if qfa_chunk:
+                sys.stdout.write(qfa_chunk)
+    finally:
+        pool.close()
+        pool.join()
 else:
     for read in pysam.Samfile(args[0], "rb"):
         handle_read(read)
