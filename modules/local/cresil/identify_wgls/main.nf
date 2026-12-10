@@ -15,6 +15,8 @@ process CRESIL_IDENTIFY_WGLS {
 
     output:
     tuple val(meta4), path("${prefix}.eccDNA_final.txt"), emit: identify_wgls
+    tuple val(meta4), path("cresil_run"), optional: true, emit: cresil_run
+    tuple val(meta4), path("cresil_result"), optional: true, emit: raw_result
     tuple val("${task.process}"), val('cresil'), eval("cresil --version | sed 's/cresil //'"), topic: versions, emit: versions_cresil
 
     when:

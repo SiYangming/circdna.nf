@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- **CReSIL now publishes its full output tree and annotates every sample.** `CRESIL_TRIM` publishes `trim.txt` into `long_read/cresil/[SAMPLE]/` unconditionally; `CRESIL_IDENTIFY`/`CRESIL_IDENTIFY_WGLS` emit `cresil_run/` and `cresil_result/`; `CRESIL_ANNOTATE` keeps `cresil_gAnnotation/` and copies (instead of moves) the four annotation tables. The empty annotation-bed channel is now replicated per sample, fixing a zip-truncation that ran `CRESIL_ANNOTATE`/`CRESIL_VISUALIZE` for only one sample per run; visualize inputs are joined by `meta.id`.
+
 ### Changed
 
 - **`keep_duplicates=true` stays the default after a caller-level check.** Beta vulgaris `ERR6004146` (42.9% duplicates) was re-called from the existing marked BAM with `0x400` reads removed. CIRCexplorer2 and CircleFinder kept about 96% of calls within 20 bp; the calls that disappeared were mostly support 1. find_circ coordinates were unchanged, including 2 bp and ≥1 Mb intervals. Recorded in `docs/output.md`.

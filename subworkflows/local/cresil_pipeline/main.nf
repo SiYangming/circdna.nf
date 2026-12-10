@@ -72,26 +72,42 @@ workflow CRESIL_PIPELINE {
 
     // Annotate the standard identify output (gene/CpG/repeat/variant).
     // Optional annotation beds default to an empty tuple so the process
-    // still runs even when no annotation files are provided.
-    ch_empty_bed = channel.of([[:], []])
+    // still runs even when no annotation files are provided. The empty beds
+    // must be replicated per sample: a single-element queue channel would
+    // zip-truncate CRESIL_ANNOTATE to one sample.
+    def ch_empty_bed = eccdna_candidates.map { _meta, _table -> [[:], []] }
     CRESIL_ANNOTATE ( eccdna_candidates, ch_empty_bed, ch_empty_bed, ch_empty_bed )
     ch_versions = ch_versions.mix(CRESIL_ANNOTATE.out.versions_cresil)
 
     // Visualize the first eccDNA in the identify table (Circos config files).
+    // Join all inputs by sample id so annotations cannot be paired with the
+    // wrong sample when tasks finish out of order.
     eccdna_candidates
-        .map { meta, table ->
-            def id = 'ec1'
-            [ meta, table, id ]
+        .map { meta, table -> [ meta.id, meta, table ] }
+        .join( CRESIL_ANNOTATE.out.gene_annot.map { meta, f -> [ meta.id, meta, f ] } )
+        .join( CRESIL_ANNOTATE.out.cpg_annot.map { meta, f -> [ meta.id, meta, f ] } )
+        .join( CRESIL_ANNOTATE.out.repeat_annot.map { meta, f -> [ meta.id, meta, f ] } )
+        .join( CRESIL_ANNOTATE.out.variant_annot.map { meta, f -> [ meta.id, meta, f ] } )
+        .map { _id, meta, table, _m1, gene, _m2, cpg, _m3, repeat_annot, _m4, variant ->
+            [ meta, table, gene, cpg, repeat_annot, variant ]
         }
-        .set { ch_visualize_input }
+        .multiMap { meta, table, gene, cpg, repeat_annot, variant ->
+            identify:  [ meta, table ]
+            gene:      [ meta, gene ]
+            cpg:       [ meta, cpg ]
+            repeat:    [ meta, repeat_annot ]
+            variant:   [ meta, variant ]
+            eccdna_id: 'ec1'
+        }
+        .set { ch_visualize_in }
 
     CRESIL_VISUALIZE (
-        eccdna_candidates,
-        CRESIL_ANNOTATE.out.gene_annot,
-        CRESIL_ANNOTATE.out.cpg_annot,
-        CRESIL_ANNOTATE.out.repeat_annot,
-        CRESIL_ANNOTATE.out.variant_annot,
-        ch_visualize_input.map { _meta, _table, id -> id }
+        ch_visualize_in.identify,
+        ch_visualize_in.gene,
+        ch_visualize_in.cpg,
+        ch_visualize_in.repeat,
+        ch_visualize_in.variant,
+        ch_visualize_in.eccdna_id
     )
     ch_versions = ch_versions.mix(CRESIL_VISUALIZE.out.versions_cresil)
 

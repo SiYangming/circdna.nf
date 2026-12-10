@@ -18,6 +18,7 @@ process CRESIL_ANNOTATE {
     tuple val(meta), path("*_CpG.annotate.txt"), emit: cpg_annot
     tuple val(meta), path("*_repeat.annotate.txt"), emit: repeat_annot
     tuple val(meta), path("*_variant.annotate.txt"), emit: variant_annot
+    tuple val(meta), path("cresil_gAnnotation"), optional: true, emit: annotate_dir
     tuple val("${task.process}"), val('cresil'), eval("cresil --version | sed 's/cresil //'"), topic: versions, emit: versions_cresil
 
     when:
@@ -62,10 +63,10 @@ process CRESIL_ANNOTATE {
     for f in cresil_gAnnotation/*.txt; do
         basename="\$(basename "\$f")"
         case "\$basename" in
-            *gene*) mv "\$f" "${prefix}_gene.annotate.txt" ;;
-            *CpG*) mv "\$f" "${prefix}_CpG.annotate.txt" ;;
-            *repeat*) mv "\$f" "${prefix}_repeat.annotate.txt" ;;
-            *variant*) mv "\$f" "${prefix}_variant.annotate.txt" ;;
+            *gene*) cp "\$f" "${prefix}_gene.annotate.txt" ;;
+            *CpG*) cp "\$f" "${prefix}_CpG.annotate.txt" ;;
+            *repeat*) cp "\$f" "${prefix}_repeat.annotate.txt" ;;
+            *variant*) cp "\$f" "${prefix}_variant.annotate.txt" ;;
         esac
     done
 
