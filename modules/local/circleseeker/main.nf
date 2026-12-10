@@ -16,6 +16,19 @@ process CIRCLESEEKER {
     tuple val(meta), path("${prefix}.circleseeker.bed"),   emit: bed
     tuple val(meta), path("${prefix}_summary.txt"),        emit: summary
     tuple val(meta), path("${prefix}_report.html"),        emit: report
+    // v1.1.2 packager standardized output (written to the run output dir)
+    tuple val(meta), path("${prefix}_eccDNA_regions.csv"), optional: true, emit: regions
+    tuple val(meta), path("${prefix}_eccDNA_reads.csv"),   optional: true, emit: reads
+    tuple val(meta), path("${prefix}_eccDNA_all.fasta"),   optional: true, emit: all_fasta
+    tuple val(meta), path("UeccDNA"),                       optional: true, emit: uecc_dir
+    tuple val(meta), path("MeccDNA"),                       optional: true, emit: mecc_dir
+    tuple val(meta), path("CeccDNA"),                       optional: true, emit: cecc_dir
+    // native intermediate detailed results copied out of .tmp_work (--keep-tmp)
+    tuple val(meta), path("${prefix}_Confirmed_UeccDNA"),  optional: true, emit: confirmed_uecc
+    tuple val(meta), path("${prefix}_Confirmed_MeccDNA"),  optional: true, emit: confirmed_mecc
+    tuple val(meta), path("${prefix}_Confirmed_CeccDNA"),  optional: true, emit: confirmed_cecc
+    tuple val(meta), path("${prefix}_Inferred_eccDNA"),    optional: true, emit: inferred
+    tuple val(meta), path("${prefix}_merged_output.csv"),  optional: true, emit: merged_output
     path "versions.yml",                                   emit: versions
 
     when:
@@ -47,15 +60,41 @@ process CIRCLESEEKER {
         FASTAIN="${fasta}"
     fi
 
+    # --keep-tmp retains .tmp_work so the native intermediate detailed results
+    # (Confirmed U/M/C dirs, Inferred dir, unified.csv) can be published below.
     circleseeker \\
         -i \${READS_IN} \\
         -r \${FASTAIN} \\
         -o . \\
         -p ${prefix} \\
+        --keep-tmp \\
         -t ${task.cpus} \\
         $args
 
-    # 无候选时 CircleSeeker 不生成 summary/report 文件；先补空文件再转 BED（§8）
+    # Publish the native intermediate detailed results that CircleSeeker only
+    # keeps under .tmp_work. Copy (do not move) so .tmp_work stays intact for
+    # debugging/resume. Each class is optional: absent when that class has 0 events.
+    if [ -d ".tmp_work/${prefix}_Uecc_C" ]; then
+        cp -a ".tmp_work/${prefix}_Uecc_C" "${prefix}_Confirmed_UeccDNA"
+    fi
+    if [ -d ".tmp_work/${prefix}_Mecc_C" ]; then
+        cp -a ".tmp_work/${prefix}_Mecc_C" "${prefix}_Confirmed_MeccDNA"
+    fi
+    if [ -d ".tmp_work/${prefix}_Cecc_C" ]; then
+        cp -a ".tmp_work/${prefix}_Cecc_C" "${prefix}_Confirmed_CeccDNA"
+    fi
+    if [ -d ".tmp_work/${prefix}_Inferred_eccDNA" ]; then
+        cp -a ".tmp_work/${prefix}_Inferred_eccDNA" "${prefix}_Inferred_eccDNA"
+        if [ -f "${prefix}_Inferred_eccDNA/${prefix}_simple.csv" ] && [ ! -f "${prefix}_Inferred_eccDNA/${prefix}_UeccDNA_I.csv" ]; then
+            mv "${prefix}_Inferred_eccDNA/${prefix}_simple.csv" "${prefix}_Inferred_eccDNA/${prefix}_UeccDNA_I.csv"
+        fi
+    fi
+    if [ -f ".tmp_work/${prefix}_unified.csv" ]; then
+        cp -a ".tmp_work/${prefix}_unified.csv" "${prefix}_merged_output.csv"
+    fi
+
+    # CircleSeeker may skip summary/report when there are no candidates; create
+    # empty placeholders before BED conversion so downstream never breaks.
     if [ ! -f ${prefix}_eccDNA_summary.csv ]; then
         echo "eccDNA_id,type,state,chr,start,end,strand,length" > ${prefix}_eccDNA_summary.csv
     fi
@@ -85,6 +124,36 @@ process CIRCLESEEKER {
     touch ${prefix}.circleseeker.bed
     touch ${prefix}_summary.txt
     touch ${prefix}_report.html
+
+    # v1.1.2 packager standardized output placeholders
+    touch ${prefix}_eccDNA_regions.csv
+    touch ${prefix}_eccDNA_reads.csv
+    touch ${prefix}_eccDNA_all.fasta
+    mkdir -p UeccDNA && touch UeccDNA/${prefix}_uecc.bed UeccDNA/${prefix}_uecc.fasta
+    mkdir -p MeccDNA && touch MeccDNA/${prefix}_mecc_sites.bed MeccDNA/${prefix}_mecc.fasta
+    mkdir -p CeccDNA && touch CeccDNA/${prefix}_cecc_segments.bed CeccDNA/${prefix}_cecc_junctions.bedpe CeccDNA/${prefix}_cecc.fasta
+
+    # native intermediate detailed results placeholders (copied from .tmp_work)
+    mkdir -p ${prefix}_Confirmed_UeccDNA && touch \\
+        ${prefix}_Confirmed_UeccDNA/${prefix}_UeccDNA_C.fasta \\
+        ${prefix}_Confirmed_UeccDNA/${prefix}_UeccDNA.bed \\
+        ${prefix}_Confirmed_UeccDNA/${prefix}_UeccDNA.core.csv
+    mkdir -p ${prefix}_Confirmed_MeccDNA && touch \\
+        ${prefix}_Confirmed_MeccDNA/${prefix}_MeccDNA_C.fasta \\
+        ${prefix}_Confirmed_MeccDNA/${prefix}_MeccSites.bed \\
+        ${prefix}_Confirmed_MeccDNA/${prefix}_MeccBestSite.bed \\
+        ${prefix}_Confirmed_MeccDNA/${prefix}_MeccSites.core.csv
+    mkdir -p ${prefix}_Confirmed_CeccDNA && touch \\
+        ${prefix}_Confirmed_CeccDNA/${prefix}_CeccDNA_C.fasta \\
+        ${prefix}_Confirmed_CeccDNA/${prefix}_CeccSegments.bed \\
+        ${prefix}_Confirmed_CeccDNA/${prefix}_CeccJunctions.bedpe \\
+        ${prefix}_Confirmed_CeccDNA/${prefix}_CeccSegments.core.csv
+    mkdir -p ${prefix}_Inferred_eccDNA && touch \\
+        ${prefix}_Inferred_eccDNA/${prefix}_UeccDNA_I.csv \\
+        ${prefix}_Inferred_eccDNA/${prefix}_chimeric.csv \\
+        ${prefix}_Inferred_eccDNA/${prefix}_UeccDNA_I.fasta \\
+        ${prefix}_Inferred_eccDNA/${prefix}_CeccDNA_I.fasta
+    touch ${prefix}_merged_output.csv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

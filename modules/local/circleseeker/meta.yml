@@ -74,6 +74,116 @@ output:
           type: file
           description: Interactive HTML report
           pattern: "*_report.html"
+  - regions:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_eccDNA_regions.csv":
+          type: file
+          description: All genomic regions (sources, candidates, segments) for every eccDNA
+          pattern: "*_eccDNA_regions.csv"
+  - reads:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_eccDNA_reads.csv":
+          type: file
+          description: Read-level support information for every eccDNA
+          pattern: "*_eccDNA_reads.csv"
+  - all_fasta:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_eccDNA_all.fasta":
+          type: file
+          description: All confirmed eccDNA sequences combined
+          pattern: "*_eccDNA_all.fasta"
+  - uecc_dir:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "UeccDNA":
+          type: directory
+          description: Packager standardized UeccDNA output (uecc.bed, uecc.fasta)
+          pattern: "UeccDNA"
+  - mecc_dir:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "MeccDNA":
+          type: directory
+          description: Packager standardized MeccDNA output (mecc_sites.bed, mecc.fasta)
+          pattern: "MeccDNA"
+  - cecc_dir:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "CeccDNA":
+          type: directory
+          description: Packager standardized CeccDNA output (cecc_segments.bed, cecc_junctions.bedpe, cecc.fasta)
+          pattern: "CeccDNA"
+  - confirmed_uecc:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_Confirmed_UeccDNA":
+          type: directory
+          description: Native confirmed unique eccDNA detailed results (UeccDNA_C.fasta, UeccDNA.bed, UeccDNA.core.csv); absent when no Uecc events
+          pattern: "*_Confirmed_UeccDNA"
+  - confirmed_mecc:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_Confirmed_MeccDNA":
+          type: directory
+          description: Native confirmed multiple eccDNA detailed results (MeccDNA_C.fasta, MeccSites.bed, MeccBestSite.bed, MeccSites.core.csv); absent when no Mecc events
+          pattern: "*_Confirmed_MeccDNA"
+  - confirmed_cecc:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_Confirmed_CeccDNA":
+          type: directory
+          description: Native confirmed chimeric eccDNA detailed results (CeccDNA_C.fasta, CeccSegments.bed, CeccJunctions.bedpe, CeccSegments.core.csv); absent when no Cecc events
+          pattern: "*_Confirmed_CeccDNA"
+  - inferred:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_Inferred_eccDNA":
+          type: directory
+          description: Native inferred eccDNA results (UeccDNA_I.csv renamed from simple.csv, chimeric.csv, UeccDNA_I.fasta, CeccDNA_I.fasta); absent when no inferred events
+          pattern: "*_Inferred_eccDNA"
+  - merged_output:
+      - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*_merged_output.csv":
+          type: file
+          description: Native unified eccDNA table combining all confirmed and inferred events
+          pattern: "*_merged_output.csv"
   - versions:
       - "versions.yml":
           type: file
