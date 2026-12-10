@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Flye reference remapping now starts from circular contigs only.** Select `circ.=Y` records from `assembly_info.txt`, verify the extracted FASTA against the selected IDs, and remap with a Flye-specific `minimap2 -x asm5` subworkflow alias instead of passing every assembled contig through read-oriented presets. Publish sequence/ID provenance, sorted BAM, raw/collapsed BED and per-sample QC under `long_read/flye_minimap2_asm5/[SAMPLE]/`; ecc_finder and the shared collapse algorithm are unchanged.
+
 - **CReSIL now publishes its full output tree and annotates every sample.** `CRESIL_TRIM` publishes `trim.txt` into `long_read/cresil/[SAMPLE]/` unconditionally; `CRESIL_IDENTIFY`/`CRESIL_IDENTIFY_WGLS` emit `cresil_run/` and `cresil_result/`; `CRESIL_ANNOTATE` keeps `cresil_gAnnotation/` and copies (instead of moves) the four annotation tables. The empty annotation-bed channel is now replicated per sample, fixing a zip-truncation that ran `CRESIL_ANNOTATE`/`CRESIL_VISUALIZE` for only one sample per run; visualize inputs are joined by `meta.id`.
 
 ### Changed

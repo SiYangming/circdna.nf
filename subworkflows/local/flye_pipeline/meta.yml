@@ -21,6 +21,18 @@ output:
       type: channel
       description: |
         Channel containing [meta, assembly.fasta]
+  - assembly_info:
+      type: channel
+      description: |
+        Channel containing [meta, assembly_info.txt]
+  - circular_assembly:
+      type: channel
+      description: |
+        Channel containing [meta, flye_circ.fasta] with only circ.=Y contigs
+  - circ_ids:
+      type: channel
+      description: |
+        Channel containing [meta, circ_ids.txt]
   - versions:
       type: channel
       description: |

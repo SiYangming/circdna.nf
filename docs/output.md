@@ -61,6 +61,21 @@ The FastQC plots displayed in the MultiQC report shows _untrimmed_ reads. They m
 
 [TrimGalore](https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/) combines the trimming tool [Cutadapt](https://cutadapt.readthedocs.io/en/stable/) for the removal of adapter sequences, primers and other unwanted sequences with the quality control tool [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/)
 
+### Flye circular-contig remapping
+
+Flye assembly circularity does not provide genomic coordinates. For ONT/PacBio RCA or enriched samples, the workflow reads `assembly_info.txt`, extracts only contigs with `circ.=Y`, and maps those assembled contigs back to the reference with `minimap2 -x asm5`. Other callers using `REMAP_ASSEMBLED_CIRCLES` retain their read-type-specific presets.
+
+**Output directory: `results/long_read/flye_minimap2_asm5/[SAMPLE]/`**
+
+- `[SAMPLE].circ_ids.txt`: contig IDs selected by `circ.=Y`.
+- `[SAMPLE].flye_circ.fasta`: the corresponding assembled circular-contig sequences.
+- `[SAMPLE].bam` and its BAI/CSI index: sorted reference-genome alignments.
+- `[SAMPLE]_all.bed`: BED6 alignments retaining original contig IDs in column 4.
+- `[SAMPLE].collapsed.bed`: BED7 genomic candidate loci after MAPQ filtering and existing coordinate collapsing; column 7 is contig/query support, not raw read support.
+- `[SAMPLE].remap_qc.tsv`: total, circular, extracted, mapped, high-MAPQ and unmapped contig counts, collapsed locus count, and empty-result status.
+
+The original assembly remains under `results/long_read/flye/[SAMPLE]/`. The unified filtered BED remains under `results/long_read/filtering/[SAMPLE]/`. Historical REMAP outputs are not overwritten.
+
 ### BWA
 
 [BWA](https://github.com/lh3/bwa) is a software package for mapping low-divergent sequences against a large reference genome.
