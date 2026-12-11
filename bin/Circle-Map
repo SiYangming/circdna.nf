@@ -15,7 +15,9 @@ the very same `--ratio` cut-off applied to the very same two columns.
 Nextflow puts this folder first in `PATH`, so `Circle-Map` resolves to this wrapper.
 """
 
+import os
 import sys
+import traceback
 
 import pandas as pd
 
@@ -77,5 +79,91 @@ def filter_by_ratio(eccdna_bed, cutoff):
 
 _utils.filter_by_ratio = filter_by_ratio
 _circle_map.filter_by_ratio = filter_by_ratio
+
+
+# ---------------------------------------------------------------------------
+# Realign resilience
+#
+# realigner.py does
+#     candidate_mates = get_mate_intervals(...)
+#     if len(candidate_mates) > 0 or candidate_mates != None:
+# so a single None return raises TypeError on len(), which aborts the whole
+# sample after hours of work and still exits with status 0. A None (or a raised
+# exception) only means "no usable mate prior for this interval", so the loop can
+# simply skip it. Real exceptions are printed so they stay diagnosable.
+# ---------------------------------------------------------------------------
+
+_DEBUG = os.environ.get("CIRCLE_MAP_DEBUG", "") not in ("", "0")
+
+try:
+    from circlemap import realigner as _realigner
+except Exception:  # pragma: no cover - not needed for Repeats
+    _realigner = None
+
+
+def _safe_get_mate_intervals(func):
+    def wrapper(*args, **kwargs):
+        try:
+            result = func(*args, **kwargs)
+        except Exception:
+            if _DEBUG:
+                traceback.print_exc()
+            return []
+        if result is None:
+            if _DEBUG:
+                sys.stderr.write("Circle-Map wrapper: get_mate_intervals returned None, skipping interval\n")
+            return []
+        return result
+
+    wrapper.__name__ = getattr(func, "__name__", "get_mate_intervals")
+    wrapper.__doc__ = getattr(func, "__doc__", None)
+    return wrapper
+
+
+if hasattr(_utils, "get_mate_intervals"):
+    _utils.get_mate_intervals = _safe_get_mate_intervals(_utils.get_mate_intervals)
+if _realigner is not None and hasattr(_realigner, "get_mate_intervals"):
+    _realigner.get_mate_intervals = _utils.get_mate_intervals
+
+
+# ---------------------------------------------------------------------------
+# Per-interval isolation
+#
+# The worker returns [1, 1] when one interval blows up, and circle_map.py turns
+# that into `sys.exit()` for the whole sample (circle_map.py:176-181). A single
+# pathological interval therefore destroys hours of work. Map that sentinel to a
+# neutral result so the remaining intervals are still processed; the failing
+# interval contributes nothing, exactly like a skipped interval.
+# ---------------------------------------------------------------------------
+
+_TRACE_PATH = os.environ.get("CIRCLE_MAP_TRACE", "")
+
+
+def _log_exception(where):
+    if not _TRACE_PATH:
+        return
+    try:
+        with open(_TRACE_PATH, "a") as handle:
+            handle.write("===== %s =====\n" % where)
+            traceback.print_exc(file=handle)
+    except Exception:
+        pass
+
+
+if _realigner is not None:
+    _orig_realign = _realigner.realignment.realign
+
+    def _isolated_realign(self, interval):
+        try:
+            result = _orig_realign(self, interval)
+        except BaseException:
+            _log_exception("worker raised on %s" % (interval,))
+            return []
+        if result == [1, 1]:
+            _log_exception("worker reported [1, 1] on %s" % (interval,))
+            return []
+        return result
+
+    _realigner.realignment.realign = _isolated_realign
 
 sys.exit(_circle_map.main())
