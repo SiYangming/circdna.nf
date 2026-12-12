@@ -156,7 +156,23 @@ print('png written: {}'.format(len(pairs)))
 """
 
 
-def render_pngs(pairs, host_root):
+def pick_engine(preferred):
+    """Return a usable container engine (docker/apptainer/singularity)."""
+    candidates = [preferred] if preferred and preferred != "auto" else ["docker", "apptainer", "singularity"]
+    for eng in candidates:
+        if not shutil.which(eng):
+            continue
+        if eng == "docker":
+            r = subprocess.run(["docker", "image", "inspect", CONTAINER],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if r.returncode == 0:
+                return eng
+            continue
+        return eng
+    return None
+
+
+def render_pngs(pairs, host_root, engine, apptainer_image):
     if not pairs:
         return 0
     stage = tempfile.mkdtemp(prefix="eccfinder_png_", dir="/tmp")
@@ -166,15 +182,29 @@ def render_pngs(pairs, host_root):
         json.dump(rel_pairs, f)
     with open(os.path.join(stage, "render.py"), "w") as f:
         f.write(PNG_CODE)
-    uid, gid = os.getuid(), os.getgid()
-    cmd = ["docker", "run", "--rm",
-           "-u", "{}:{}".format(uid, gid),
-           "-e", "MPLCONFIGDIR=/tmp/mplconfig",
-           "-v", "{}:/data".format(host_root),
-           "-v", "{}:/stage".format(stage),
-           "-w", "/data",
-           "--entrypoint", "python", CONTAINER,
-           "/stage/render.py", "/stage/manifest.json"]
+    if engine == "docker":
+        uid, gid = os.getuid(), os.getgid()
+        cmd = ["docker", "run", "--rm",
+               "-u", "{}:{}".format(uid, gid),
+               "-e", "MPLCONFIGDIR=/tmp/mplconfig",
+               "-v", "{}:/data".format(host_root),
+               "-v", "{}:/stage".format(stage),
+               "-w", "/data",
+               "--entrypoint", "python", CONTAINER,
+               "/stage/render.py", "/stage/manifest.json"]
+    else:
+        image = apptainer_image
+        if not image:
+            image = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                 ".apptainer-cache", "quay.io-bioinfortools-ecc_finder_slim-1.0.0.img")
+        if not os.path.exists(image):
+            raise SystemExit("apptainer image not found: " + image)
+        cmd = [engine, "exec", "--cleanenv",
+               "--env", "MPLCONFIGDIR=/tmp/mplconfig",
+               "--bind", "{}:/data".format(host_root),
+               "--bind", "{}:/stage".format(stage),
+               "--pwd", "/data",
+               image, "python", "/stage/render.py", "/stage/manifest.json"]
     subprocess.run(cmd, check=True)
     shutil.rmtree(stage)
     return len(pairs)
@@ -186,6 +216,11 @@ def main():
     ap.add_argument("--outdir", default=None, help="Where to write the manifest TSV")
     ap.add_argument("--datasets", default="", help="Comma separated dataset whitelist")
     ap.add_argument("--skip-png", action="store_true")
+    ap.add_argument("--container-engine", default="auto",
+                    choices=["auto", "docker", "apptainer", "singularity"],
+                    help="Engine used to render distribution.png [auto]")
+    ap.add_argument("--apptainer-image", default=None,
+                    help="Apptainer image path (default: <repo>/.apptainer-cache/quay.io-bioinfortools-ecc_finder_slim-1.0.0.img)")
     args = ap.parse_args()
 
     root = os.path.abspath(args.results_root)
@@ -210,7 +245,13 @@ def main():
         png_pairs.append((csv_path, png_path))
         manifest_rows.append([dataset, sample, n_rows, csv_status, fasta_status, bed_status])
 
-    n_png = 0 if args.skip_png else render_pngs(png_pairs, root)
+    n_png = 0
+    if not args.skip_png:
+        engine = pick_engine(args.container_engine)
+        if engine is None:
+            sys.exit("no usable container engine (docker image missing and apptainer/singularity not found)")
+        print("container engine: {}".format(engine))
+        n_png = render_pngs(png_pairs, root, engine, args.apptainer_image)
 
     header = ["dataset", "sample", "loci", "csv", "fasta", "site_bed"]
     for row in manifest_rows:
