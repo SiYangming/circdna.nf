@@ -164,6 +164,10 @@ if _realigner is not None:
             return []
         return result
 
+    # multiprocessing pickles the bound method by __name__, so the replacement
+    # must keep the original name or the worker cannot resolve it.
+    _isolated_realign.__name__ = "realign"
+    _isolated_realign.__qualname__ = getattr(_orig_realign, "__qualname__", "realignment.realign")
     _realigner.realignment.realign = _isolated_realign
 
 sys.exit(_circle_map.main())
