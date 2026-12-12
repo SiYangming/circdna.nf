@@ -1,5 +1,15 @@
 include { SAMPLESHEET_CHECK } from '../../../modules/local/samplesheet_check/main'
 
+// CSV 解析器可能保留字段外层引号（例如 "true"），直接 toBoolean() 会得到 false。
+// 统一在这里剥离引号/空白，避免 concatemer 被静默降级为 false。
+def parse_bool(value) {
+    if (value == null) return null
+    def v = value.toString().replace('"', '').replace("'", '').trim().toLowerCase()
+    if (v == '') return null
+    return v in ['true', 'yes', 'y', '1']
+}
+
+
 workflow INPUT_CHECK {
     take:
     samplesheet
@@ -48,7 +58,8 @@ def create_short_read_fastq_channels(LinkedHashMap row) {
     // 短读缺省：datatype=gdna→wgs，eccdna→circleseq
     meta.assay        = row.containsKey('assay') && row.assay ? row.assay : (meta.datatype == 'gdna' ? 'wgs' : 'circleseq')
     meta.pair         = (row.containsKey('pair') && row.pair) ? row.pair : ((row.containsKey('group') && row.group) ? row.group : null)
-    meta.concatemer   = row.containsKey('concatemer') && row.concatemer ? row.concatemer.toBoolean() : (meta.assay == 'rca')
+    def concatemer_val = row.containsKey('concatemer') ? parse_bool(row.concatemer) : null
+    meta.concatemer   = concatemer_val != null ? concatemer_val : (meta.assay == 'rca')
     meta.read_type    = row.containsKey('read_type') && row.read_type ? row.read_type : (meta.single_end ? 'se' : 'pe')
     meta.enrichment   = row.containsKey('enrichment') && row.enrichment ? row.enrichment : 'none'
 
@@ -101,7 +112,8 @@ def create_long_read_channels(LinkedHashMap row) {
     meta.datatype     = datatype_val ? datatype_val.toString().toLowerCase() : 'eccdna'
     meta.data_type    = meta.datatype
     meta.pair         = (row.containsKey('pair') && row.pair) ? row.pair : null
-    meta.concatemer   = row.containsKey('concatemer') && row.concatemer ? row.concatemer.toBoolean() : false
+    def concatemer_val = row.containsKey('concatemer') ? parse_bool(row.concatemer) : null
+    meta.concatemer   = concatemer_val != null ? concatemer_val : false
     meta.read_type    = row.containsKey('read_type') && row.read_type ? row.read_type : (meta.platform == 'ont' ? 'ont' : 'hifi')
     meta.enrichment   = row.containsKey('enrichment') && row.enrichment ? row.enrichment : 'none'
 
@@ -118,7 +130,7 @@ def create_long_read_channels(LinkedHashMap row) {
     }
 
     // concatemer 缺省仅在 assay=rca 时有效，其余强制 false（§1.3）
-    if (!row.containsKey('concatemer') || !row.concatemer) {
+    if (concatemer_val == null) {
         meta.concatemer = (meta.assay == 'rca')
     }
     // 非 rca assay 不允许 concatemer=true（§1.3）
