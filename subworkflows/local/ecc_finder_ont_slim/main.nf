@@ -117,9 +117,16 @@ workflow ECC_FINDER_ONT_SLIM {
         ch_versions = ch_versions.mix(GENRICH_ONT.out.versions_genrich)
 
         // 7) merge sites with genome alignments → candidates
+        // GENRICH 与 PAF_FILTER 是两个独立完成的 queue channel，直接并列会按完成
+        // 先后配对，样本完成顺序不同时会把不同样本的 peak/paf 串在一起（2026-12-16
+        // 实测 20 个 merge 里 19 个错配）。必须按 meta.id join 后再投喂。
+        def ch_genrich_paf = GENRICH_ONT.out.peak
+            .map { meta, f -> [ meta.id, meta, f ] }
+            .join( ECC_FINDER_ONT_PAF_FILTER.out.paf_bed.map { meta, f -> [ meta.id, meta, f ] } )
+        // join 输出为 5 元组 [id, meta, peak, meta2, paf]
         ECC_FINDER_ONT_MERGE (
-            GENRICH_ONT.out.peak,
-            ECC_FINDER_ONT_PAF_FILTER.out.paf_bed,
+            ch_genrich_paf.map { _id, meta, peak, _meta2, _paf -> [ meta, peak ] },
+            ch_genrich_paf.map { _id, _meta, _peak, meta2, paf -> [ meta2, paf ] },
             fasta_meta.map { _meta, f -> [ [id:'genome'], f ] }
         )
         ch_versions = ch_versions.mix(ECC_FINDER_ONT_MERGE.out.versions)
