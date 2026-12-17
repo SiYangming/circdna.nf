@@ -11,7 +11,7 @@
 // 覆盖度基线 mosdepth 由上游 REFERENCE_MODE（短读）/ LONG_READ_REFERENCE（长读）提供，
 // 这里只把 mosdepth 结果透传给联合分析。
 //
-// 可选联合分析：params.run_gdna_joint && params.gdna_joint_ecc_bed 时调用 GDNA_ECCDNA_JOINT。
+// 注意：Nextflow 队列通道只能被一个消费者取用，所以入口通道与 fasta_fai 都先用 .into 复制。
 //
 
 include { MANTA_GERMLINE             } from '../../../modules/nf-core/manta/germline/main'
@@ -46,13 +46,18 @@ workflow GDNA_ANALYSIS {
     def ch_cnvpytor   = channel.empty()
     def ch_clair3     = channel.empty()
 
+    // 队列通道 fan-out：每个消费者各拿一份
+    sr_bam_bai.into { ch_sr_manta; ch_sr_cnv; ch_sr_bcf }
+    lr_bam_bai.into { ch_lr_sniffles; ch_lr_cnvpytor; ch_lr_clair }
+    fasta_fai.into  { ch_ff_manta; ch_ff_cnv; ch_ff_bcf; ch_ff_sniffles; ch_ff_cnvpytor; ch_ff_clair; ch_ff_joint }
+
     // ---------------------------------------------------------------- 短读 gDNA
     if ( sr_bam_bai ) {
         // 1) SV — Manta germline
         MANTA_GERMLINE (
-            sr_bam_bai.map { meta, bam, bai -> [ meta, bam, bai, [], [] ] },
-            fasta_fai.map { _meta, fasta, _fai -> [ _meta, fasta ] },
-            fasta_fai.map { _meta, _fasta, fai -> [ _meta, fai ] },
+            ch_sr_manta.map { meta, bam, bai -> [ meta, bam, bai, [], [] ] },
+            ch_ff_manta.map { _meta, fasta, _fai -> [ _meta, fasta ] },
+            ch_ff_manta.map { _meta, _fasta, fai -> [ _meta, fai ] },
             channel.empty()
         )
         ch_versions = ch_versions.mix(MANTA_GERMLINE.out.versions_manta)
@@ -60,8 +65,8 @@ workflow GDNA_ANALYSIS {
 
         // 2) CNV — CNVkit batch（无 normal、无 reference → flat reference）+ segment
         CNVKIT_BATCH (
-            sr_bam_bai.map { meta, bam, bai -> [ meta, bam, bai, [], []] },
-            fasta_fai,
+            ch_sr_cnv.map { meta, bam, bai -> [ meta, bam, bai, [], []] },
+            ch_ff_cnv,
             channel.empty(),
             channel.empty(),
             []
@@ -73,8 +78,8 @@ workflow GDNA_ANALYSIS {
 
         // 3) SNV/Indel — bcftools mpileup + call
         BCFTOOLS_MPILEUP (
-            sr_bam_bai.map { meta, bam, _bai -> [ meta, bam, [], []] },
-            fasta_fai,
+            ch_sr_bcf.map { meta, bam, _bai -> [ meta, bam, [], []] },
+            ch_ff_bcf,
             false
         )
         ch_versions = ch_versions.mix(BCFTOOLS_MPILEUP.out.versions_bcftools)
@@ -93,8 +98,8 @@ workflow GDNA_ANALYSIS {
     if ( lr_bam_bai ) {
         // 1) SV — Sniffles
         SNIFFLES (
-            lr_bam_bai,
-            fasta_fai.map { _meta, fasta, _fai -> [ _meta, fasta ] },
+            ch_lr_sniffles,
+            ch_ff_sniffles.map { _meta, fasta, _fai -> [ _meta, fasta ] },
             channel.empty(),
             true,
             false
@@ -104,8 +109,8 @@ workflow GDNA_ANALYSIS {
 
         // 2) CNV — CNVpytor 五步
         CNVPYTOR_IMPORTREADDEPTH (
-            lr_bam_bai,
-            fasta_fai
+            ch_lr_cnvpytor,
+            ch_ff_cnvpytor
         )
         CNVPYTOR_HISTOGRAM (
             CNVPYTOR_IMPORTREADDEPTH.out.pytor,
@@ -131,11 +136,11 @@ workflow GDNA_ANALYSIS {
 
         // 3) SNV/Indel — Clair3
         CLAIR3 (
-            lr_bam_bai.map { meta, bam, bai ->
+            ch_lr_clair.map { meta, bam, bai ->
                 [ meta, bam, bai, params.clair3_model, [], meta.platform ?: 'ont' ]
             },
-            fasta_fai.map { _meta, fasta, _fai -> [ _meta, fasta ] },
-            fasta_fai.map { _meta, _fasta, fai -> [ _meta, fai ] }
+            ch_ff_clair.map { _meta, fasta, _fai -> [ _meta, fasta ] },
+            ch_ff_clair.map { _meta, _fasta, fai -> [ _meta, fai ] }
         )
         ch_versions = ch_versions.mix(CLAIR3.out.versions_clair3)
         ch_clair3 = CLAIR3.out.vcf
@@ -154,7 +159,7 @@ workflow GDNA_ANALYSIS {
         GDNA_ECCDNA_JOINT (
             ch_joint_in,
             ch_joint_ecc,
-            fasta_fai.map { _meta, fasta, _fai -> [ _meta, fasta ] }
+            ch_ff_joint.map { _meta, fasta, _fai -> [ _meta, fasta ] }
         )
         ch_versions = ch_versions.mix(GDNA_ECCDNA_JOINT.out.versions)
         ch_joint = GDNA_ECCDNA_JOINT.out.tables
