@@ -47,6 +47,19 @@ workflow GDNA_ANALYSIS {
     def ch_clair3     = channel.empty()
 
     // 队列通道 fan-out：每个消费者各拿一份
+    def ch_sr_manta = channel.empty()
+    def ch_sr_cnv = channel.empty()
+    def ch_sr_bcf = channel.empty()
+    def ch_lr_sniffles = channel.empty()
+    def ch_lr_cnvpytor = channel.empty()
+    def ch_lr_clair = channel.empty()
+    def ch_ff_manta = channel.empty()
+    def ch_ff_cnv = channel.empty()
+    def ch_ff_bcf = channel.empty()
+    def ch_ff_sniffles = channel.empty()
+    def ch_ff_cnvpytor = channel.empty()
+    def ch_ff_clair = channel.empty()
+    def ch_ff_joint = channel.empty()
     sr_bam_bai.into { ch_sr_manta; ch_sr_cnv; ch_sr_bcf }
     lr_bam_bai.into { ch_lr_sniffles; ch_lr_cnvpytor; ch_lr_clair }
     fasta_fai.into  { ch_ff_manta; ch_ff_cnv; ch_ff_bcf; ch_ff_sniffles; ch_ff_cnvpytor; ch_ff_clair; ch_ff_joint }
