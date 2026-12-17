@@ -9,15 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **带引号的 `concatemer` 被静默解析成 false**：`splitCsv` 保留字段引号时 `"true".toBoolean()` 返回 false，导致长读 RCA 样本跳过 TideHunter（cmnode wheat batch_06 的 31 个样本全部命中）。新增 `parse_bool()` 统一剥离引号后判定，短读/长读两个入口共用。
 
-### Added
-
-- **ecc_finder ONT 输出对齐官方目录结构（map 分支）**：新增 `bin/ont_merge.py`（项目 `bin/` 覆盖镜像同名脚本），CSV 改为官方 6 列 `refID, rstart, rend, read_number, repeat_unit, ecc_len`，FASTA header 改为 `>{refID}:{rstart}-{rend}`；`ECC_FINDER_ONT_SLIM` 接入 `ECC_FINDER_DISTRIBUTION`，发布 `ecc_finder_slim/ont/distribution/{sample}.distribution.png`；`ECC_FINDER_ONT_CSV_TO_BED` 新增 publishDir，发布 `ecc_finder_slim/ont/site_bed/{sample}.eccfinder_ont.bed`。`bin/eccfinder_ont_to_bed.py` 与 distribution 模块同时兼容 4/6/7 列 CSV。历史 106 个样本已用 `devtools/backfill_ecc_finder_official_outputs.py` 原地回填（位点集不变，见 `CHANGES&FIX/20261212.md`）。
-
-### Fixed
-
 - **Flye reference remapping now starts from circular contigs only.** Select `circ.=Y` records from `assembly_info.txt`, verify the extracted FASTA against the selected IDs, and remap with a Flye-specific `minimap2 -x asm5` subworkflow alias instead of passing every assembled contig through read-oriented presets. Publish sequence/ID provenance, sorted BAM, raw/collapsed BED and per-sample QC under `long_read/flye_minimap2_asm5/[SAMPLE]/`; ecc_finder and the shared collapse algorithm are unchanged.
 
 - **CReSIL now publishes its full output tree and annotates every sample.** `CRESIL_TRIM` publishes `trim.txt` into `long_read/cresil/[SAMPLE]/` unconditionally; `CRESIL_IDENTIFY`/`CRESIL_IDENTIFY_WGLS` emit `cresil_run/` and `cresil_result/`; `CRESIL_ANNOTATE` keeps `cresil_gAnnotation/` and copies (instead of moves) the four annotation tables. The empty annotation-bed channel is now replicated per sample, fixing a zip-truncation that ran `CRESIL_ANNOTATE`/`CRESIL_VISUALIZE` for only one sample per run; visualize inputs are joined by `meta.id`.
+
+- **`REMAP_ASSEMBLED_CIRCLES` could only remap one assembly per run.** The `ch_fasta_fai` channel produced by joining the reference with `SAMTOOLS_FAIDX.out.fai` was a single-item queue channel, so only the first `SAMTOOLS_SORT_REMAP` task could start and the remaining samples were silently skipped. It is now pinned with `.first()` into a reusable value channel. Latent because `eccfinder_mode=map` never exercised this path with more than one sample.
+
+- **`FLYE_MINIMAP2_ASM5:SAMTOOLS_INDEX_REMAP` now honours `use_csi_index`.** Plant chromosomes can exceed the 512 Mb BAI limit (e.g. Alopecurus `CM054057` = 782 Mb), which made `samtools index` fail with `Numerical result out of range`. `ext.args` follows `params.use_csi_index` and emits `-c`, matching the index format already requested from `SAMTOOLS_SORT_REMAP`.
+
+### Added
+
+- **ecc_finder ONT 输出对齐官方目录结构（map 分支）**：新增 `bin/ont_merge.py`（项目 `bin/` 覆盖镜像同名脚本），CSV 改为官方 6 列 `refID, rstart, rend, read_number, repeat_unit, ecc_len`，FASTA header 改为 `>{refID}:{rstart}-{rend}`；`ECC_FINDER_ONT_SLIM` 接入 `ECC_FINDER_DISTRIBUTION`，发布 `ecc_finder_slim/ont/distribution/{sample}.distribution.png`；`ECC_FINDER_ONT_CSV_TO_BED` 新增 publishDir，发布 `ecc_finder_slim/ont/site_bed/{sample}.eccfinder_ont.bed`。`bin/eccfinder_ont_to_bed.py` 与 distribution 模块同时兼容 4/6/7 列 CSV。历史 106 个样本已用 `devtools/backfill_ecc_finder_official_outputs.py` 原地回填（位点集不变，见 `CHANGES&FIX/20261212.md`）。
 
 ### Changed
 

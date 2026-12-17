@@ -76,6 +76,8 @@ Flye assembly circularity does not provide genomic coordinates. For ONT/PacBio R
 
 The original assembly remains under `results/long_read/flye/[SAMPLE]/`. The unified filtered BED remains under `results/long_read/filtering/[SAMPLE]/`. Historical REMAP outputs are not overwritten.
 
+Remapping uses the same reference recorded for the original run. Coordinates follow that reference's sequence naming, which is the naming used by the accompanying annotation GFF — e.g. `Alopecurus_myosuroides_v1.fa` yields `Chr0`–`Chr7` (NCBI `CM054057`–`CM054063` are the same assembly under different names), and `Nicotiana_benthamiana_v1.fa` yields `Chr1`…. A sample can therefore differ in chromosome naming from older per-caller BEDs produced against a now-retired NCBI FASTA of the same assembly; no coordinate conversion is applied.
+
 ### BWA
 
 [BWA](https://github.com/lh3/bwa) is a software package for mapping low-divergent sequences against a large reference genome.
