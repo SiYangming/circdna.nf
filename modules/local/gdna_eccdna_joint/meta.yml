@@ -1,0 +1,57 @@
+name: gdna_eccdna_joint
+description: Joint analysis of eccDNA loci and paired gDNA CNV/SV/mosdepth results
+keywords:
+  - eccdna
+  - gdna
+  - joint
+  - cnv
+  - sv
+tools:
+  - integrate_gdna_eccdna:
+      description: Classify eccDNA loci by gDNA copy-number background, match SV breakpoints and compute breakpoint microhomology / depth fold enrichment
+      homepage: ""
+      licence: ["MIT"]
+input:
+  - meta:
+      type: map
+      description: Groovy Map containing sample information
+  - cnv:
+      type: file
+      description: gDNA CNV result (cnvkit .cns or cnvpytor VCF)
+  - sv:
+      type: file
+      description: gDNA SV result (manta / sniffles VCF)
+  - mosdepth:
+      type: file
+      description: gDNA mosdepth regions bed
+  - ecc_bed:
+      type: file
+      description: eccDNA loci BED (chrom, start, end)
+  - fasta:
+      type: file
+      description: Reference genome FASTA
+output:
+  - background_class:
+      type: file
+      description: eccDNA loci with gDNA CNV background classification
+      pattern: "*.gdna_background_class.tsv"
+  - sv_match:
+      type: file
+      description: eccDNA breakpoints matched to gDNA SV breakpoints
+      pattern: "*.sv_breakpoint_match.tsv"
+  - microhomology:
+      type: file
+      description: breakpoint microhomology and GC content
+      pattern: "*.microhomology.tsv"
+  - fold_enrichment:
+      type: file
+      description: eccDNA depth vs gDNA background depth fold enrichment
+      pattern: "*.fold_enrichment.tsv"
+  - tables:
+      type: file
+      description: all joint analysis tables
+      pattern: "*.tsv"
+  - versions:
+      type: file
+      description: File containing software versions
+      pattern: "versions.yml"

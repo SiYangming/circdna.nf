@@ -35,6 +35,7 @@ include { FLYE_REMAP_QC                 } from '../modules/local/flye_remap_qc/m
 include { CIRCLESEEKER_PIPELINE         } from '../subworkflows/local/circleseeker_pipeline/main'
 include { CIDERSEQ_PIPELINE             } from '../subworkflows/local/ciderseq_pipeline/main'
 include { REFERENCE_MODE                } from '../subworkflows/local/reference_mode/main'
+include { GDNA_ANALYSIS                  } from '../subworkflows/local/gdna_analysis/main'
 include { ECCDNA_MODE                   } from '../subworkflows/local/eccdna_mode/main'
 include { ECCSPLORER_PIPELINE            } from '../subworkflows/local/eccsplorer_pipeline/main'
 include { ECCSPLORER_SLIM_PIPELINE       } from '../subworkflows/local/eccsplorer_slim_pipeline/main'
@@ -306,6 +307,18 @@ workflow CIRCDNA {
             )
             ch_versions = ch_versions.mix(REFERENCE_MODE.out.versions)
             ch_mosdepth_multiqc = ch_mosdepth_multiqc.mix(REFERENCE_MODE.out.mosdepth_summary.map { _meta, summary -> summary })
+
+            // 短读 gDNA 独立分析：Manta(SV) + CNVkit(CNV) + bcftools(SNV/Indel)
+            GDNA_ANALYSIS (
+                REFERENCE_MODE.out.bam_sorted
+                    .join(REFERENCE_MODE.out.bam_sorted_bai, by: 0)
+                    .map { meta, bam, bai -> [ meta, bam, bai ] },
+                channel.empty(),
+                REFERENCE_MODE.out.fasta_fai,
+                REFERENCE_MODE.out.mosdepth_bed,
+                ch_versions
+            )
+            ch_versions = GDNA_ANALYSIS.out.versions
         }
 
         // 短读 eccdna → ECCDNA_MODE（默认 Circle-Map）+ slim / blackbox / legacy identifier
@@ -527,6 +540,18 @@ workflow CIRCDNA {
             )
             ch_versions = ch_versions.mix(LONG_READ_REFERENCE.out.versions)
             ch_mosdepth_multiqc = ch_mosdepth_multiqc.mix(LONG_READ_REFERENCE.out.mosdepth_summary.map { _meta, summary -> summary })
+
+            // 长读 gDNA 独立分析：Sniffles(SV) + CNVpytor(CNV) + Clair3(SNV/Indel)
+            GDNA_ANALYSIS (
+                channel.empty(),
+                LONG_READ_REFERENCE.out.bam_sorted
+                    .join(LONG_READ_REFERENCE.out.bam_sorted_bai, by: 0)
+                    .map { meta, bam, bai -> [ meta, bam, bai ] },
+                LONG_READ_REFERENCE.out.fasta_fai,
+                LONG_READ_REFERENCE.out.mosdepth_bed,
+                ch_versions
+            )
+            ch_versions = GDNA_ANALYSIS.out.versions
         }
 
         if ( ch_lr_det ) {

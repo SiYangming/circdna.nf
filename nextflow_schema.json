@@ -364,6 +364,25 @@
         "reference_build": {
             "type": "string"
         },
+        "run_gdna_joint": {
+            "type": "boolean",
+            "default": false,
+            "description": "Run eccDNA/gDNA joint analysis (GDNA_ECCDNA_JOINT)."
+        },
+        "gdna_joint_ecc_bed": {
+            "type": "string",
+            "description": "eccDNA loci BED (chrom, start, end) used by the gDNA joint analysis."
+        },
+        "gdna_cnvpytor_bins": {
+            "type": "string",
+            "default": "1000",
+            "description": "Bin size(s) passed to CNVpytor for long-read gDNA CNV calling."
+        },
+        "clair3_model": {
+            "type": "string",
+            "default": "r941_prom_sup_g5014",
+            "description": "Packaged Clair3 model name for long-read gDNA SNV calling."
+        },
         "save_merged_fastq": {
             "type": "boolean"
         },

@@ -71,5 +71,6 @@ workflow LONG_READ_REFERENCE {
     mosdepth_bed     = MOSDEPTH.out.regions_bed
     mosdepth_summary = MOSDEPTH.out.summary
     mosdepth_dist    = MOSDEPTH.out.global_dist
+    fasta_fai        = ch_fasta_fai
     versions         = ch_versions
 }
