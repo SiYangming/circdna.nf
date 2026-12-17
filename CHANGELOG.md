@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **AmpliconArchitect 自定义（植物）参考支持**：`workflows/circdna.nf` 的 `reference_build` 白名单校验改为「`--aa_data_repo/<reference_build>` 目录存在」即可（兼容 hg19/GRCh37/GRCh38/mm10，并支持 `Amaranthus_palmeri_hap1` / `Amaranthus_palmeri_hap2` 等自定义参考）；新增 `bin/patch_aa_custom_ref.py`，由 `AMPLICONSUITE` 模块在任务目录内对 AmpliconSuite-pipeline 打补丁（放开 `--ref` choices、扩展 `refFnames`、放宽 `check_reference` 的人类染色体名过滤、允许自定义参考的 `<ref>_centromere.bed`），不改容器镜像。ampliconsuite 容器统一升级到 `quay.io/biocontainers/ampliconsuite:1.6.2--pyh109da93_0`。
+
 - **gDNA 独立分析（`GDNA_ANALYSIS` 子工作流 + `GDNA_ECCDNA_JOINT` 联合分析）**：gDNA 样本（`datatype=gdna`）在原有 BWA/minimap2 + mosdepth 背景之上补齐 SV / CNV / SNV，且不运行任何 eccDNA 检出引擎。短读：`MANTA_GERMLINE`（SV）+ `CNVKIT_BATCH`/`CNVKIT_SEGMENT`（flat reference CNV）+ `BCFTOOLS_MPILEUP`/`BCFTOOLS_CALL`（SNV/Indel）；长读：`SNIFFLES`（SV）+ `CNVPYTOR_{IMPORTREADDEPTH,HISTOGRAM,PARTITION,CALLCNVS,VIEW}`（CNV）+ `CLAIR3`（SNV/Indel）。新增 `bin/integrate_gdna_eccdna.py` 与 `modules/local/gdna_eccdna_joint`（CNV 背景归类 / SV 断点匹配 / 断点微同源 / 深度富集），输出到 `${outdir}/gdna/<tool>/<sample>/` 与 `${outdir}/gdna/joint/<pair>/`；新增参数 `run_gdna_joint`（默认 false）、`gdna_joint_ecc_bed`、`gdna_cnvpytor_bins`、`clair3_model`。`LONG_READ_REFERENCE` 新增 `fasta_fai` emit。
 
 ### Fixed

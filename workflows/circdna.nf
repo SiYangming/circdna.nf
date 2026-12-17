@@ -132,8 +132,13 @@ workflow CIRCDNA {
         mosek_license_dir = file(params.mosek_license_dir)
     }
     if (!params.aa_data_repo) { exit 1, "AmpliconArchitect Data Repository Missing! Please see https://github.com/jluebeck/AmpliconArchitect for more information and specify its absolute path using --aa_data_repo." }
-    if (params.reference_build != "hg19" & params.reference_build != "GRCh38" & params.reference_build != "GRCh37" & params.reference_build != "mm10"){
-        exit 1, "Reference Build not given! Please specify --reference_build 'mm10', 'hg19', 'GRCh38', or 'GRCh37'."
+    // 参考名白名单改为「AA_DATA_REPO 中存在同名目录」：
+    // 既兼容官方 hg19/GRCh37/GRCh38/mm10，也支持自定义植物参考（如 Amaranthus_palmeri_hap1 / _hap2）。
+    if (!params.reference_build) {
+        exit 1, "Reference Build not given! Please specify --reference_build (e.g. hg19, GRCh37, GRCh38, mm10, or a custom ref directory name under --aa_data_repo)."
+    }
+    if (!file(params.aa_data_repo + "/" + params.reference_build).exists()) {
+        exit 1, "Reference '${params.reference_build}' not found in --aa_data_repo (${params.aa_data_repo}). Please check the directory name."
     }
     if (!params.cnvkit_cnn) {
         ch_cnvkit_reference = file(params.aa_data_repo + "/" + params.reference_build + "/" + params.reference_build + "_cnvkit_filtered_ref.cnn", checkIfExists: true)

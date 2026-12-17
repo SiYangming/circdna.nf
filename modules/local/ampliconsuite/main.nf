@@ -38,12 +38,17 @@ process AMPLICONSUITE {
     """
     export AA_DATA_REPO=\$(echo $aa_data_repo)
     export MOSEKLM_LICENSE_FILE=\$(echo $mosek_license_dir)
+    export AS_NO_REPO_CHECK=1
     # Define Variables AA_SRC and AC_SRC
     export AA_SRC=\$(dirname \$(python -c "import ampliconarchitectlib; print(ampliconarchitectlib.__file__)"))
     export AC_SRC=\$(dirname \$(which amplicon_classifier.py))
     REF=${params.reference_build}
+    export AA_CUSTOM_REFS=${params.reference_build}
 
-    AmpliconSuite-pipeline.py \\
+    # 允许自定义参考（非 hg19/GRCh37/GRCh38/mm10，例如植物基因组）：在任务目录里给 AmpliconSuite-pipeline 打补丁后运行
+    python3 ${projectDir}/bin/patch_aa_custom_ref.py --ref ${params.reference_build}
+
+    python3 ./AmpliconSuite-pipeline.py \\
         $args \\
         -s $prefix \\
         -t $task.cpus \\

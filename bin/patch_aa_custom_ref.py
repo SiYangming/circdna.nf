@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Patch AmpliconSuite-pipeline (installed in the container) so that it accepts
+custom (non human/mouse) reference names such as Amaranthus_palmeri_hap1.
+
+Run inside the AMPLICONSUITE container with CWD = task work dir.
+
+Usage: python3 patch_aa_custom_ref.py --ref <ref_name>
+
+What it does (all inside the task work dir, never modifies the container image):
+  1. copies the installed `paalib` package to ./paalib and patches:
+     - paalib/argument_parser.py: drops the `choices=[...]` whitelist on `--ref`
+     - paalib/check_reference.py: removes the human chromosome-name filter so that
+       plant contig names (1A..17A, CM1220xx ...) are matched against the .fai
+  2. copies AmpliconSuite-pipeline.py to ./AmpliconSuite-pipeline.py and patches:
+     - refFnames: additionally scans every ref name given in AA_CUSTOM_REFS
+       (comma separated env var, set by the module from --reference_build)
+     - get_ref_centromeres(): for custom refs read <ref>_centromere.bed, and
+       tolerate a missing/empty centromere file
+  3. prints `PATCH_OK` and the patched script path.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import sys
+
+
+def must_replace(text, old, new, what):
+    if old not in text:
+        raise SystemExit(f"[patch_aa_custom_ref] pattern not found for {what}: {old[:80]!r}")
+    return text.replace(old, new, 1)
+
+
+def patch_argument_parser(path):
+    s = open(path).read()
+    key = 'add_argument("--ref"'
+    i = s.find(key)
+    if i < 0:
+        raise SystemExit("[patch_aa_custom_ref] --ref argument not found in argument_parser.py")
+    j = s.find("choices=[", i)
+    if 0 <= j < i + 600:
+        k = s.find("],", j)
+        if k < 0:
+            raise SystemExit("[patch_aa_custom_ref] cannot find end of choices list")
+        s = s[:j] + s[k + 2:]
+    open(path, "w").write(s)
+
+
+def patch_check_reference(path):
+    s = open(path).read()
+    if "if fields[0] in chrom_range:" in s:
+        s = must_replace(s, "if fields[0] in chrom_range:", "if True:  # patched: accept custom genome contig names",
+                         "check_reference chrom_range filter")
+    elif "if True:  # patched" not in s:
+        raise SystemExit("[patch_aa_custom_ref] chrom_range filter not found in check_reference.py")
+    open(path, "w").write(s)
+
+
+def patch_asp(asp_src, dst, custom_refs):
+    s = open(asp_src).read()
+    # 1) refFnames: add custom refs from AA_CUSTOM_REFS
+    m = re.search(r'refFnames\s*=\s*\{x:\s*None\s+for\s+x\s+in\s+\[[^\]]*\]\}', s)
+    if not m:
+        raise SystemExit("[patch_aa_custom_ref] refFnames definition not found in AmpliconSuite-pipeline.py")
+    repl = ('refFnames = {x: None for x in ["hg19", "GRCh37", "GRCh38", "GRCh38_viral", "mm10"] '
+            '+ [y.strip() for y in os.environ.get("AA_CUSTOM_REFS", "").split(",") if y.strip()]}')
+    s = s[:m.start()] + repl + s[m.end():]
+
+    # 2) get_ref_centromeres: custom refs read <ref>_centromere.bed, tolerate missing file
+    marker = "def get_ref_centromeres(ref_name):\n"
+    i = s.find(marker)
+    if i < 0:
+        raise SystemExit("[patch_aa_custom_ref] get_ref_centromeres not found")
+    inject = (
+        'def get_ref_centromeres(ref_name):\n'
+        '    if ref_name in [y.strip() for y in os.environ.get("AA_CUSTOM_REFS", "").split(",") if y.strip()]:\n'
+        '        _cd = {}\n'
+        '        try:\n'
+        '            with open(AA_REPO + ref_name + "/" + ref_name + "_centromere.bed") as _fh:\n'
+        '                for _line in _fh:\n'
+        '                    _f = _line.split()\n'
+        '                    if len(_f) >= 3:\n'
+        '                        _cd.setdefault(_f[0], (int(_f[1]), int(_f[2])))\n'
+        '        except OSError:\n'
+        '            pass\n'
+        '        return _cd\n'
+    )
+    s = s[:i] + inject + s[i + len(marker):]
+    open(dst, "w").write(s)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ref", required=True)
+    args = ap.parse_args()
+    os.environ["AA_CUSTOM_REFS"] = args.ref
+
+    import paalib
+    pkg_src = os.path.dirname(paalib.__file__)
+    pkg_dst = os.path.join(os.getcwd(), "paalib")
+    if not os.path.exists(pkg_dst):
+        shutil.copytree(pkg_src, pkg_dst)
+    patch_argument_parser(os.path.join(pkg_dst, "argument_parser.py"))
+    patch_check_reference(os.path.join(pkg_dst, "check_reference.py"))
+
+    asp_src = shutil.which("AmpliconSuite-pipeline.py")
+    if not asp_src:
+        raise SystemExit("[patch_aa_custom_ref] AmpliconSuite-pipeline.py not found on PATH")
+    asp_dst = os.path.join(os.getcwd(), "AmpliconSuite-pipeline.py")
+    patch_asp(asp_src, asp_dst, args.ref)
+    os.chmod(asp_dst, 0o755)
+    print("[patch_aa_custom_ref] PATCH_OK", asp_dst)
+
+
+if __name__ == "__main__":
+    main()
