@@ -32,17 +32,8 @@ include { FLYE_PIPELINE                 } from '../subworkflows/local/flye_pipel
 include { REMAP_ASSEMBLED_CIRCLES       } from '../subworkflows/local/remap_assembled_circles/main'
 include { REMAP_ASSEMBLED_CIRCLES as FLYE_MINIMAP2_ASM5 } from '../subworkflows/local/remap_assembled_circles/main'
 include { FLYE_REMAP_QC                 } from '../modules/local/flye_remap_qc/main'
-include { LONG_READ_FILTERING as LONG_READ_FILTERING_CRESIL } from '../subworkflows/local/long_read_filtering/main'
-include { LONG_READ_FILTERING as LONG_READ_FILTERING_FLED   } from '../subworkflows/local/long_read_filtering/main'
-include { LONG_READ_FILTERING as LONG_READ_FILTERING_FLYE   } from '../subworkflows/local/long_read_filtering/main'
-include { LONG_READ_FILTERING as LONG_READ_FILTERING_CIRCLESEEKER } from '../subworkflows/local/long_read_filtering/main'
-include { LONG_READ_FILTERING as LONG_READ_FILTERING_ECCFINDER } from '../subworkflows/local/long_read_filtering/main'
-include { LONG_READ_FILTERING as LONG_READ_FILTERING_ECCFINDER_ASM } from '../subworkflows/local/long_read_filtering/main'
 include { CIRCLESEEKER_PIPELINE         } from '../subworkflows/local/circleseeker_pipeline/main'
-include { CRESIL_TO_BED                   } from '../modules/local/cresil_to_bed/main'
-include { COLLECT_LONG_READ_BED          } from '../modules/local/collect_long_read_bed/main'
 include { CIDERSEQ_PIPELINE             } from '../subworkflows/local/ciderseq_pipeline/main'
-include { ORGANELLE_TAG                 } from '../subworkflows/local/organelle_tag/main'
 include { REFERENCE_MODE                } from '../subworkflows/local/reference_mode/main'
 include { ECCDNA_MODE                   } from '../subworkflows/local/eccdna_mode/main'
 include { ECCSPLORER_PIPELINE            } from '../subworkflows/local/eccsplorer_pipeline/main'
@@ -196,9 +187,6 @@ workflow CIRCDNA {
     ch_trimgalore_multiqc       = channel.empty()
     ch_trimgalore_multiqc_log   = channel.empty()
     ch_mosdepth_multiqc         = channel.empty()
-
-    // Unified long-read candidate BED (eccdna.smk 消费)
-    ch_long_read_bed = channel.empty()
 
     INPUT_CHECK (
         file(params.input)
@@ -554,40 +542,19 @@ workflow CIRCDNA {
                     ch_lr_cresil,
                     ch_fasta
                 )
-                .eccdna_candidates
-                .map { meta, file -> [ meta, file ] }
-                .set { ch_cresil_raw }
-
-                // CReSIL 原始表（id / merge_region / numreads ...）必须先用
-                // convert_cresil_to_bed.py 转成统一 BED 契约再进 LONG_READ_FILTERING。
-                // 旧实现直接把 10 列原始表喂进去：filter_by_read_support.py 既识别不到
-                // 支持度列（回退到第 5 列 ctc，int("False") 抛错后整行保留）、也无法产出
-                // BED，导致长读终集几乎为空。
-                CRESIL_TO_BED ( ch_cresil_raw )
-                ch_versions = ch_versions.mix(CRESIL_TO_BED.out.versions)
-
-                LONG_READ_FILTERING_CRESIL ( CRESIL_TO_BED.out.bed )
-                ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_CRESIL.out.filtered_candidates)
                 ch_versions = ch_versions.mix(CRESIL_PIPELINE.out.versions)
-                ch_versions = ch_versions.mix(LONG_READ_FILTERING_CRESIL.out.versions)
             }
 
-            // ---- FLED（rca / enriched；junctions → 统一 BED，§4.6） ----
+            // ---- FLED（rca / enriched；junction 事件为原生输出） ----
             if ( run_fled && ch_lr_rca_enriched ) {
                 FLED_PIPELINE (
                     ch_lr_rca_enriched,
                     ch_fasta
                 )
-                .bed
-                .set { ch_fled_candidates }
-
-                LONG_READ_FILTERING_FLED ( ch_fled_candidates )
-                ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_FLED.out.filtered_candidates)
                 ch_versions = ch_versions.mix(FLED_PIPELINE.out.versions)
-                ch_versions = ch_versions.mix(LONG_READ_FILTERING_FLED.out.versions)
             }
 
-            // ---- Flye（rca / enriched；circ.=Y contig → asm5 remap → 统一 BED） ----
+            // ---- Flye（rca / enriched；circ.=Y contig → asm5 remap） ----
             if ( run_flye && ch_lr_rca_enriched ) {
                 FLYE_PIPELINE ( ch_lr_rca_enriched )
                 ch_versions = ch_versions.mix(FLYE_PIPELINE.out.versions)
@@ -602,13 +569,9 @@ workflow CIRCDNA {
                     .join(FLYE_MINIMAP2_ASM5.out.bed, by: 0)
                 FLYE_REMAP_QC ( ch_flye_remap_qc )
                 ch_versions = ch_versions.mix(FLYE_REMAP_QC.out.versions)
-
-                LONG_READ_FILTERING_FLYE ( FLYE_MINIMAP2_ASM5.out.bed )
-                ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_FLYE.out.filtered_candidates)
-                ch_versions = ch_versions.mix(LONG_READ_FILTERING_FLYE.out.versions)
             }
 
-            // ---- ecc_finder（RCA 默认路径：map → 统一 BED；asm → remap → 统一 BED，§4.1/§4.5） ----
+            // ---- ecc_finder（RCA 默认路径：map；asm → remap，§4.1/§4.5） ----
             if ( run_eccfinder && ch_lr_rca_enriched ) {
                 def eccfinder_mode = params.eccfinder_mode
                 def run_map = eccfinder_mode in ['map', 'both']
@@ -622,18 +585,9 @@ workflow CIRCDNA {
                 )
                 ch_versions = ch_versions.mix(ECC_FINDER_ONT_SLIM.out.versions)
 
-                if (run_map) {
-                    LONG_READ_FILTERING_ECCFINDER ( ECC_FINDER_ONT_SLIM.out.map_bed )
-                    ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_ECCFINDER.out.filtered_candidates)
-                    ch_versions = ch_versions.mix(LONG_READ_FILTERING_ECCFINDER.out.versions)
-                }
                 if (run_asm) {
                     REMAP_ASSEMBLED_CIRCLES ( ECC_FINDER_ONT_SLIM.out.asm_fasta, ch_fasta_meta )
                     ch_versions = ch_versions.mix(REMAP_ASSEMBLED_CIRCLES.out.versions)
-
-                    LONG_READ_FILTERING_ECCFINDER_ASM ( REMAP_ASSEMBLED_CIRCLES.out.bed )
-                    ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_ECCFINDER_ASM.out.filtered_candidates)
-                    ch_versions = ch_versions.mix(LONG_READ_FILTERING_ECCFINDER_ASM.out.versions)
                 }
             }
 
@@ -642,13 +596,7 @@ workflow CIRCDNA {
                 def ch_cs_input = ch_lr_rca_enriched.filter { meta, _f -> meta.assay == 'rca' && meta.concatemer && meta.read_type == 'hifi' }
                 if ( ch_cs_input ) {
                     CIRCLESEEKER_PIPELINE ( ch_cs_input, ch_fasta )
-                        .bed
-                        .set { ch_circleseeker_candidates }
-
-                    LONG_READ_FILTERING_CIRCLESEEKER ( ch_circleseeker_candidates )
-                    ch_long_read_bed = ch_long_read_bed.mix(LONG_READ_FILTERING_CIRCLESEEKER.out.filtered_candidates)
                     ch_versions = ch_versions.mix(CIRCLESEEKER_PIPELINE.out.versions)
-                    ch_versions = ch_versions.mix(LONG_READ_FILTERING_CIRCLESEEKER.out.versions)
                 }
             }
 
@@ -671,27 +619,9 @@ workflow CIRCDNA {
                     ciderseq_phase_genomes,
                     ch_host_genome
                 )
-                // 有宿主坐标才进统一 BED（§4.2）
-                ch_long_read_bed = ch_long_read_bed.mix(CIDERSEQ_PIPELINE.out.host_bed)
                 ch_versions = ch_versions.mix(CIDERSEQ_PIPELINE.out.versions)
             }
         }
-    }
-
-    // 可选 organelle_tag：打 origin 列，默认不丢（§4.7）
-    if ( params.filter_organelle && params.organelle_genome && ch_long_read_bed ) {
-        ORGANELLE_TAG ( ch_long_read_bed, ch_fasta_meta )
-        ch_long_read_bed = ORGANELLE_TAG.out.tagged
-        ch_versions = ch_versions.mix(ORGANELLE_TAG.out.versions)
-    }
-
-    // 统一长读候选 BED：把该样本所有引擎的 filtered BED 合并成单一清单。
-    // 引擎专属文件仍各自发布，这里额外产出一份跨引擎汇总（§4.6 BED 契约）。
-    if ( ch_long_read_bed ) {
-        COLLECT_LONG_READ_BED (
-            ch_long_read_bed.groupTuple(by: [0])
-        )
-        ch_versions = ch_versions.mix(COLLECT_LONG_READ_BED.out.versions)
     }
 
     //

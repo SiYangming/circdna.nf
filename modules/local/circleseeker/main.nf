@@ -13,7 +13,6 @@ process CIRCLESEEKER {
 
     output:
     tuple val(meta), path("${prefix}_eccDNA_summary.csv"), emit: merged
-    tuple val(meta), path("${prefix}.circleseeker.bed"),   emit: bed
     tuple val(meta), path("${prefix}_summary.txt"),        emit: summary
     tuple val(meta), path("${prefix}_report.html"),        emit: report
     // v1.1.2 packager standardized output (written to the run output dir)
@@ -94,18 +93,12 @@ process CIRCLESEEKER {
     fi
 
     # CircleSeeker may skip summary/report when there are no candidates; create
-    # empty placeholders before BED conversion so downstream never breaks.
+    # empty placeholders so downstream never breaks.
     if [ ! -f ${prefix}_eccDNA_summary.csv ]; then
         echo "eccDNA_id,type,state,chr,start,end,strand,length" > ${prefix}_eccDNA_summary.csv
     fi
     touch ${prefix}_summary.txt
     touch ${prefix}_report.html
-
-    # Convert the eccDNA summary CSV into a BED6+read_count table so the
-    # standard LONG_READ_FILTERING machinery can be reused downstream.
-    circleseeker_to_bed.py \\
-        ${prefix}_eccDNA_summary.csv \\
-        ${prefix}.circleseeker.bed
 
     # External aligners spawned by CircleSeeker can outlive the main process
     # and keep the container PID namespace alive; wait for any remaining children.
@@ -121,7 +114,6 @@ process CIRCLESEEKER {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}_eccDNA_summary.csv
-    touch ${prefix}.circleseeker.bed
     touch ${prefix}_summary.txt
     touch ${prefix}_report.html
 

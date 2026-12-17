@@ -24,7 +24,7 @@ repeat_unit : number of PAF alignments overlapping the locus (any overlap),
 ecc_len     : eccDNA sequence length (``rend - rstart``).
 
 The 4-column legacy layout (refID, rstart, rend, read_count) is still accepted
-downstream by ``bin/eccfinder_ont_to_bed.py``.
+for backward compatibility.
 """
 import argparse
 import os

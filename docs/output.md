@@ -74,7 +74,7 @@ Flye assembly circularity does not provide genomic coordinates. For ONT/PacBio R
 - `[SAMPLE].collapsed.bed`: BED7 genomic candidate loci after MAPQ filtering and existing coordinate collapsing; column 7 is contig/query support, not raw read support.
 - `[SAMPLE].remap_qc.tsv`: total, circular, extracted, mapped, high-MAPQ and unmapped contig counts, collapsed locus count, and empty-result status.
 
-The original assembly remains under `results/long_read/flye/[SAMPLE]/`. The unified filtered BED remains under `results/long_read/filtering/[SAMPLE]/`. Historical REMAP outputs are not overwritten.
+The original assembly remains under `results/long_read/flye/[SAMPLE]/`. Historical REMAP outputs are not overwritten.
 
 Remapping uses the same reference recorded for the original run. Coordinates follow that reference's sequence naming, which is the naming used by the accompanying annotation GFF — e.g. `Alopecurus_myosuroides_v1.fa` yields `Chr0`–`Chr7` (NCBI `CM054057`–`CM054063` are the same assembly under different names), and `Nicotiana_benthamiana_v1.fa` yields `Chr1`…. A sample can therefore differ in chromosome naming from older per-caller BEDs produced against a now-retired NCBI FASTA of the same assembly; no coordinate conversion is applied.
 
@@ -455,8 +455,6 @@ The plots will show:
   - Per-read support table (read_name, copy_number, match_degree, identity, mapq)
 - `<SAMPLE>_eccDNA_regions.csv`
   - Per-region table (region_idx, chr, start, end, strand, length, role)
-- `<SAMPLE>.circleseeker.bed`
-  - BED6+read_count table derived from the summary CSV, used as input for the shared long-read candidate filtering
 - `<SAMPLE>_summary.txt`
   - Summary statistics text report
 - `<SAMPLE>_report.html`
@@ -465,24 +463,6 @@ The plots will show:
   - Per-type subdirectories with `*.bed` and `*.fasta` files
 
 </details>
-
-Filtered candidates are published per engine by the shared long-read filtering step:
-
-**Output directory: `results/long_read/filtering/<SAMPLE>/`**
-
-- `<SAMPLE>.<ENGINE>.filtered.bed`
-  - Candidates passing the `--min_read_support` filter (plus `--blacklist_bed` / `--repeats_bed` when provided).
-  - `<ENGINE>` is one of `cresil`, `fled`, `flye`, `circleseeker`, `eccfinder`, `eccfinder_asm`.
-
-The same candidates are also merged across engines per sample:
-
-**Output directory: `results/long_read/candidates/<SAMPLE>/`**
-
-- `<SAMPLE>.eccdna_candidates.bed`
-  - Every engine's filtered candidates in one file, under the shared BED contract
-    (`chr start end name score strand read_count [te_overlap] [origin]`), sorted by position.
-  - Optional trailing columns are preserved as produced by each engine.
-
 <details markdown="1">
 <summary>Output files</summary>
 

@@ -17,7 +17,6 @@ workflow CIRCLESEEKER_PIPELINE {
 
     emit:
     merged   = CIRCLESEEKER.out.merged      // channel: [ val(meta), <prefix>_merged_output.csv ]
-    bed      = CIRCLESEEKER.out.bed         // channel: [ val(meta), <prefix>.circleseeker.bed ]
     summary  = CIRCLESEEKER.out.summary     // channel: [ val(meta), <prefix>_summary.txt ]
     report   = CIRCLESEEKER.out.report      // channel: [ val(meta), <prefix>_report.html ]
     versions = ch_versions

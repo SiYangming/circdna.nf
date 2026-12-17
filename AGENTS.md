@@ -61,7 +61,6 @@ circdna.nf/
 │   ├── circleseeker_pipeline/main.nf    # CircleSeeker 长读检测
 │   ├── long_read_preprocessing/main.nf  # 长读预处理（PBCCS/LIMA/Pychopper/Chopper）
 │   ├── long_read_mapping/main.nf        # 长读比对（minimap2）
-│   ├── long_read_filtering/main.nf      # 长读过滤（按读长/支持数）
 │   └── utils_nfcore_circdna_pipeline/main.nf  # Shared utility: methods description
 │
 ├── subworkflows/nf-core/            # NF-CORE SUBWORKFLOWS (vendored)
@@ -160,10 +159,7 @@ circdna.nf/
 │   ├── scrape_software_versions.py  #   Version scraping
 │   ├── simulations.py               #   Simulation utilities
 │   ├── summarise_aa.py              #   AmpliconArchitect summary
-│   ├── circleseeker_to_bed.py       #   CircleSeeker 结果转 BED
-│   ├── convert_cresil_to_bed.py     #   CReSIL 结果转 BED
 │   ├── patch_cresil.py / patch_wgls.py  #   CReSIL/WGLS 兼容补丁
-│   ├── filter_by_read_support.py    #   按读支持数过滤
 │   └── utils.py                     #   Shared utilities
 │
 ├── lib/                             # GROOVY LIBRARY
@@ -253,11 +249,9 @@ circdna.nf/
 │                                                                     │
 │  ch_long_reads ──► LONG_READ_PREPROCESSING (PBCCS/LIMA/Pychopper)   │
 │         ──► LONG_READ_MAPPING (minimap2)                            │
-│         ──► LONG_READ_FILTERING                                     │
 │         ──► CRESIL_PIPELINE / FLED_PIPELINE / FLYE_PIPELINE         │
 │             / ECC_FINDER_PIPELINE / CIRCLESEEKER_PIPELINE           │
 │             （由 --long_read_identifier 选择）                       │
-│         ──► FILTER_ECCDNA_BY_SUPPORT                                │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 

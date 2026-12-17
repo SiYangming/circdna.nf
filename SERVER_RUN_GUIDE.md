@@ -473,7 +473,6 @@ nextflow run main.nf \
 | `--long_read_identifier`                 | `''`（空）                   | 纯 WGS 背景表，不跑任何检测引擎                            |
 | `--long_read_identifier`                 | `ciderseq`                   | CIDER-Seq2（需同时提供 4 个 `ciderseq_*` 参数）            |
 | `--eccfinder_mode`                       | `map`（默认）                | `map` / `asm` / `both`；`asm` 会触发组装 + remap，耗时翻倍 |
-| `--min_read_support`                     | `2`（默认）                  | 统一 BED 的读支持数过滤阈值                                |
 | `-c circdna.nf/conf/large_genome.config` | 小麦 / 黑麦草                | 染色体 >512 Mb，启用 CSI 索引                              |
 
 ### 前置检查（每次进入 screen 后）

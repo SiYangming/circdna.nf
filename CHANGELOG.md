@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`keep_duplicates=true` stays the default after a caller-level check.** Beta vulgaris `ERR6004146` (42.9% duplicates) was re-called from the existing marked BAM with `0x400` reads removed. CIRCexplorer2 and CircleFinder kept about 96% of calls within 20 bp; the calls that disappeared were mostly support 1. find_circ coordinates were unchanged, including 2 bp and ≥1 Mb intervals. Recorded in `docs/output.md`.
 
+### Removed
+
+- **项目自造的「统一 BED 转换 + 过滤汇总」链路整体移除**（不属任何检测引擎原生输出、也不参与 eccDNA 数据库合成）：删除 `bin/{fled_to_bed,circleseeker_to_bed,convert_cresil_to_bed,eccfinder_ont_to_bed,filter_by_read_support,collect_long_read_bed,annotate_te_overlap,tag_organelle_origin}.py`，删除模块/子流程 `FLED_JUNCTION_TO_BED`、`CRESIL_TO_BED`、`ECC_FINDER_ONT_CSV_TO_BED`、`LONG_READ_FILTERING`（含 `FILTER_ECCDNA_BY_SUPPORT`、`REPEATS_ANNOTATE`）、`ORGANELLE_TAG`、`COLLECT_LONG_READ_BED`，以及参数 `min_read_support`、`blacklist_bed`、`repeats_bed`、`filter_organelle`、`organelle_genome`、`drop_organelle_candidates`、`organelle_min_overlap`；`long_read/filtering/`、`long_read/candidates/`、`*.fled.bed`、`*.circleseeker.bed`、`*.cresil.bed`、`ecc_finder_slim/ont/site_bed/` 不再生成。各引擎原生输出与 Flye `long_read/flye_minimap2_asm5/<SAMPLE>/`（extract + asm5 remap + collapse + QC）保持不变。
+
 ## v4.7.10 - [2026-10-21]
 
 ### `Added`

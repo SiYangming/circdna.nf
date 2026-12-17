@@ -26,7 +26,6 @@ include { GENRICH_ONT_PREP          } from '../../../modules/local/ecc_finder_sl
 include { GENRICH_ONT_PREP as GENRICH_ONT_PREP_CONCAT } from '../../../modules/local/ecc_finder_slim/genrich_ont_prep/main'
 include { ECC_FINDER_ONT_MERGE       } from '../../../modules/local/ecc_finder_slim/ont_merge/main'
 include { ECC_FINDER_ONT_ASM         } from '../../../modules/local/ecc_finder_slim/ont_asm/main'
-include { ECC_FINDER_ONT_CSV_TO_BED } from '../../../modules/local/ecc_finder_ont_csv_to_bed/main'
 include { ECC_FINDER_DISTRIBUTION as ECC_FINDER_ONT_DISTRIBUTION } from '../../../modules/local/ecc_finder_slim/distribution/main'
 
 workflow ECC_FINDER_ONT_SLIM {
@@ -40,7 +39,6 @@ workflow ECC_FINDER_ONT_SLIM {
     ch_versions = channel.empty()
     def ch_map_csv    = channel.empty()
     def ch_map_fasta  = channel.empty()
-    def ch_map_bed    = channel.empty()
     def ch_asm_fasta  = channel.empty()
     def ch_unit_fa    = channel.empty()
 
@@ -132,9 +130,6 @@ workflow ECC_FINDER_ONT_SLIM {
         ch_versions = ch_versions.mix(ECC_FINDER_ONT_MERGE.out.versions)
         ch_map_csv   = ch_map_csv.mix(ECC_FINDER_ONT_MERGE.out.csv)
         ch_map_fasta = ch_map_fasta.mix(ECC_FINDER_ONT_MERGE.out.fasta)
-        ECC_FINDER_ONT_CSV_TO_BED ( ECC_FINDER_ONT_MERGE.out.csv )
-        ch_versions = ch_versions.mix(ECC_FINDER_ONT_CSV_TO_BED.out.versions)
-        ch_map_bed  = ch_map_bed.mix(ECC_FINDER_ONT_CSV_TO_BED.out.bed)
 
         // 8) size distribution of the candidate loci (official ecc.ont.distribution.png)
         ECC_FINDER_ONT_DISTRIBUTION ( ECC_FINDER_ONT_MERGE.out.csv )
@@ -165,7 +160,6 @@ workflow ECC_FINDER_ONT_SLIM {
     emit:
     map_csv    = ch_map_csv
     map_fasta  = ch_map_fasta
-    map_bed    = ch_map_bed
     asm_fasta  = ch_asm_fasta
     unit_fa    = ch_unit_fa
     versions   = ch_versions

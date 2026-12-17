@@ -129,7 +129,7 @@ nextflow run nf-core/circdna --input samplesheet_long_read.csv --outdir <OUTDIR>
     -profile docker
 ```
 
-All engine outputs are filtered by the shared long-read candidate filtering step (`--min_read_support` read-support filter, plus optional `--blacklist_bed` and `--repeats_bed`), and CircleSeeker results are written to `results/long_read/circleseeker/<SAMPLE>/`.
+Engine outputs are written per engine under their native output directories; CircleSeeker results are written to `results/long_read/circleseeker/<SAMPLE>/`.
 
 Add `ciderseq` to run the [CIDER-Seq2](https://github.com/devang-mehta/ciderseq2) five-step pipeline (separate → align → deconcatenate → annotate → phase) on long reads. CIDER-Seq2 is configured through a config JSON and its databases:
 

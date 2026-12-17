@@ -266,16 +266,6 @@
             "type": "string",
             "default": "cresil,fled,flye,eccfinder"
         },
-        "min_read_support": {
-            "type": "integer",
-            "default": 1
-        },
-        "blacklist_bed": {
-            "type": "string"
-        },
-        "repeats_bed": {
-            "type": "string"
-        },
         "save_long_read_intermediate": {
             "type": "boolean"
         },
@@ -296,19 +286,6 @@
         "remap_max_gap": {
             "type": "integer",
             "default": 100
-        },
-        "filter_organelle": {
-            "type": "boolean"
-        },
-        "organelle_genome": {
-            "type": "string"
-        },
-        "drop_organelle_candidates": {
-            "type": "boolean"
-        },
-        "organelle_min_overlap": {
-            "type": "number",
-            "default": 0.5
         },
         "eccfinder_mode": {
             "type": "string",
