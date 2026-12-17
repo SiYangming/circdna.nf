@@ -62,7 +62,7 @@ workflow ECCSPLORER_ALL_SLIM {
         ECCSPLORER_CLU_SLIM.out.cluster_candidates.map { _m, p -> p }.ifEmpty([]),
         ECCSPLORER_CLU_SLIM.out.comparative_table.map { _m, p -> p }.ifEmpty([]),
         ECCSPLORER_SLIM_PIPELINE.out.html_report.map { _m, p -> p }.ifEmpty([]),
-        [].ifEmpty([]),
+        [],
         ECCSPLORER_COMPARATIVE_PLOT.out.html.map { _m, p -> p }.ifEmpty([]),
         'TR'
     )
