@@ -46,31 +46,34 @@ workflow GDNA_ANALYSIS {
     def ch_cnvpytor   = channel.empty()
     def ch_clair3     = channel.empty()
 
-    // 队列通道 fan-out：每个消费者各拿一份
-    def ch_sr_manta = channel.empty()
-    def ch_sr_cnv = channel.empty()
-    def ch_sr_bcf = channel.empty()
-    def ch_lr_sniffles = channel.empty()
-    def ch_lr_cnvpytor = channel.empty()
-    def ch_lr_clair = channel.empty()
-    def ch_ff_manta = channel.empty()
-    def ch_ff_cnv = channel.empty()
-    def ch_ff_bcf = channel.empty()
-    def ch_ff_sniffles = channel.empty()
-    def ch_ff_cnvpytor = channel.empty()
-    def ch_ff_clair = channel.empty()
-    def ch_ff_joint = channel.empty()
-    sr_bam_bai.into { ch_sr_manta; ch_sr_cnv; ch_sr_bcf }
-    lr_bam_bai.into { ch_lr_sniffles; ch_lr_cnvpytor; ch_lr_clair }
-    fasta_fai.into  { ch_ff_manta; ch_ff_cnv; ch_ff_bcf; ch_ff_sniffles; ch_ff_cnvpytor; ch_ff_clair; ch_ff_joint }
+    // 队列通道 fan-out：用 branch 复制（同一个值会分到所有条件为真的分支）
+    def sr_ch = sr_bam_bai.branch { meta, bam, bai ->
+        manta: true
+        cnv: true
+        bcf: true
+    }
+    def lr_ch = lr_bam_bai.branch { meta, bam, bai ->
+        sniffles: true
+        cnvpytor: true
+        clair: true
+    }
+    def ff_ch = fasta_fai.branch { meta, fasta, fai ->
+        manta: true
+        cnv: true
+        bcf: true
+        sniffles: true
+        cnvpytor: true
+        clair: true
+        joint: true
+    }
 
     // ---------------------------------------------------------------- 短读 gDNA
     if ( sr_bam_bai ) {
         // 1) SV — Manta germline
         MANTA_GERMLINE (
-            ch_sr_manta.map { meta, bam, bai -> [ meta, bam, bai, [], [] ] },
-            ch_ff_manta.map { _meta, fasta, _fai -> [ _meta, fasta ] },
-            ch_ff_manta.map { _meta, _fasta, fai -> [ _meta, fai ] },
+            sr_ch.manta.map { meta, bam, bai -> [ meta, bam, bai, [], [] ] },
+            ff_ch.manta.map { _meta, fasta, _fai -> [ _meta, fasta ] },
+            ff_ch.manta.map { _meta, _fasta, fai -> [ _meta, fai ] },
             channel.empty()
         )
         ch_versions = ch_versions.mix(MANTA_GERMLINE.out.versions_manta)
@@ -78,8 +81,8 @@ workflow GDNA_ANALYSIS {
 
         // 2) CNV — CNVkit batch（无 normal、无 reference → flat reference）+ segment
         CNVKIT_BATCH (
-            ch_sr_cnv.map { meta, bam, bai -> [ meta, bam, bai, [], []] },
-            ch_ff_cnv,
+            sr_ch.cnv.map { meta, bam, bai -> [ meta, bam, bai, [], []] },
+            ff_ch.cnv,
             channel.empty(),
             channel.empty(),
             []
@@ -91,8 +94,8 @@ workflow GDNA_ANALYSIS {
 
         // 3) SNV/Indel — bcftools mpileup + call
         BCFTOOLS_MPILEUP (
-            ch_sr_bcf.map { meta, bam, _bai -> [ meta, bam, [], []] },
-            ch_ff_bcf,
+            sr_ch.bcf.map { meta, bam, _bai -> [ meta, bam, [], []] },
+            ff_ch.bcf,
             false
         )
         ch_versions = ch_versions.mix(BCFTOOLS_MPILEUP.out.versions_bcftools)
@@ -111,8 +114,8 @@ workflow GDNA_ANALYSIS {
     if ( lr_bam_bai ) {
         // 1) SV — Sniffles
         SNIFFLES (
-            ch_lr_sniffles,
-            ch_ff_sniffles.map { _meta, fasta, _fai -> [ _meta, fasta ] },
+            lr_ch.sniffles,
+            ff_ch.sniffles.map { _meta, fasta, _fai -> [ _meta, fasta ] },
             channel.empty(),
             true,
             false
@@ -122,8 +125,8 @@ workflow GDNA_ANALYSIS {
 
         // 2) CNV — CNVpytor 五步
         CNVPYTOR_IMPORTREADDEPTH (
-            ch_lr_cnvpytor,
-            ch_ff_cnvpytor
+            lr_ch.cnvpytor,
+            ff_ch.cnvpytor
         )
         CNVPYTOR_HISTOGRAM (
             CNVPYTOR_IMPORTREADDEPTH.out.pytor,
@@ -149,11 +152,11 @@ workflow GDNA_ANALYSIS {
 
         // 3) SNV/Indel — Clair3
         CLAIR3 (
-            ch_lr_clair.map { meta, bam, bai ->
+            lr_ch.clair.map { meta, bam, bai ->
                 [ meta, bam, bai, params.clair3_model, [], meta.platform ?: 'ont' ]
             },
-            ch_ff_clair.map { _meta, fasta, _fai -> [ _meta, fasta ] },
-            ch_ff_clair.map { _meta, _fasta, fai -> [ _meta, fai ] }
+            ff_ch.clair.map { _meta, fasta, _fai -> [ _meta, fasta ] },
+            ff_ch.clair.map { _meta, _fasta, fai -> [ _meta, fai ] }
         )
         ch_versions = ch_versions.mix(CLAIR3.out.versions_clair3)
         ch_clair3 = CLAIR3.out.vcf
@@ -172,7 +175,7 @@ workflow GDNA_ANALYSIS {
         GDNA_ECCDNA_JOINT (
             ch_joint_in,
             ch_joint_ecc,
-            ch_ff_joint.map { _meta, fasta, _fai -> [ _meta, fasta ] }
+            ff_ch.joint.map { _meta, fasta, _fai -> [ _meta, fasta ] }
         )
         ch_versions = ch_versions.mix(GDNA_ECCDNA_JOINT.out.versions)
         ch_joint = GDNA_ECCDNA_JOINT.out.tables
