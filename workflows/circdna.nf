@@ -35,7 +35,8 @@ include { FLYE_REMAP_QC                 } from '../modules/local/flye_remap_qc/m
 include { CIRCLESEEKER_PIPELINE         } from '../subworkflows/local/circleseeker_pipeline/main'
 include { CIDERSEQ_PIPELINE             } from '../subworkflows/local/ciderseq_pipeline/main'
 include { REFERENCE_MODE                } from '../subworkflows/local/reference_mode/main'
-include { GDNA_ANALYSIS                  } from '../subworkflows/local/gdna_analysis/main'
+include { GDNA_ANALYSIS as GDNA_ANALYSIS_SR } from '../subworkflows/local/gdna_analysis/main'
+include { GDNA_ANALYSIS as GDNA_ANALYSIS_LR } from '../subworkflows/local/gdna_analysis/main'
 include { ECCDNA_MODE                   } from '../subworkflows/local/eccdna_mode/main'
 include { ECCSPLORER_PIPELINE            } from '../subworkflows/local/eccsplorer_pipeline/main'
 include { ECCSPLORER_SLIM_PIPELINE       } from '../subworkflows/local/eccsplorer_slim_pipeline/main'
@@ -309,7 +310,7 @@ workflow CIRCDNA {
             ch_mosdepth_multiqc = ch_mosdepth_multiqc.mix(REFERENCE_MODE.out.mosdepth_summary.map { _meta, summary -> summary })
 
             // 短读 gDNA 独立分析：Manta(SV) + CNVkit(CNV) + bcftools(SNV/Indel)
-            GDNA_ANALYSIS (
+            GDNA_ANALYSIS_SR (
                 REFERENCE_MODE.out.bam_sorted
                     .join(REFERENCE_MODE.out.bam_sorted_bai, by: 0)
                     .map { meta, bam, bai -> [ meta, bam, bai ] },
@@ -318,7 +319,7 @@ workflow CIRCDNA {
                 REFERENCE_MODE.out.mosdepth_bed,
                 ch_versions
             )
-            ch_versions = GDNA_ANALYSIS.out.versions
+            ch_versions = GDNA_ANALYSIS_SR.out.versions
         }
 
         // 短读 eccdna → ECCDNA_MODE（默认 Circle-Map）+ slim / blackbox / legacy identifier
@@ -542,7 +543,7 @@ workflow CIRCDNA {
             ch_mosdepth_multiqc = ch_mosdepth_multiqc.mix(LONG_READ_REFERENCE.out.mosdepth_summary.map { _meta, summary -> summary })
 
             // 长读 gDNA 独立分析：Sniffles(SV) + CNVpytor(CNV) + Clair3(SNV/Indel)
-            GDNA_ANALYSIS (
+            GDNA_ANALYSIS_LR (
                 channel.empty(),
                 LONG_READ_REFERENCE.out.bam_sorted
                     .join(LONG_READ_REFERENCE.out.bam_sorted_bai, by: 0)
@@ -551,7 +552,7 @@ workflow CIRCDNA {
                 LONG_READ_REFERENCE.out.mosdepth_bed,
                 ch_versions
             )
-            ch_versions = GDNA_ANALYSIS.out.versions
+            ch_versions = GDNA_ANALYSIS_LR.out.versions
         }
 
         if ( ch_lr_det ) {
