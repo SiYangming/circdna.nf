@@ -298,7 +298,7 @@ workflow CIRCDNA {
         }
 
         // 短读 gdna → REFERENCE_MODE（BWA + mosdepth）
-        if ( ch_sr_gdna && !use_legacy_mode ) {
+        if ( ch_sr_gdna ) {
             REFERENCE_MODE (
                 ch_sr_gdna,
                 ch_bwa_index,
