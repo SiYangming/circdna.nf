@@ -279,7 +279,7 @@ workflow CIRCDNA {
 
         if (use_legacy_mode) {
             BAM_PREPROCESSING (
-                ch_trimmed_reads,
+                ch_sr_ecc,
                 ch_bwa_index,
                 ch_fasta_meta,
                 true
@@ -514,7 +514,7 @@ workflow CIRCDNA {
 
         if (run_unicycler && params.input_format == "FASTQ") {
             UNICYCLER_PIPELINE (
-                ch_trimmed_reads,
+                ch_trimmed_reads.filter { meta, _reads -> meta.datatype == 'eccdna' },
                 ch_fasta_meta
             )
             ch_versions = ch_versions.mix(UNICYCLER_PIPELINE.out)
