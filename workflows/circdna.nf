@@ -42,6 +42,8 @@ include { ECCSPLORER_PIPELINE            } from '../subworkflows/local/eccsplore
 include { ECCSPLORER_SLIM_PIPELINE       } from '../subworkflows/local/eccsplorer_slim_pipeline/main'
 include { ECCSPLORER_CLU_SLIM            } from '../subworkflows/local/eccsplorer_clu_slim/main'
 include { ECCSPLORER_ALL_SLIM            } from '../subworkflows/local/eccsplorer_all_slim/main'
+include { ECCSPLORER_CLU_SLIM as ECCSPLORER_CLU_SLIM_ROLE } from '../subworkflows/local/eccsplorer_clu_slim/main'
+include { ECCSPLORER_ALL_SLIM as ECCSPLORER_ALL_SLIM_ROLE } from '../subworkflows/local/eccsplorer_all_slim/main'
 include { ECC_FINDER_SLIM_PIPELINE       } from '../subworkflows/local/ecc_finder_slim_pipeline/main'
 include { ECC_FINDER_ONT_SLIM            } from '../subworkflows/local/ecc_finder_ont_slim/main'
 
@@ -358,26 +360,47 @@ workflow CIRCDNA {
                     def ch_eccdna_reads = ch_sr_ecc
                     def ch_gdna_reads = ch_sr_gdna
 
+                    // eccsplorer_control_from_eccdna：control 来自 datatype=eccdna 且 eccsplorer_role=control 的行（按 pair 配对）
+                    def ch_role_rows = params.eccsplorer_control_from_eccdna
+                        ? ch_eccdna_reads.filter { meta, _r -> meta.eccsplorer_role }
+                        : channel.empty()
+                    def ch_role_tr = ch_role_rows.filter { meta, _r -> meta.eccsplorer_role == 'treatment' }
+                    def ch_role_co = ch_role_rows.filter { meta, _r -> meta.eccsplorer_role == 'control' }
+
                     if (use_eccsplorer_all_slim) {
                         def taxon_val = params.eccsplorer_taxon ?: 'vir'
-                        ECCSPLORER_ALL_SLIM ( ch_eccdna_reads, ch_fasta_meta, ch_gdna_reads, taxon_val )
-                        ch_versions = ch_versions.mix(ECCSPLORER_ALL_SLIM.out.versions)
+                        if (params.eccsplorer_control_from_eccdna) {
+                            ECCSPLORER_ALL_SLIM_ROLE ( ch_role_tr, ch_fasta_meta, ch_role_co, taxon_val )
+                            ch_versions = ch_versions.mix(ECCSPLORER_ALL_SLIM_ROLE.out.versions)
+                        } else {
+                            ECCSPLORER_ALL_SLIM ( ch_eccdna_reads, ch_fasta_meta, ch_gdna_reads, taxon_val )
+                            ch_versions = ch_versions.mix(ECCSPLORER_ALL_SLIM.out.versions)
+                        }
                     }
                     if (use_eccsplorer_slim) {
                         ECCSPLORER_SLIM_PIPELINE ( ch_eccdna_reads, ch_fasta_meta, ch_gdna_reads )
                         ch_versions = ch_versions.mix(ECCSPLORER_SLIM_PIPELINE.out.versions)
                     }
                     if (use_eccsplorer_clu_slim) {
-                        // clu join 仅 illumina×circleseq×eccdna ⋈ illumina×wgs×gdna 且 pair 相同（§2）
-                        def ch_pair_treatment = ch_eccdna_reads.map { meta, reads -> [ meta.pair, meta, reads ] }
-                        def ch_pair_control  = ch_gdna_reads.map { meta, reads -> [ meta.pair, meta, reads ] }
-                        def ch_clu_paired = ch_pair_treatment.join(ch_pair_control, remainder: false)
-                            .map { _pair, e_meta, e_reads, _c_meta, _c_reads -> [ e_meta, e_reads[0], e_reads[1] ] }
-                        def ch_clu_control = ch_pair_treatment.join(ch_pair_control, remainder: false)
-                            .map { _pair, e_meta, _e_reads, _c_meta, c_reads -> [ e_meta, c_reads[0], c_reads[1] ] }
                         def taxon_val = params.eccsplorer_taxon ?: 'vir'
-                        ECCSPLORER_CLU_SLIM ( ch_clu_paired, ch_clu_control, taxon_val )
-                        ch_versions = ch_versions.mix(ECCSPLORER_CLU_SLIM.out.versions)
+                        if (params.eccsplorer_control_from_eccdna) {
+                            def ch_tr_key = ch_role_tr.map { meta, reads -> [ meta.pair, meta, reads ] }
+                            def ch_co_key = ch_role_co.map { meta, reads -> [ meta.pair, meta, reads ] }
+                            def ch_pair = ch_tr_key.join(ch_co_key, remainder: false)
+                            def ch_clu_paired = ch_pair.map { _pair, e_meta, e_reads, _c_meta, _c_reads -> [ e_meta, e_reads[0], e_reads[1] ] }
+                            def ch_clu_control = ch_pair.map { _pair, e_meta, _e_reads, _c_meta, c_reads -> [ e_meta, c_reads[0], c_reads[1] ] }
+                            ECCSPLORER_CLU_SLIM_ROLE ( ch_clu_paired, ch_clu_control, taxon_val )
+                            ch_versions = ch_versions.mix(ECCSPLORER_CLU_SLIM_ROLE.out.versions)
+                        } else {
+                            // clu join 仅 illumina×circleseq×eccdna ⋈ illumina×wgs×gdna 且 pair 相同（§2）
+                            def ch_pair_treatment = ch_eccdna_reads.map { meta, reads -> [ meta.pair, meta, reads ] }
+                            def ch_pair_control  = ch_gdna_reads.map { meta, reads -> [ meta.pair, meta, reads ] }
+                            def ch_pair = ch_pair_treatment.join(ch_pair_control, remainder: false)
+                            def ch_clu_paired = ch_pair.map { _pair, e_meta, e_reads, _c_meta, _c_reads -> [ e_meta, e_reads[0], e_reads[1] ] }
+                            def ch_clu_control = ch_pair.map { _pair, e_meta, _e_reads, _c_meta, c_reads -> [ e_meta, c_reads[0], c_reads[1] ] }
+                            ECCSPLORER_CLU_SLIM ( ch_clu_paired, ch_clu_control, taxon_val )
+                            ch_versions = ch_versions.mix(ECCSPLORER_CLU_SLIM.out.versions)
+                        }
                     }
                     if (use_ecc_finder_map_sr_slim || use_ecc_finder_asm_sr_slim) {
                         def use_legacy_any = (run_unicycler | run_circle_map_realign | run_circle_map_repeats | run_circle_finder | run_find_circ | run_ampliconarchitect | run_circexplorer2)

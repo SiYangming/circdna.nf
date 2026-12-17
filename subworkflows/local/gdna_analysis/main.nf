@@ -46,25 +46,25 @@ workflow GDNA_ANALYSIS {
     def ch_cnvpytor   = channel.empty()
     def ch_clair3     = channel.empty()
 
-    // 队列通道 fan-out：用 branch 复制（同一个值会分到所有条件为真的分支）
-    def sr_ch = sr_bam_bai.branch { meta, bam, bai ->
-        manta: true
-        cnv: true
-        bcf: true
+    // 队列通道 fan-out：multiMap 把每个值复制到各消费者（branch 只投给第一个命中的分支）
+    def sr_ch = sr_bam_bai.multiMap { meta, bam, bai ->
+        manta: [ meta, bam, bai ]
+        cnv:   [ meta, bam, bai ]
+        bcf:   [ meta, bam, bai ]
     }
-    def lr_ch = lr_bam_bai.branch { meta, bam, bai ->
-        sniffles: true
-        cnvpytor: true
-        clair: true
+    def lr_ch = lr_bam_bai.multiMap { meta, bam, bai ->
+        sniffles: [ meta, bam, bai ]
+        cnvpytor: [ meta, bam, bai ]
+        clair:    [ meta, bam, bai ]
     }
-    def ff_ch = fasta_fai.branch { meta, fasta, fai ->
-        manta: true
-        cnv: true
-        bcf: true
-        sniffles: true
-        cnvpytor: true
-        clair: true
-        joint: true
+    def ff_ch = fasta_fai.multiMap { meta, fasta, fai ->
+        manta:    [ meta, fasta, fai ]
+        cnv:      [ meta, fasta, fai ]
+        bcf:      [ meta, fasta, fai ]
+        sniffles: [ meta, fasta, fai ]
+        cnvpytor: [ meta, fasta, fai ]
+        clair:    [ meta, fasta, fai ]
+        joint:    [ meta, fasta, fai ]
     }
 
     // ---------------------------------------------------------------- 短读 gDNA
@@ -74,7 +74,7 @@ workflow GDNA_ANALYSIS {
             sr_ch.manta.map { meta, bam, bai -> [ meta, bam, bai, [], [] ] },
             ff_ch.manta.map { _meta, fasta, _fai -> [ _meta, fasta ] },
             ff_ch.manta.map { _meta, _fasta, fai -> [ _meta, fai ] },
-            channel.empty()
+            channel.value([])
         )
         ch_versions = ch_versions.mix(MANTA_GERMLINE.out.versions_manta)
         ch_manta_vcf = MANTA_GERMLINE.out.diploid_sv_vcf
@@ -83,8 +83,8 @@ workflow GDNA_ANALYSIS {
         CNVKIT_BATCH (
             sr_ch.cnv.map { meta, bam, bai -> [ meta, bam, bai, [], []] },
             ff_ch.cnv,
-            channel.empty(),
-            channel.empty(),
+            channel.value([[id: 'no_targets'], []]),
+            channel.value([[id: 'no_reference'], []]),
             []
         )
         CNVKIT_SEGMENT ( CNVKIT_BATCH.out.cnr )
@@ -116,7 +116,7 @@ workflow GDNA_ANALYSIS {
         SNIFFLES (
             lr_ch.sniffles,
             ff_ch.sniffles.map { _meta, fasta, _fai -> [ _meta, fasta ] },
-            channel.empty(),
+            channel.value([[id: 'no_tandem'], []]),
             true,
             false
         )

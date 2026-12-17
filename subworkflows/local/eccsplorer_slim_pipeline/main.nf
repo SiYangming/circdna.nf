@@ -199,12 +199,11 @@ workflow ECCSPLORER_SLIM_PIPELINE {
         .join(ch_tr_all)
         .join(ch_tr_sr)
         .join(ch_tr_dr)
-    if (control) {
-        ch_cov_in = ch_cov_in.join(ch_co_bed.map { meta, bed -> [ meta.id, meta, bed ] })
-    }
-    def ch_cov_arg = ch_cov_in.map { _id, mc, cand, _t, trall, _s, trsr, _d, trdr, _c, coal ->
+    // 无 control 时 join 会丢数据（control 通道为空但 if(control) 为真），用 remainder:true 保留 TR 侧
+    def ch_cov_joined = ch_cov_in.join(ch_co_bed.map { meta, bed -> [ meta.id, meta, bed ] }, remainder: true)
+    def ch_cov_arg = ch_cov_joined.map { _id, mc, cand, _t, trall, _s, trsr, _d, trdr, _c, coal ->
         def beds = [ trall, trsr, trdr ]
-        if (coal) beds << coal
+        if (coal) { beds << coal }
         [ mc, cand, beds, 'TR_all,TR_SR,TR_DR' + (coal ? ',CO_all' : '') ]
     }
     ECCSPLORER_COVERAGE_PROFILE (

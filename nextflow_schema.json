@@ -383,6 +383,11 @@
             "default": "r941_prom_sup_g5014",
             "description": "Packaged Clair3 model name for long-read gDNA SNV calling."
         },
+        "eccsplorer_control_from_eccdna": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use eccdna rows with eccsplorer_role=control as the ECCsplorer clu/all control channel (paired by pair), instead of datatype=gdna rows."
+        },
         "save_merged_fastq": {
             "type": "boolean"
         },

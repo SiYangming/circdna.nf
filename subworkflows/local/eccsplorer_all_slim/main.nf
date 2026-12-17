@@ -24,8 +24,12 @@ workflow ECCSPLORER_ALL_SLIM {
     ECCSPLORER_SLIM_PIPELINE ( reads, fasta_meta, control )
     ch_versions = ch_versions.mix(ECCSPLORER_SLIM_PIPELINE.out.versions)
 
-    // clu
-    ECCSPLORER_CLU_SLIM ( reads, control, taxon )
+    // clu（reads/control 通道形状为 [meta, [r1, r2]]；CLU_SLIM 需要 [meta, r1, r2]）
+    ECCSPLORER_CLU_SLIM (
+        reads.map { meta, r -> [ meta, r[0], r[1] ] },
+        control.map { meta, r -> [ meta, r[0], r[1] ] },
+        taxon
+    )
     ch_versions = ch_versions.mix(ECCSPLORER_CLU_SLIM.out.versions)
 
     // comparative: mapper candidate sequences

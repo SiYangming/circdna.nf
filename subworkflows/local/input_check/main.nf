@@ -58,6 +58,7 @@ def create_short_read_fastq_channels(LinkedHashMap row) {
     // 短读缺省：datatype=gdna→wgs，eccdna→circleseq
     meta.assay        = row.containsKey('assay') && row.assay ? row.assay : (meta.datatype == 'gdna' ? 'wgs' : 'circleseq')
     meta.pair         = (row.containsKey('pair') && row.pair) ? row.pair : ((row.containsKey('group') && row.group) ? row.group : null)
+    meta.eccsplorer_role = (row.containsKey('eccsplorer_role') && row.eccsplorer_role) ? row.eccsplorer_role.toString().toLowerCase() : null
     def concatemer_val = row.containsKey('concatemer') ? parse_bool(row.concatemer) : null
     meta.concatemer   = concatemer_val != null ? concatemer_val : (meta.assay == 'rca')
     meta.read_type    = row.containsKey('read_type') && row.read_type ? row.read_type : (meta.single_end ? 'se' : 'pe')
