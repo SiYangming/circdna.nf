@@ -3,7 +3,9 @@ process AMPLICONSUITE {
     label 'process_low'
 
     conda "${moduleDir}/environment.yml"
-    container 'nf-core/prepareaa:1.0.5'
+    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
+        'https://depot.galaxyproject.org/singularity/ampliconsuite:1.6.2--pyh109da93_0' :
+        'quay.io/biocontainers/ampliconsuite:1.6.2--pyh109da93_0' }"
 
     input:
     tuple val(meta), path(bam)

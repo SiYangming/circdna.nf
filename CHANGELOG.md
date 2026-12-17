@@ -5,6 +5,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- **gDNA 独立分析（`GDNA_ANALYSIS` 子工作流 + `GDNA_ECCDNA_JOINT` 联合分析）**：gDNA 样本（`datatype=gdna`）在原有 BWA/minimap2 + mosdepth 背景之上补齐 SV / CNV / SNV，且不运行任何 eccDNA 检出引擎。短读：`MANTA_GERMLINE`（SV）+ `CNVKIT_BATCH`/`CNVKIT_SEGMENT`（flat reference CNV）+ `BCFTOOLS_MPILEUP`/`BCFTOOLS_CALL`（SNV/Indel）；长读：`SNIFFLES`（SV）+ `CNVPYTOR_{IMPORTREADDEPTH,HISTOGRAM,PARTITION,CALLCNVS,VIEW}`（CNV）+ `CLAIR3`（SNV/Indel）。新增 `bin/integrate_gdna_eccdna.py` 与 `modules/local/gdna_eccdna_joint`（CNV 背景归类 / SV 断点匹配 / 断点微同源 / 深度富集），输出到 `${outdir}/gdna/<tool>/<sample>/` 与 `${outdir}/gdna/joint/<pair>/`；新增参数 `run_gdna_joint`（默认 false）、`gdna_joint_ecc_bed`、`gdna_cnvpytor_bins`、`clair3_model`。`LONG_READ_REFERENCE` 新增 `fasta_fai` emit。
+
 ### Fixed
 
 - **带引号的 `concatemer` 被静默解析成 false**：`splitCsv` 保留字段引号时 `"true".toBoolean()` 返回 false，导致长读 RCA 样本跳过 TideHunter（cmnode wheat batch_06 的 31 个样本全部命中）。新增 `parse_bool()` 统一剥离引号后判定，短读/长读两个入口共用。
