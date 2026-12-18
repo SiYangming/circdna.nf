@@ -3,9 +3,7 @@ process CLAIR3 {
     label 'process_high'
 
     conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-    'docker.io/hkubal/clair3:v2.0.0' :
-    'docker.io/hkubal/clair3:v2.0.0' }"
+    container 'quay.io/biocontainers/clair3:2.0.6--py311hbc58adc_0'
 
     input:
     tuple val(meta), path(bam), path(bai), val(packaged_model), path(user_model), val(platform)
@@ -29,7 +27,7 @@ process CLAIR3 {
     def model = ""
     if (!user_model) {
         if (workflow.containerEngine in ['singularity', 'apptainer', 'docker', 'podman']) {
-            model = "/opt/models/${packaged_model}"
+            model = "/usr/local/bin/models/${packaged_model}"
         } else {
             error "Clair3 packaged models are only available in Docker/Singularity/Podman containers. Please use one of these profiles or provide a user_model instead."
         }
