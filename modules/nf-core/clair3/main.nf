@@ -39,6 +39,8 @@ process CLAIR3 {
         error("Two models specified ${user_model} and ${packaged_model}, specify one of them.")
     }
     def args = task.ext.args ?: ''
+    // clair3 (>=2.0) only accepts ont / hifi / ilmn
+    def clair_platform = platform in ['pacbio', 'pacbio_hifi', 'hifi'] ? 'hifi' : (platform ?: 'ont')
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     run_clair3.sh \\
@@ -46,7 +48,7 @@ process CLAIR3 {
         --ref_fn=\${PWD}/${reference} \\
         --threads=${task.cpus} \\
         --output=. \\
-        --platform=${platform} \\
+        --platform=${clair_platform} \\
         --model_path=${model} \\
         ${args}
 
