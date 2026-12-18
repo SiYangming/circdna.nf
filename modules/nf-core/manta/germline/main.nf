@@ -33,8 +33,13 @@ process MANTA_GERMLINE {
     def input_files = input.collect{ bam -> "--bam ${bam}"}.join(' ')
     def options_manta = target_bed ? "--callRegions $target_bed" : ""
     def config_option = config ? "--config ${config}" : ""
+    // Manta/htslib need the .gzi index next to a bgzipped reference; Nextflow only stages
+    // the fasta and fai, so link the sibling .gzi from the original reference directory
+    def gzi_prep = fasta.toString().endsWith('.gz')
+        ? "    [ -e ${fasta}.gzi ] || ln -s \"\$(readlink -f ${fasta}).gzi\" ${fasta}.gzi\n"
+        : ""
     """
-    configManta.py \\
+${gzi_prep}    configManta.py \\
         ${input_files} \\
         ${config_option} \\
         --reference $fasta \\
