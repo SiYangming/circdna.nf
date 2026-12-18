@@ -25,9 +25,13 @@ workflow ECCSPLORER_ALL_SLIM {
     ch_versions = ch_versions.mix(ECCSPLORER_SLIM_PIPELINE.out.versions)
 
     // clu（reads/control 通道形状为 [meta, [r1, r2]]；CLU_SLIM 需要 [meta, r1, r2]）
+    // TR/CO 必须按 meta.pair 显式 join：两个队列通道位置 zip 会因到达顺序不一致而错配
+    def ch_clu_in = reads
+        .map { meta, r -> [ meta.pair, meta, r[0], r[1] ] }
+        .join( control.map { meta, r -> [ meta.pair, r[0], r[1] ] }, remainder: false )
     ECCSPLORER_CLU_SLIM (
-        reads.map { meta, r -> [ meta, r[0], r[1] ] },
-        control.map { meta, r -> [ meta, r[0], r[1] ] },
+        ch_clu_in.map { _pair, meta, r1, r2, _c1, _c2 -> [ meta, r1, r2 ] },
+        ch_clu_in.map { _pair, meta, _r1, _r2, c1, c2 -> [ meta, c1, c2 ] },
         taxon
     )
     ch_versions = ch_versions.mix(ECCSPLORER_CLU_SLIM.out.versions)

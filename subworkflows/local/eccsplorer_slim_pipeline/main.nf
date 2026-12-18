@@ -200,8 +200,12 @@ workflow ECCSPLORER_SLIM_PIPELINE {
         .join(ch_tr_sr)
         .join(ch_tr_dr)
     // 无 control 时 join 会丢数据（control 通道为空但 if(control) 为真），用 remainder:true 保留 TR 侧
-    def ch_cov_joined = ch_cov_in.join(ch_co_bed.map { meta, bed -> [ meta.id, meta, bed ] }, remainder: true)
-    def ch_cov_arg = ch_cov_joined.map { _id, mc, cand, _t, trall, _s, trsr, _d, trdr, _c, coal ->
+    // TR 与 CO 的 meta.id 不同（ecc-dt4-L1 vs ecc-ct-L1），必须按 meta.pair 配对才能取到对应 control
+    def ch_cov_joined = ch_cov_in
+        .map { _id, mc, cand, _t, trall, _s, trsr, _d, trdr -> [ mc.pair, mc, cand, trall, trsr, trdr ] }
+        .join( ch_co_bed.map { meta, bed -> [ meta.pair, meta, bed ] }, remainder: true)
+        .map { _pair, mc, cand, trall, trsr, trdr, _cmeta, coal -> [ mc, cand, trall, trsr, trdr, coal ] }
+    def ch_cov_arg = ch_cov_joined.map { mc, cand, trall, trsr, trdr, coal ->
         def beds = [ trall, trsr, trdr ]
         if (coal) { beds << coal }
         [ mc, cand, beds, 'TR_all,TR_SR,TR_DR' + (coal ? ',CO_all' : '') ]
