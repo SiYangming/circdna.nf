@@ -4,9 +4,7 @@ process MOSDEPTH {
     publishDir "${params.outdir}/reference_mode/mosdepth", mode:'copy', enabled:true
 
     conda "${moduleDir}/environment.yml"
-    container "${workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container
-        ? 'https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/xx/mosdepth/data'
-        : 'quay.io/biocontainers/mosdepth:0.3.14--h05c3d44_1'}"
+    container 'quay.io/biocontainers/mosdepth:0.3.14--h87be163_2'
 
     input:
     tuple val(meta), path(bam), path(bai)
