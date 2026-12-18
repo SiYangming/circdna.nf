@@ -76,6 +76,8 @@ process CNVKIT_BATCH {
     // by passing '--normal' without any files
     if (!reference_exists & !normal_exists & tumor_exists) {
         normal_args = normal_args ?: "--normal"
+        // wgs mode builds the access/targets from the reference genome
+        fasta_args = fasta ? "--fasta ${fasta}" : ""
     }
 
     def target_args = targets && !reference_exists ? "--targets ${targets}" : ""
