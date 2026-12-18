@@ -42,10 +42,18 @@ process CNVKIT_BATCH {
     def (normal_out, normal_args, fasta_args) = ["", "", ""]
     def fai_reference = fasta_fai ? "--fai-reference ${fasta_fai}" : ""
 
+    // cnvkit.py access (used by --method wgs) reads the FASTA as plain text, so
+    // gzip-compressed reference genomes must be decompressed (+faidx) first
+    def (ref_fasta, fasta_prep) = [fasta ? "${fasta}" : "", ""]
+    if (fasta && fasta.toString().endsWith(".gz")) {
+        ref_fasta = "reference.fa"
+        fasta_prep = "    gunzip -c ${fasta} > reference.fa\n    samtools faidx reference.fa\n"
+    }
+
     if (normal_exists) {
         def normal_prefix = normal.BaseName
         normal_out = normal_cram ? "${normal_prefix}" + ".bam" : "${normal}"
-        fasta_args = fasta ? "--fasta ${fasta}" : ""
+        fasta_args = fasta ? "--fasta ${ref_fasta}" : ""
 
         // germline mode
         // normal samples must be input without a flag
@@ -77,7 +85,7 @@ process CNVKIT_BATCH {
     if (!reference_exists & !normal_exists & tumor_exists) {
         normal_args = normal_args ?: "--normal"
         // wgs mode builds the access/targets from the reference genome
-        fasta_args = fasta ? "--fasta ${fasta}" : ""
+        fasta_args = fasta ? "--fasta ${ref_fasta}" : ""
     }
 
     def target_args = targets && !reference_exists ? "--targets ${targets}" : ""
@@ -89,7 +97,7 @@ process CNVKIT_BATCH {
     samtools_cram_convert += tumor_cram ? "    samtools view -T ${fasta} ${fai_reference} ${tumor} -@ ${task.cpus} -o ${tumor_out}\n" : ''
     samtools_cram_convert += tumor_cram ? "    samtools index ${tumor_out}\n" : ''
     """
-    ${samtools_cram_convert}
+    ${samtools_cram_convert}${fasta_prep}
     cnvkit.py \\
         batch \\
         ${tumor_out} \\
