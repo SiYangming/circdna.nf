@@ -57,6 +57,77 @@ def patch_check_reference(path):
     open(path, "w").write(s)
 
 
+def _relax_choices(path, patterns):
+    s = open(path).read()
+    changed = False
+    for old in patterns:
+        if old in s:
+            s = s.replace(old, "")
+            changed = True
+    if changed:
+        open(path, "w").write(s)
+        print("[patch_aa_custom_ref] relaxed --ref choices in", path)
+    return changed
+
+
+def patch_container_whitelists(workdir):
+    """Copy AA/AC scripts into the task work dir and relax their --ref choices.
+
+    The container filesystem may be read-only, so instead of editing
+    site-packages we stage patched copies under the task work dir and write
+    aa_src_override.txt / ac_src_override.txt (the module points AA_SRC /
+    AC_SRC env vars at them before running AmpliconSuite-pipeline.py).
+    """
+    import ampliconarchitectlib
+    aa_src = os.environ.get("AA_SRC") or os.path.dirname(ampliconarchitectlib.__file__)
+    aa_dst = os.path.join(workdir, "aa_src_patched")
+    if os.path.isdir(aa_dst):
+        shutil.rmtree(aa_dst)
+    shutil.copytree(aa_src, aa_dst, ignore=shutil.ignore_patterns("__pycache__"))
+    old_aa = ', choices=["hg19", "GRCh37", "GRCh38", "GRCh38_viral", "mm10", "GRCm38"]'
+    for name in ("AmpliconArchitect.py", "amplified_intervals.py"):
+        _relax_choices(os.path.join(aa_dst, name), [old_aa])
+    with open(os.path.join(workdir, "aa_src_override.txt"), "w") as fh:
+        fh.write(aa_dst)
+
+    ac_src = os.environ.get("AC_SRC")
+    if not ac_src:
+        w = shutil.which("amplicon_classifier.py")
+        ac_src = os.path.dirname(w) if w else None
+    if ac_src and os.path.isdir(ac_src):
+        ac_dst = os.path.join(workdir, "ac_src_patched")
+        if os.path.isdir(ac_dst):
+            shutil.rmtree(ac_dst)
+        os.makedirs(ac_dst)
+        for entry in os.listdir(ac_src):
+            srcp = os.path.join(ac_src, entry)
+            dstp = os.path.join(ac_dst, entry)
+            try:
+                os.symlink(srcp, dstp)
+            except OSError:
+                pass
+        ac_patterns = [
+            'choices=["hg19", "GRCh37", "hg38", "GRCh38", "GRCh38_viral", "mm10", "GRCm38"]',
+            'choices=["hg19", "GRCh37", "GRCh38", "GRCh38_viral", "mm10"]',
+        ]
+        for name in ("amplicon_classifier.py", "make_results_table.py"):
+            srcp = os.path.join(ac_src, name)
+            if not os.path.isfile(srcp):
+                continue
+            dstp = os.path.join(ac_dst, name)
+            if os.path.lexists(dstp):
+                os.remove(dstp)
+            s = open(srcp).read()
+            for pat in ac_patterns:
+                s = s.replace(pat, "")
+            with open(dstp, "w") as fh:
+                fh.write(s)
+            os.chmod(dstp, 0o755)
+            print("[patch_aa_custom_ref] staged patched", name, "->", dstp)
+        with open(os.path.join(workdir, "ac_src_override.txt"), "w") as fh:
+            fh.write(ac_dst)
+
+
 def patch_cnv_plots(path):
     """Tolerate an empty custom <ref>_centromere.bed (pandas EmptyDataError)."""
     s = open(path).read()
@@ -130,6 +201,7 @@ def main():
     patch_argument_parser(os.path.join(pkg_dst, "argument_parser.py"))
     patch_check_reference(os.path.join(pkg_dst, "check_reference.py"))
     patch_cnv_plots(os.path.join(pkg_dst, "cnv_plots.py"))
+    patch_container_whitelists(os.getcwd())
 
     asp_src = shutil.which("AmpliconSuite-pipeline.py")
     if not asp_src:

@@ -52,6 +52,8 @@ process AMPLICONSUITE {
 
     # 允许自定义参考（非 hg19/GRCh37/GRCh38/mm10，例如植物基因组）：在任务目录里给 AmpliconSuite-pipeline 打补丁后运行
     python3 ${projectDir}/bin/patch_aa_custom_ref.py --ref ${params.reference_build}
+    export AA_SRC=\$(cat aa_src_override.txt)
+    export AC_SRC=\$(cat ac_src_override.txt)
 
     python3 ./AmpliconSuite-pipeline.py \\
         $args \\
