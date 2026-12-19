@@ -4,7 +4,7 @@ process AMPLICONSUITE {
 
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/ampliconsuite:1.6.2--pyh109da93_0' :
+        'quay.io/biocontainers/ampliconsuite:1.6.2--pyh109da93_0' :
         'quay.io/biocontainers/ampliconsuite:1.6.2--pyh109da93_0' }"
 
     input:
