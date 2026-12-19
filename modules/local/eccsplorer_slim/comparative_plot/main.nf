@@ -55,10 +55,8 @@ process ECCSPLORER_COMPARATIVE_PLOT {
                 f'<img src="${prefix}_comparative_scatter.png" style="max-width:700px"></body></html>')
     PYEOF
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
     stub:
@@ -66,9 +64,7 @@ process ECCSPLORER_COMPARATIVE_PLOT {
     """
     touch ${prefix}_comparative_scatter.png
     touch ${prefix}_eccComp_summary.html
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

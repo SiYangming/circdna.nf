@@ -36,10 +36,8 @@ process ECCSPLORER_CLU_CANDIDATES {
         --out_summary ${prefix}_comparative_cluster_table.csv \\
         $args
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
     stub:
@@ -48,9 +46,7 @@ process ECCSPLORER_CLU_CANDIDATES {
     touch ${prefix}_cluster_candidates.csv
     touch ${prefix}_comparative_cluster_table.csv
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

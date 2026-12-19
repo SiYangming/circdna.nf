@@ -30,10 +30,8 @@ process ECCSPLORER_HTML_REPORT {
         --prefix ${prefix} \\
         $args
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
     stub:
@@ -41,9 +39,7 @@ process ECCSPLORER_HTML_REPORT {
     """
     echo '<html><body>ECCsplorer Report Stub</body></html>' > ${prefix}_report.html
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

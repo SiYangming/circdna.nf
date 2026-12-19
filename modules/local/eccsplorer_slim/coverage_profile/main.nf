@@ -44,10 +44,8 @@ process ECCSPLORER_COVERAGE_PROFILE {
     # move them to the process root so the module glob matches
     mv cov_${prefix}/*/*_coverage.tsv . 2>/dev/null || true
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
     stub:
@@ -56,9 +54,7 @@ process ECCSPLORER_COVERAGE_PROFILE {
     mkdir -p "${prefix}_coverage"
     touch "${prefix}_coverage.tsv"
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

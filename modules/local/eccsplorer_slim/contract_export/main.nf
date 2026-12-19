@@ -44,19 +44,15 @@ process ECCSPLORER_CONTRACT_EXPORT {
         --comp_html ${comp_html ?: ''} \\
         --prefix ${prefix}
 
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
     stub:
     """
     mkdir -p eccpipe_results/mapping_results eccpipe_results/clustering_results
     touch eccpipe_results/mapping_results/placeholder
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        eccsplorer_slim: 1.0.0
-    END_VERSIONS
+    echo "\"\${task.process}\":" > versions.yml
+    echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }
