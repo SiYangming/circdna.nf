@@ -45,6 +45,11 @@ process AMPLICONSUITE {
     REF=${params.reference_build}
     export AA_CUSTOM_REFS=${params.reference_build}
 
+    # 大 contig（>512Mb，如 Tragopogon）无法建 .bai；预先建 CSI（patch 脚本会让 AmpliconSuite 接受 .csi）
+    if [ ! -f ${bam}.bai ] && [ ! -f ${bam}.csi ]; then
+        samtools index -@ $task.cpus -c ${bam}
+    fi
+
     # 允许自定义参考（非 hg19/GRCh37/GRCh38/mm10，例如植物基因组）：在任务目录里给 AmpliconSuite-pipeline 打补丁后运行
     python3 ${projectDir}/bin/patch_aa_custom_ref.py --ref ${params.reference_build}
 

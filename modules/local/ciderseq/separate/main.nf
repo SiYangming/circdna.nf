@@ -26,6 +26,7 @@ process CIDERSEQ_SEPARATE {
         --blastdb ${blastdb} \\
         --outdir . \\
         --prefix ${prefix} \\
+        --threads ${task.cpus} \\
         $args \\
         ${reads}
 

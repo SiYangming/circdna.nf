@@ -87,6 +87,15 @@ def patch_asp(asp_src, dst, custom_refs):
         '        return _cd\n'
     )
     s = s[:i] + inject + s[i + len(marker):]
+
+    # 3) accept an existing .csi index (large plant contigs >512Mb cannot use .bai)
+    old_idx = '        baiExists = os.path.isfile(args.bam + ".bai") or os.path.isfile(bamBaiNoExt)\n'
+    new_idx = ('        baiExists = os.path.isfile(args.bam + ".bai") or os.path.isfile(bamBaiNoExt) '
+               'or os.path.isfile(args.bam + ".csi")\n')
+    if old_idx in s:
+        s = s.replace(old_idx, new_idx, 1)
+    elif new_idx not in s:
+        raise SystemExit("[patch_aa_custom_ref] baiExists check not found in AmpliconSuite-pipeline.py")
     open(dst, "w").write(s)
 
 
