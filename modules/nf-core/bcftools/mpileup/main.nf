@@ -47,7 +47,7 @@ process BCFTOOLS_MPILEUP {
 
     ${bgzip_mpileup}
 
-    tabix -p vcf -f ${prefix}.vcf.gz
+    tabix -p vcf ${ params.use_csi_index ? '-C' : '' } -f ${prefix}.vcf.gz
 
     bcftools stats ${prefix}.vcf.gz > ${prefix}.bcftools_stats.txt
     """

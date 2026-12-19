@@ -57,6 +57,23 @@ def patch_check_reference(path):
     open(path, "w").write(s)
 
 
+def patch_cnv_plots(path):
+    """Tolerate an empty custom <ref>_centromere.bed (pandas EmptyDataError)."""
+    s = open(path).read()
+    old = ("    if os.path.exists(file_path):\n"
+           "        centromeres_raw = pd.read_csv(file_path, sep='\\t', header=None)\n")
+    new = ("    if os.path.exists(file_path):\n"
+           "        try:\n"
+           "            centromeres_raw = pd.read_csv(file_path, sep='\\t', header=None)\n"
+           "        except pd.errors.EmptyDataError:  # patched: empty custom centromere bed\n"
+           "            return None\n")
+    if old in s:
+        s = s.replace(old, new, 1)
+    elif "patched: empty custom centromere bed" not in s:
+        raise SystemExit("[patch_aa_custom_ref] load_centromere_file pattern not found in cnv_plots.py")
+    open(path, "w").write(s)
+
+
 def patch_asp(asp_src, dst, custom_refs):
     s = open(asp_src).read()
     # 1) refFnames: add custom refs from AA_CUSTOM_REFS
@@ -112,6 +129,7 @@ def main():
         shutil.copytree(pkg_src, pkg_dst)
     patch_argument_parser(os.path.join(pkg_dst, "argument_parser.py"))
     patch_check_reference(os.path.join(pkg_dst, "check_reference.py"))
+    patch_cnv_plots(os.path.join(pkg_dst, "cnv_plots.py"))
 
     asp_src = shutil.which("AmpliconSuite-pipeline.py")
     if not asp_src:
