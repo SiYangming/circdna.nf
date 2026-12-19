@@ -26,7 +26,6 @@ include { CNVPYTOR_HISTOGRAM         } from '../../../modules/nf-core/cnvpytor/h
 include { CNVPYTOR_PARTITION         } from '../../../modules/nf-core/cnvpytor/partition/main'
 include { CNVPYTOR_CALLCNVS          } from '../../../modules/nf-core/cnvpytor/callcnvs/main'
 include { CNVPYTOR_VIEW              } from '../../../modules/nf-core/cnvpytor/view/main'
-include { GDNA_ECCDNA_JOINT          } from '../../../modules/local/gdna_eccdna_joint/main'
 
 workflow GDNA_ANALYSIS {
     take:
@@ -162,25 +161,6 @@ workflow GDNA_ANALYSIS {
         ch_clair3 = CLAIR3.out.vcf
     }
 
-    // ---------------------------------------------------------------- 联合分析（可选）
-    def ch_joint = channel.empty()
-    if ( params.run_gdna_joint && params.gdna_joint_ecc_bed ) {
-        def ch_joint_ecc = channel.value( file(params.gdna_joint_ecc_bed, checkIfExists: true) )
-        def ch_cnv = ch_cnvkit_cns.mix(ch_cnvpytor)
-        def ch_sv  = ch_manta_vcf.mix(ch_sniffles)
-        def ch_joint_in = ch_cnv
-            .join(ch_sv, by: 0)
-            .join(mosdepth_bed, by: 0)
-            .map { meta, cnv, sv, bed -> [ meta, cnv, sv, bed ] }
-        GDNA_ECCDNA_JOINT (
-            ch_joint_in,
-            ch_joint_ecc,
-            ff_ch.joint.map { _meta, fasta, _fai -> [ _meta, fasta ] }
-        )
-        ch_versions = ch_versions.mix(GDNA_ECCDNA_JOINT.out.versions)
-        ch_joint = GDNA_ECCDNA_JOINT.out.tables
-    }
-
     emit:
     manta_vcf    = ch_manta_vcf
     cnvkit_cns   = ch_cnvkit_cns
@@ -188,6 +168,5 @@ workflow GDNA_ANALYSIS {
     sniffles_vcf = ch_sniffles
     cnvpytor_vcf = ch_cnvpytor
     clair3_vcf   = ch_clair3
-    joint        = ch_joint
     versions     = ch_versions
 }
