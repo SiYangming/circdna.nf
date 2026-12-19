@@ -44,7 +44,7 @@ process ECCSPLORER_CONTRACT_EXPORT {
         --comp_html ${comp_html ?: ''} \\
         --prefix ${prefix}
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
@@ -52,7 +52,7 @@ process ECCSPLORER_CONTRACT_EXPORT {
     """
     mkdir -p eccpipe_results/mapping_results eccpipe_results/clustering_results
     touch eccpipe_results/mapping_results/placeholder
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

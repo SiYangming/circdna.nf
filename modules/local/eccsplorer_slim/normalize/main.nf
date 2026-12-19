@@ -31,7 +31,7 @@ process ECCSPLORER_NORMALIZE {
         ${stats_args} \\
         $args
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
@@ -40,7 +40,7 @@ process ECCSPLORER_NORMALIZE {
     """
     touch ${prefix}_normalized.csv
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

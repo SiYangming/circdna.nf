@@ -25,7 +25,7 @@ process ECCSPLORER_COVERAGE_PROFILE {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     # v2: multi-alignment input (TR/CO × all/SR/DR)
-    alignments_list=\$(ls ${beds} | sed 's/^/./; s/\$/,/g' | tr -d '\n' | sed 's/,\$//')
+    alignments_list=\$(ls ${beds} | sed 's|^|./|; s|\$|,|g' | tr -d '\n' | sed 's|,\$||')
     names_list="${names}"
     if [ \$(echo "\$names_list" | tr ',' '\\n' | wc -l) -ne \$(echo "\$alignments_list" | tr ',' '\\n' | wc -l) ]; then
         # fallback: derive names from file basenames
@@ -44,7 +44,7 @@ process ECCSPLORER_COVERAGE_PROFILE {
     # move them to the process root so the module glob matches
     mv cov_${prefix}/*/*_coverage.tsv . 2>/dev/null || true
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
@@ -54,7 +54,7 @@ process ECCSPLORER_COVERAGE_PROFILE {
     mkdir -p "${prefix}_coverage"
     touch "${prefix}_coverage.tsv"
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

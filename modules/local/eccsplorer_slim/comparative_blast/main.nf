@@ -34,7 +34,7 @@ process ECCSPLORER_COMPARATIVE_BLAST {
             -max_hsps 25 >> ${prefix}_comparative-blast.m6 2>/dev/null || true
     done
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    blast: \$(blastn -version 2>&1 | grep -oP 'blastn: \\\\K[0-9.]+' | head -1)" >> versions.yml
     """
 
@@ -42,7 +42,7 @@ process ECCSPLORER_COMPARATIVE_BLAST {
     prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}_comparative-blast.m6
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    blast: 2.17.0" >> versions.yml
     """
 }

@@ -30,7 +30,7 @@ process ECCSPLORER_VISUALIZE {
         --mode ${params.eccsplorer_viz_mode} \\
         $args
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
@@ -39,7 +39,7 @@ process ECCSPLORER_VISUALIZE {
     """
     touch ${prefix}_manhattan.png
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }

@@ -30,7 +30,7 @@ process ECCSPLORER_HTML_REPORT {
         --prefix ${prefix} \\
         $args
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 
@@ -39,7 +39,7 @@ process ECCSPLORER_HTML_REPORT {
     """
     echo '<html><body>ECCsplorer Report Stub</body></html>' > ${prefix}_report.html
 
-    echo "\"\${task.process}\":" > versions.yml
+    echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
     """
 }
