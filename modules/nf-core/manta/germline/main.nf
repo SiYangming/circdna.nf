@@ -47,6 +47,9 @@ ${gzi_prep}    configManta.py \\
         $options_manta \\
         $args
 
+    # >512Mb contigs break tbi indexing -> point Manta's tabix at a -C (CSI) wrapper
+    patch_manta_tabix_csi.py manta/runWorkflow.py.config.pickle
+
     python manta/runWorkflow.py -m local -j $task.cpus
 
     mv manta/results/variants/candidateSmallIndels.vcf.gz \\
