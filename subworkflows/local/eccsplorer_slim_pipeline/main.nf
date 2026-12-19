@@ -219,9 +219,10 @@ workflow ECCSPLORER_SLIM_PIPELINE {
     ch_versions = ch_versions.mix(ECCSPLORER_COVERAGE_PROFILE.out.versions)
 
     // Normalization (RPM with real mapped bases + fold enrichment, region mode)
+    // samtools/stats emits [meta, file]; normalize expects plain file paths (`path(stats)`)
     def ch_stats = control
-        ? SAMTOOLS_STATS_TR.out.stats.mix(SAMTOOLS_STATS_CO.out.stats).collect()
-        : SAMTOOLS_STATS_TR.out.stats.collect()
+        ? SAMTOOLS_STATS_TR.out.stats.mix(SAMTOOLS_STATS_CO.out.stats).map { _m, f -> f }.collect()
+        : SAMTOOLS_STATS_TR.out.stats.map { _m, f -> f }.collect()
     ECCSPLORER_NORMALIZE (
         ECCSPLORER_COVERAGE_PROFILE.out.coverage,
         ch_stats
