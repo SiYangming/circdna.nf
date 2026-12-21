@@ -4,6 +4,10 @@ process REPEATEXPLORER2 {
 
     conda "${moduleDir}/environment.yml"
     container 'quay.io/bioinfortools/repeatexplorer:2.3.8'
+    // TAREAN methods.R: isSatellite()/get_prob() crash on NA probability (if (p > model$cutoff))
+    containerOptions workflow.containerEngine == 'docker'
+        ? "-v ${moduleDir}/bin/methods_patched.R:/repex_tarean/lib/tarean/methods.R:ro"
+        : ''
 
     input:
     tuple val(meta), path(reads_fa)
