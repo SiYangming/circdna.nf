@@ -50,7 +50,6 @@ On release, automated continuous integration tests run the pipeline on a full-si
       1. [`FLED`](https://github.com/ejbs-lab/fled) -> eccDNA junction detection
       1. [`Flye`](https://github.com/fenderglass/Flye) -> long-read assembly
       1. [`ECC_finder`](https://github.com/ueda0413/ECC_finder) -> eccDNA detection (map/asm modes)
-   1. Candidate filtering by read support, blacklist and repeats ([`bedtools`](https://github.com/arq5x/bedtools))
 
 ## Functionality Overview
 
