@@ -22,38 +22,35 @@ process ECCSPLORER_COMPARATIVE_PLOT {
     script:
     prefix = task.ext.prefix ?: "${meta.id}"
     """
-    python <<PYEOF
-    import os
-    import pandas as pd
-    import matplotlib
-    matplotlib.use('Agg')
-    import matplotlib.pyplot as plt
+    # scatter plot via base R (container has no pandas/matplotlib)
+    Rscript - <<'REOF'
+    norm <- "${norm_csv}"
+    prefix <- "${prefix}"
+    png(paste0(prefix, "_comparative_scatter.png"), width = 900, height = 700, res = 110)
+    ok <- FALSE
+    d <- tryCatch(read.delim(norm, check.names = FALSE), error = function(e) NULL)
+    if (!is.null(d) && nrow(d) > 0) {
+      ci_tr <- min(5, ncol(d))
+      ci_co <- if (ncol(d) >= 7) 7 else min(5, ncol(d))
+      tr <- suppressWarnings(as.numeric(d[[ci_tr]]))
+      co <- suppressWarnings(as.numeric(d[[ci_co]]))
+      tr[is.na(tr)] <- 0
+      co[is.na(co)] <- 0
+      plot(co + 1, tr + 1, log = "xy", pch = 19, col = rgb(0, 0, 0, 0.5),
+           xlab = "CO cluster size + 1", ylab = "TR cluster size + 1",
+           main = "Comparative cluster scatter")
+      ok <- TRUE
+    }
+    if (!ok) {
+      plot.new()
+      text(0.5, 0.5, "no candidates / no data")
+    }
+    dev.off()
+    REOF
 
-    # scatter (cluster TR vs CO sizes from norm csv)
-    fig, ax = plt.subplots(figsize=(8, 6))
-    try:
-        df = pd.read_csv('${norm_csv}', sep='\t')
-        if not df.empty:
-            tr = pd.to_numeric(df.iloc[:, 4], errors='coerce').fillna(0)
-            co = pd.to_numeric(df.iloc[:, 6] if df.shape[1] >= 7 else df.iloc[:, 4], errors='coerce').fillna(0)
-            ax.scatter(co + 1, tr + 1, alpha=0.6, s=20)
-            ax.set_xscale('log'); ax.set_yscale('log')
-            ax.set_xlabel('CO cluster size + 1'); ax.set_ylabel('TR cluster size + 1')
-            ax.set_title('Comparative cluster scatter')
-        else:
-            ax.text(0.5, 0.5, 'no candidates', ha='center', va='center')
-    except Exception as e:
-        ax.text(0.5, 0.5, 'no data', ha='center', va='center')
-    fig.tight_layout(); fig.savefig('${prefix}_comparative_scatter.png', dpi=150)
-
-    # HTML summary
-    hits = 0
-    if os.path.isfile('${blast_m6}'):
-        hits = sum(1 for _ in open('${blast_m6}') if _.strip())
-    with open('${prefix}_eccComp_summary.html', 'w') as f:
-        f.write(f'<html><body><h1>eccComp summary</h1><p>cluster-candidate blast hits: {hits}</p>'
-                f'<img src="${prefix}_comparative_scatter.png" style="max-width:700px"></body></html>')
-    PYEOF
+    hits=0
+    if [ -f "${blast_m6}" ]; then hits=\$(grep -c . "${blast_m6}" || true); fi
+    printf '<html><body><h1>eccComp summary</h1><p>cluster-candidate blast hits: %s</p><img src="%s" style="max-width:700px"></body></html>\\n' "\${hits}" "${prefix}_comparative_scatter.png" > "${prefix}_eccComp_summary.html"
 
     echo "'${task.process}':" > versions.yml
     echo "    eccsplorer_slim: 1.0.0" >> versions.yml
