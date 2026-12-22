@@ -28,6 +28,8 @@ process CIDERSEQ_ALIGN {
         --genome ${genome} \\
         --outdir . \\
         --prefix ${prefix} \\
+        --method ${params.ciderseq_align_method ?: 'minimap2'} \\
+        --threads ${task.cpus} \\
         $args \\
         ${reads}
 

@@ -25,6 +25,7 @@ process CIDERSEQ_DECONCAT {
         --config ${config} \\
         --outdir . \\
         --prefix ${prefix} \\
+        --threads ${task.cpus} \\
         $args \\
         ${reads}
 

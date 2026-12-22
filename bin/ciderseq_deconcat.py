@@ -6,6 +6,7 @@ per-read .fa / .stat files into {prefix}.fa and {prefix}.stat, mirroring the
 file_summary() behaviour of ciderseq.py.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 import shutil
 import sys
@@ -21,6 +22,7 @@ def main():
     ap.add_argument('--config', required=True, help='ciderseq_config.json')
     ap.add_argument('--outdir', required=True, help='output directory')
     ap.add_argument('--prefix', required=True, help='output prefix (sample.genome)')
+    ap.add_argument('--threads', type=int, default=1, help='parallel worker threads (one read per worker)')
     ap.add_argument('input', help='input FASTA file (aligned reads)')
     args = ap.parse_args()
 
@@ -34,16 +36,23 @@ def main():
     settings = cfg['deconcat']
     common.rewrite_muscle(settings)
 
-    # deconcatenate() writes per-read files into settings['outputdir']
+    # deconcatenate() writes per-read files into settings['outputdir'] and
+    # mutates its own copy of settings['tempdirdir']; give each worker its own
+    # settings dict so threads cannot overwrite each other's temp directory.
     tmpdir = tempfile.mkdtemp()
     settings['outputdir'] = tmpdir
-    try:
-        bases = []
-        for record in SeqIO.parse(common.open_read(args.input), 'fasta'):
-            record = common.clean_id(record)
-            bases.append(deconcatenate(settings, record, logger))
-    finally:
-        pass  # files inside tmpdir are joined below, then the dir is removed
+    records = [common.clean_id(r) for r in SeqIO.parse(common.open_read(args.input), 'fasta')]
+
+    def _worker(record):
+        local_settings = dict(settings)
+        try:
+            return deconcatenate(local_settings, record, logger)
+        except Exception as exc:  # keep going on individual malformed reads
+            sys.stderr.write('[ciderseq_deconcat] WARNING %s failed: %s\n' % (record.id, exc))
+            return None
+
+    with ThreadPoolExecutor(max_workers=max(1, args.threads)) as pool:
+        bases = [b for b in pool.map(_worker, records) if b]
 
     # Join per-read files (file_summary of ciderseq.py)
     outfa = os.path.join(args.outdir, '%s.fa' % args.prefix)
