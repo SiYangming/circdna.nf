@@ -6,7 +6,8 @@ per-read .fa / .stat files into {prefix}.fa and {prefix}.stat, mirroring the
 file_summary() behaviour of ciderseq.py.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
+import logging
 import os
 import shutil
 import sys
@@ -17,12 +18,25 @@ from Bio import SeqIO
 import ciderseq_common as common
 
 
+def _deconcat_worker(payload):
+    """Process-pool worker: deconcatenate one read (own GIL/tempdir)."""
+    settings, record = payload
+    from cider.deconcatenate import deconcatenate
+
+    logger = logging.getLogger('ciderseq')
+    try:
+        return deconcatenate(dict(settings), record, logger)
+    except Exception as exc:  # keep going on individual malformed reads
+        sys.stderr.write('[ciderseq_deconcat] WARNING %s failed: %s\n' % (record.id, exc))
+        return None
+
+
 def main():
     ap = argparse.ArgumentParser(description='CIDER-Seq2 deconcat step (DeConcat algorithm)')
     ap.add_argument('--config', required=True, help='ciderseq_config.json')
     ap.add_argument('--outdir', required=True, help='output directory')
     ap.add_argument('--prefix', required=True, help='output prefix (sample.genome)')
-    ap.add_argument('--threads', type=int, default=1, help='parallel worker threads (one read per worker)')
+    ap.add_argument('--threads', type=int, default=1, help='parallel worker processes (one read per worker)')
     ap.add_argument('input', help='input FASTA file (aligned reads)')
     args = ap.parse_args()
 
@@ -37,22 +51,16 @@ def main():
     common.rewrite_muscle(settings)
 
     # deconcatenate() writes per-read files into settings['outputdir'] and
-    # mutates its own copy of settings['tempdirdir']; give each worker its own
-    # settings dict so threads cannot overwrite each other's temp directory.
+    # sets settings['tempdirdir'] internally. Use worker *processes* (not
+    # threads): the per-column consensus loop is pure Python and holds the
+    # GIL, so threads gave only ~15 cores on 96 workers.
     tmpdir = tempfile.mkdtemp()
     settings['outputdir'] = tmpdir
     records = [common.clean_id(r) for r in SeqIO.parse(common.open_read(args.input), 'fasta')]
+    payloads = [(settings, r) for r in records]
 
-    def _worker(record):
-        local_settings = dict(settings)
-        try:
-            return deconcatenate(local_settings, record, logger)
-        except Exception as exc:  # keep going on individual malformed reads
-            sys.stderr.write('[ciderseq_deconcat] WARNING %s failed: %s\n' % (record.id, exc))
-            return None
-
-    with ThreadPoolExecutor(max_workers=max(1, args.threads)) as pool:
-        bases = [b for b in pool.map(_worker, records) if b]
+    with ProcessPoolExecutor(max_workers=max(1, args.threads)) as pool:
+        bases = [b for b in pool.map(_deconcat_worker, payloads) if b]
 
     # Join per-read files (file_summary of ciderseq.py)
     outfa = os.path.join(args.outdir, '%s.fa' % args.prefix)
