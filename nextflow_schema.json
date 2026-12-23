@@ -306,6 +306,12 @@
         "ciderseq_host_genome": {
             "type": "string"
         },
+        "ciderseq_align_method": {
+            "type": "string",
+            "default": "minimap2",
+            "enum": ["minimap2", "muscle", "blastn"],
+            "description": "CIDER-Seq2 align backend: minimap2 (fast, default), muscle (original CIDER-Seq2 end trimming), or blastn."
+        },
         "mode": {
             "type": "string",
             "default": "eccdna"
