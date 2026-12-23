@@ -174,8 +174,9 @@ def _minimap2_align(args, settings, logger):
 
         min_alen = int(settings.get('min_align_len', 100))
         min_ident = float(settings.get('min_align_identity', 0.70))
+        keep_unmapped = str(settings.get('keep_unmapped', False)).lower() in ('1', 'true', 'yes')
         trimmed = []
-        n_trim = n_drop = n_weak = 0
+        n_trim = n_kept = n_drop = n_weak = 0
         len_before = len_after = 0
         for r in records:
             len_before += len(r.seq)
@@ -183,7 +184,12 @@ def _minimap2_align(args, settings, logger):
             good = [h for h in hs
                     if h[3] >= min_alen and h[3] > 0 and h[2] / float(h[3]) >= min_ident]
             if not good:
-                if hs:
+                if keep_unmapped:
+                    # retain the full original read (no confident alignment to trim to)
+                    n_kept += 1
+                    len_after += len(r.seq)
+                    trimmed.append(SeqRecord(r.seq, id=r.id, description=''))
+                elif hs:
                     n_weak += 1
                 else:
                     n_drop += 1
@@ -195,12 +201,13 @@ def _minimap2_align(args, settings, logger):
                 n_trim += 1
                 len_after += len(sub)
                 trimmed.append(SeqRecord(sub, id=r.id, description=''))
+        n_out = n_trim + n_kept
         sys.stderr.write(
-            '[ciderseq_align] minimap2 %s: reads=%d trimmed=%d dropped_nohit=%d '
-            'dropped_weak=%d mean_len %.0f -> %.0f\n' % (
-                args.genome, len(records), n_trim, n_drop, n_weak,
+            '[ciderseq_align] minimap2 %s: reads=%d trimmed=%d kept_original=%d '
+            'dropped_nohit=%d dropped_weak=%d mean_len %.0f -> %.0f\n' % (
+                args.genome, len(records), n_trim, n_kept, n_drop, n_weak,
                 (len_before / len(records) if records else 0),
-                (len_after / n_trim if n_trim else 0)))
+                (len_after / n_out if n_out else 0)))
         return trimmed
     finally:
         shutil.rmtree(tmpdir, ignore_errors=True)
