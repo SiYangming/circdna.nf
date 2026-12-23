@@ -9,6 +9,7 @@ process FIND_CIRC_ANCHORS {
 
     input:
     tuple val(meta), path(bam)
+    path unmapped2anchors_script
 
     output:
     tuple val(meta), path("${prefix}_anchors.qfa.gz"), path("${prefix}.seqmap.tsv"), emit: anchors
@@ -21,11 +22,11 @@ process FIND_CIRC_ANCHORS {
     def args = task.ext.args ?: ''
     prefix = task.ext.prefix ?: "${meta.id}"
     // Container ships stock unmapped2anchors.py on PATH ahead of project bin/;
-    // call the SAM-safe override by absolute path. Full read seq → seqmap TSV
+    // use the explicitly staged SAM-safe override. Full read seq → seqmap TSV
     // so QNAME stays short (prefix_A__MAP), not length-limited by SAM.
     def VERSION = '1.2-planteccdnadb'
     """
-    ${projectDir}/bin/unmapped2anchors.py \\
+    python ${unmapped2anchors_script} \\
         --threads ${task.cpus} \\
         --seqmap ${prefix}.seqmap.tsv \\
         $args \\

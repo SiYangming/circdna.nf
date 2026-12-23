@@ -11,6 +11,7 @@ process FIND_CIRC {
     tuple val(meta), path(anchors), path(seqmap)
     tuple val(meta2), path(index)
     path fasta
+    path find_circ_script
 
     output:
     tuple val(meta), path("${prefix}.sites.bed")  , emit: bed
@@ -40,7 +41,7 @@ process FIND_CIRC {
         -q \\
         -x \$INDEX \\
         -U $anchors \\
-        | ${projectDir}/bin/find_circ.py \\
+        | python ${find_circ_script} \\
             --genome=$fasta \\
             --prefix=${prefix}_ \\
             --name=${prefix} \\

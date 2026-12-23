@@ -39,7 +39,8 @@ workflow AMPLICONARCHITECT_PIPELINE {
     AMPLICONSUITE (
         bam_sorted,
         mosek_license_dir,
-        aa_data_repo
+        aa_data_repo,
+        file("${projectDir}/bin/patch_aa_custom_ref.py", checkIfExists: true)
     )
     ch_versions = ch_versions.mix(AMPLICONSUITE.out.versions)
 

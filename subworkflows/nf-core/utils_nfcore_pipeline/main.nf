@@ -106,7 +106,7 @@ def softwareVersionsToYAML(ch_versions) {
                 yaml.load(version.text).collectEntries { k, v -> [k.tokenize(':')[-1], v] }
             } else {
                 def version_list = version instanceof List ? version : [version]
-                def version_file = version_list.find { it instanceof Path || it instanceof File }
+                def version_file = version_list.find { v -> v instanceof Path || v instanceof File }
                 if (version_file) {
                     def yaml = new org.yaml.snakeyaml.Yaml()
                     yaml.load(version_file.text).collectEntries { k, v -> [k.tokenize(':')[-1], v] }

@@ -20,7 +20,7 @@ process CIDERSEQ_ALIGN {
 
     script:
     def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}.${genome}"
+    prefix = task.ext.prefix ?: "${meta.id}.${genome}.aligned"
     """
     ciderseq_align.py \\
         --config ${config} \\
@@ -40,7 +40,7 @@ process CIDERSEQ_ALIGN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}.${genome}"
+    prefix = task.ext.prefix ?: "${meta.id}.${genome}.aligned"
     """
     touch ${prefix}.fa
 

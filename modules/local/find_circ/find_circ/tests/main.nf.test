@@ -17,10 +17,12 @@ nextflow_process {
             process {
                 """
                 input[0] = [ [ id:'test' ],
-                            file("${projectDir}/modules/local/find_circ/testdata/breaking_anchors.fastq", checkIfExists: true) ]
+                            file("${projectDir}/modules/local/find_circ/testdata/breaking_anchors.fastq", checkIfExists: true),
+                            file("${projectDir}/modules/local/find_circ/testdata/stub.seqmap.tsv", checkIfExists: true) ]
                 input[1] = [ [ id:'genome' ],
                             file("${projectDir}/modules/local/find_circ/testdata", checkIfExists: true) ]
                 input[2] = file("${projectDir}/modules/local/find_circ/testdata/CDR1as_locus.fa", checkIfExists: true)
+                input[3] = file("${projectDir}/bin/find_circ.py", checkIfExists: true)
                 """
             }
         }

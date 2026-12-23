@@ -32,7 +32,8 @@ workflow FIND_CIRC_PIPELINE {
     ch_versions = ch_versions.mix(SAMTOOLS_VIEW_UNMAPPED_FC.out.versions_samtools)
 
     FIND_CIRC_ANCHORS (
-        SAMTOOLS_VIEW_UNMAPPED_FC.out.bam
+        SAMTOOLS_VIEW_UNMAPPED_FC.out.bam,
+        file("${projectDir}/bin/unmapped2anchors.py", checkIfExists: true)
     )
     ch_versions = ch_versions.mix(FIND_CIRC_ANCHORS.out.versions)
 
@@ -63,7 +64,8 @@ workflow FIND_CIRC_PIPELINE {
     FIND_CIRC (
         FIND_CIRC_ANCHORS.out.anchors,
         BOWTIE2_BUILD.out.index,
-        ch_fasta_plain.map { _meta, fasta -> fasta }
+        ch_fasta_plain.map { _meta, fasta -> fasta },
+        file("${projectDir}/bin/find_circ.py", checkIfExists: true)
     )
     ch_versions = ch_versions.mix(FIND_CIRC.out.versions)
 

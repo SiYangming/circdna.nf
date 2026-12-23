@@ -32,7 +32,7 @@ workflow GDNA_ANALYSIS {
     sr_bam_bai      // channel: [ val(meta), path(bam), path(bai) ] — 短读 gDNA
     lr_bam_bai      // channel: [ val(meta), path(bam), path(bai) ] — 长读 gDNA
     fasta_fai       // channel: [ val(meta), path(fasta), path(fai) ]
-    mosdepth_bed    // channel: [ val(meta), path(regions_bed) ]
+    _mosdepth_bed   // channel: [ val(meta), path(regions_bed) ]
     ch_versions_in  // channel: versions
 
     main:
