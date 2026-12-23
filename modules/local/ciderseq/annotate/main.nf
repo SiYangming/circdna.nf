@@ -26,6 +26,7 @@ process CIDERSEQ_ANNOTATE {
         --protein_db ${protein_db} \\
         --outdir . \\
         --prefix ${prefix} \\
+        --threads ${task.cpus} \\
         $args \\
         ${reads}
 
