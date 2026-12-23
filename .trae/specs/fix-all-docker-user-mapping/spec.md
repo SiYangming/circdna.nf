@@ -16,14 +16,14 @@
 ## Non-Goals (Out of Scope)
 
 - 不为缺失 server.config 的流程（nanoseq.nf、riboseq.nf、fetchngs.nf、rnaseq、bio.nf）新建 server.config（超出"最简单方案"范围，docker profile 已覆盖所有运行场景）
-- 不修改 circdna.nf、circrna.nf、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 nextflow.config docker profile（已有正确配置）
+- 不修改 eccdnaPipline、eccrnaPipline、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 nextflow.config docker profile（已有正确配置）
 - 不修改 Singularity/Apptainer 配置（仅处理 Docker）
 
 ## Background & Context
 
 ### 问题回顾
 
-服务器上运行 circdna.nf 时，`rm -rf work/` 失败，提示"权限不够"。根本原因是 Docker 容器默认以 root 身份运行，SPAdes 等工具直接创建的中间文件（如 `.bin_reads/`）归属于 root，普通用户无法删除。
+服务器上运行 eccdnaPipline 时，`rm -rf work/` 失败，提示"权限不够"。根本原因是 Docker 容器默认以 root 身份运行，SPAdes 等工具直接创建的中间文件（如 `.bin_reads/`）归属于 root，普通用户无法删除。
 
 ### 解决方案对比
 
@@ -40,8 +40,8 @@
 
 | #   | 流程        | nextflow.config docker profile | bio.nf 模块测试 | 备注                                  |
 | --- | ----------- | :----------------------------: | :-------------: | ------------------------------------- |
-| 1   | circdna.nf  |            ✅ 已有             |       N/A       |                                       |
-| 2   | circrna.nf  |            ✅ 已有             |       N/A       |                                       |
+| 1   | eccdnaPipline  |            ✅ 已有             |       N/A       |                                       |
+| 2   | eccrnaPipline  |            ✅ 已有             |       N/A       |                                       |
 | 3   | bio.nf      |            ✅ 已有             |   ❌ 11个缺失   | 模块测试只设 `--platform linux/amd64` |
 | 4   | nanoseq.nf  |      ⚠️ 仅 userEmulation       |       N/A       | 无显式 runOptions                     |
 | 5   | isoseq.nf   |            ✅ 已有             |       N/A       |                                       |
@@ -70,7 +70,7 @@
 
 - 用户在 Mac/Linux 宿主机上运行，`$(id -u)` 和 `$(id -g)` 能正确解析为当前用户的 UID/GID。
 - Docker daemon 已正确配置，允许使用 `-u` 参数（标准 Docker 默认允许）。
-- circdna.nf、circrna.nf、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 docker profile 已正确配置，无需验证（基于上一轮审计结果）。
+- eccdnaPipline、eccrnaPipline、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 docker profile 已正确配置，无需验证（基于上一轮审计结果）。
 
 ## Acceptance Criteria
 
@@ -91,7 +91,7 @@
 
 ### AC-3: 不修改已正确配置的流程
 
-- **Given**: circdna.nf, circrna.nf, isoseq.nf, fetchngs.nf, riboseq.nf, rnaseq 的 nextflow.config
+- **Given**: eccdnaPipline, eccrnaPipline, isoseq.nf, fetchngs.nf, riboseq.nf, rnaseq 的 nextflow.config
 - **When**: 检查 git status 中这 6 个流程的配置文件
 - **Then**: 这些文件未发生任何改动
 - **Verification**: `programmatic`（通过 git diff 验证）

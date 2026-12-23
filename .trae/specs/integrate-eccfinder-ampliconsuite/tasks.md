@@ -3,7 +3,7 @@
 - [ ] Task 1: 创建分支并拷贝 ecc_finder_asm_sr 模块
 
   - [ ] SubTask 1.1: `git checkout -b integrate-eccfinder-ampliconsuite`
-  - [ ] SubTask 1.2: 从 `bio.nf/modules/ecc_finder/asm_sr/` 拷贝到 `circdna.nf/modules/local/ecc_finder_asm_sr/`
+  - [ ] SubTask 1.2: 从 `bio.nf/modules/ecc_finder/asm_sr/` 拷贝到 `eccdnaPipline/modules/local/ecc_finder_asm_sr/`
 
 - [ ] Task 2: 接入 ECCDNA_MODE 子工作流
 

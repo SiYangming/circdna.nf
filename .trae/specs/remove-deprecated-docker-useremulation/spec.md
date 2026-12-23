@@ -9,7 +9,7 @@ WARN: Unrecognized config option 'docker.userEmulation'
 WARN: Config setting `docker.userEmulation` is not supported anymore
 ```
 
-该配置项（原 A+B+C 三层方案中的 B 层）已无实际作用，仅产生噪音警告。A 层（`-u $(id -u):$(id -g)`）和 C 层（`fixOwnership = true`）已足够保证容器内文件归属正确——用户在 circdna.nf 的 61 任务实测中已验证此点（全部成功，无权限问题）。
+该配置项（原 A+B+C 三层方案中的 B 层）已无实际作用，仅产生噪音警告。A 层（`-u $(id -u):$(id -g)`）和 C 层（`fixOwnership = true`）已足够保证容器内文件归属正确——用户在 eccdnaPipline 的 61 任务实测中已验证此点（全部成功，无权限问题）。
 
 ## What Changes
 
@@ -24,7 +24,7 @@ WARN: Config setting `docker.userEmulation` is not supported anymore
 
 - **Affected specs**: `bio.nf/.trae/specs/fix-all-docker-user-mapping`（原 spec 的 Task 2 和 AC-2 明确保留 `userEmulation`，现已过时）
 - **Affected code**: 20 个配置文件 + AGENTS.md
-  - 8 个主流程 `nextflow.config`：circdna.nf、circrna.nf、nanoseq.nf、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq、bio.nf
+  - 8 个主流程 `nextflow.config`：eccdnaPipline、eccrnaPipline、nanoseq.nf、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq、bio.nf
   - 12 个 bio.nf 模块测试配置：flye、cresil(5个)、ecc_finder(4个)、eccsplorer、fastqdl
   - AGENTS.md Section 11（Docker 用户映射标准规范）
 

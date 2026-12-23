@@ -26,7 +26,7 @@
   - [ ] 3.10b Docker 构建/推送（网络不可达）
   - [x] 3.11 bio.nf 6 个模块 main.nf 已创建
 
-- [x] Task 4: 更新 circdna.nf slim 子工作流接入专有逻辑模块
+- [x] Task 4: 更新 eccdnaPipline slim 子工作流接入专有逻辑模块
 
   - [x] 4.1 ecc_finder_slim_pipeline 接入 MERGE_SCORE 和 ASM_FILTER
   - [x] 4.2 eccsplorer_slim_pipeline 接入 6 个 ECCsplorer 专有逻辑模块

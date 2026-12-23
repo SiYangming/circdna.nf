@@ -33,7 +33,7 @@
   - `programmatic` TR-2.2: 四列 samplesheet 时 meta.id == row.sample，meta.lane == row.lane
   - `programmatic` TR-2.3: BAM 模式行为不变
 
-## [x] Task 3: 修改 circdna.nf 样本归并逻辑
+## [x] Task 3: 修改 eccdnaPipline 样本归并逻辑
 
 - **Priority**: high
 - **Depends On**: Task 2

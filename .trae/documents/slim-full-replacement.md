@@ -18,9 +18,9 @@
 - split-read 检测：haarz + 长度过滤（35000/100/merge 1000）
 - peak detection：scipy find_peaks（`ECCsplorer/bin/peak_detect.py`）
 - clu 聚类：`bio.nf/modules/repeatexplorer2`（seqclust，独立镜像 repeatexplorer:2.3.8）+ `clu_candidates` 候选表
-- samtools/bedtools/seqtk/minimap2/segemehl 等 nf-core 模块已 vendored 于 `circdna.nf/modules/nf-core/`
+- samtools/bedtools/seqtk/minimap2/segemehl 等 nf-core 模块已 vendored 于 `eccdnaPipline/modules/nf-core/`
 
-### 2.2 ecc_finder 缺口（`ecc_finder/` 完整版 vs `circdna.nf/modules/local/ecc_finder_slim/`）
+### 2.2 ecc_finder 缺口（`ecc_finder/` 完整版 vs `eccdnaPipline/modules/local/ecc_finder_slim/`）
 
 | 缺口                 | 完整版位置                                                                                                                                                                              | 现状                                                                                                                                    |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +31,7 @@
 | asm-sr 参数          | unicycler `--keep 0 --min_fasta_length`                                                                                                                                                 | nf-core UNICYCLER 用 `--no_rotate`；`asm_filter.py --min-length 500` 硬编码                                                             |
 | 分布图               | map-sr.py 行 363-371 `{prefix}.distribution.png`                                                                                                                                        | 缺失                                                                                                                                    |
 
-### 2.3 ECCsplorer 缺口（`ECCsplorer/` 完整版 vs `circdna.nf/modules/local/eccsplorer_slim/`）
+### 2.3 ECCsplorer 缺口（`ECCsplorer/` 完整版 vs `eccdnaPipline/modules/local/eccsplorer_slim/`）
 
 | 缺口                       | 完整版位置                                                                                                                                                                          | 现状                                                                                                                                                 |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,7 +91,7 @@
 
 ### 4.2 testdata 覆盖矩阵（除 ONT 外均可覆盖）
 
-现有 `circdna.nf/testdatasets/` 盘点：
+现有 `eccdnaPipline/testdatasets/` 盘点：
 
 - **短读样本**：`testdata/circdna_{1,2,3}_R1/R2.fastq.gz`（treatment，3 样本）+ `gdna_{1,2,3}_R1/R2.fastq.gz`（control，3 样本）
 - **参考基因组**：`reference/genome.fa`（酵母，17 条染色体 I–XVI，约 12 Mb，本地比对/窗口极快）
@@ -120,17 +120,17 @@
 
 ### 块 1：ecc_finder map-sr 证据链修复
 
-- `circdna.nf/modules/local/ecc_finder_slim/split_detect/main.nf`：确认 disc.bed 正常 emit（已产出）
-- `circdna.nf/modules/local/ecc_finder_slim/merge_score/main.nf` + `ecc_finder/bin/merge_score.py`：恢复完整版语义——split∩disc **inner merge**、过滤 `read_x - min_read >= 0`、输出**无表头 6 列** `chr,start,end,num_s,num_d,len`；`--min-read` 默认 5
-- `circdna.nf/conf/modules.config` GENRICH：透传 `-l`(200)/`-g`(1000)/`-p`(0.05)（新 params `eccfinder_peak_len/eccfinder_max_dist/eccfinder_max_pvalue`）
+- `eccdnaPipline/modules/local/ecc_finder_slim/split_detect/main.nf`：确认 disc.bed 正常 emit（已产出）
+- `eccdnaPipline/modules/local/ecc_finder_slim/merge_score/main.nf` + `ecc_finder/bin/merge_score.py`：恢复完整版语义——split∩disc **inner merge**、过滤 `read_x - min_read >= 0`、输出**无表头 6 列** `chr,start,end,num_s,num_d,len`；`--min-read` 默认 5
+- `eccdnaPipline/conf/modules.config` GENRICH：透传 `-l`(200)/`-g`(1000)/`-p`(0.05)（新 params `eccfinder_peak_len/eccfinder_max_dist/eccfinder_max_pvalue`）
 - 新建 `ecc_finder_slim/distribution/main.nf`：`{prefix}.distribution.png`（候选长度分布，matplotlib）
 - 子工作流 `ecc_finder_slim_pipeline/main.nf`：消费 disc.bed → merge_score
 
 ### 块 2：ecc_finder ONT 链（map-ont / asm-ont）
 
 - vendored：`cdhit/cdhitest`（自 `modules/modules/nf-core/cdhit/`）
-- `circdna.nf/modules/local/tidehunter/main.nf`：**接入**（当前已被块 1 修复为 reads→cons.fa，map-ont 需 `-u` 拆 unit 变体——新建 `modules/local/tidehunter/unit/main.nf` 或 ext.args 分支）
-- 新建子工作流 `circdna.nf/subworkflows/local/ecc_finder_ont_pipeline/main.nf`：
+- `eccdnaPipline/modules/local/tidehunter/main.nf`：**接入**（当前已被块 1 修复为 reads→cons.fa，map-ont 需 `-u` 拆 unit 变体——新建 `modules/local/tidehunter/unit/main.nf` 或 ext.args 分支）
+- 新建子工作流 `eccdnaPipline/subworkflows/local/ecc_finder_ont_pipeline/main.nf`：
   - map-ont：minimap2(`-x map-ont`)→PAF 过滤(≥200/200)→TideHunter `-u` 拆 unit→unit bam→Genrich `-yv`→bedtools intersect(`-f 0.8`)+coverage(`--min-read`≥3/`--min-cov`≥10)→`{prefix}.csv/fasta`
   - asm-ont：TideHunter(`-c 2 -e 0.25 -p 30 -P 1000000 -5/-3`)→`-l` 输出 consensus→cd-hit-est(`-c 0.8 -M 0 -l 1`)→去 singleton→`{prefix}.fasta`
 - `workflows/circdna.nf`：circle_identifier 新增 `ecc_finder_map_ont_slim` / `ecc_finder_asm_ont_slim`
@@ -138,13 +138,13 @@
 ### 块 3：ECCsplorer BLAST 注释链
 
 - vendored：`blast/makeblastdb`、`blast/blastn`（自独立快照，wave blast 2.17.0）
-- 新建 `circdna.nf/modules/local/eccsplorer_slim/blast_combineddb/main.nf`：`makeblastdb -in {db} -dbtype nucl`（用户库 + RepeatExplorer 默认库 `dna_database_masked.fasta`）→ `blastdb_aliastool -dblist ... -out combinedDB.fas`
-- 新建 `circdna.nf/modules/local/eccsplorer_slim/blast_annotate/main.nf`：每候选 `blastn -query {cand}.fasta -db combinedDB.fas -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen" -max_hsps 25` → `{cand}_blast.m6`
+- 新建 `eccdnaPipline/modules/local/eccsplorer_slim/blast_combineddb/main.nf`：`makeblastdb -in {db} -dbtype nucl`（用户库 + RepeatExplorer 默认库 `dna_database_masked.fasta`）→ `blastdb_aliastool -dblist ... -out combinedDB.fas`
+- 新建 `eccdnaPipline/modules/local/eccsplorer_slim/blast_annotate/main.nf`：每候选 `blastn -query {cand}.fasta -db combinedDB.fas -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen" -max_hsps 25` → `{cand}_blast.m6`
 - 接入 `eccsplorer_slim_pipeline`（blast_results 通道不再传 `[]`）；`params.eccsplorer_database`（nextflow.config:48 已存在）挂载为 `-d`
 
 ### 块 4：ECCsplorer DR 检测 + control 比较 + normalize 修复
 
-- 新建 `circdna.nf/modules/local/eccsplorer_slim/dr_detect/main.nf`：`samtools view -G 2 / -f 83 / -f 163` → groupby count_distinct → `{pre}_aligned-DR.bed`（对照 eccMapper.py 297-335）
+- 新建 `eccdnaPipline/modules/local/eccsplorer_slim/dr_detect/main.nf`：`samtools view -G 2 / -f 83 / -f 163` → groupby count_distinct → `{pre}_aligned-DR.bed`（对照 eccMapper.py 297-335）
 - `candidate_extract`：恢复 SR∩all∩DR 三证据 → hiconf(3/3) / lowconf(2/3) 双文件输出（对照 eccMapper.py 462-501）
 - `ECCSPLORER_SLIM_PIPELINE` take 增加 control；workflows/circdna.nf 按 pair join 传 control（复用 clu_slim 模式）
 - `coverage_profile`：六种比对输入（TR/CO × all/SR/DR）
@@ -153,11 +153,11 @@
 
 ### 块 5：comparative + all 编排
 
-- 新建 `circdna.nf/subworkflows/local/eccsplorer_comparative/main.nf`：
+- 新建 `eccdnaPipline/subworkflows/local/eccsplorer_comparative/main.nf`：
   - `eccMapper_cand.fa` 构建 + 每簇 contig blastn → `blast_CL{cl}.m6`
   - m6 解析 → map_cand_dict → 3 类图（comp_plot / comp_manhattan / comp_scatter）
   - `eccComp_summary.html`（对照 eccComparer.py 全文）
-- 新建 `circdna.nf/subworkflows/local/eccsplorer_all_slim/main.nf`：编排 map_slim + clu_slim + comparative；circle_identifier 新增 `eccsplorer_all_slim`
+- 新建 `eccdnaPipline/subworkflows/local/eccsplorer_all_slim/main.nf`：编排 map_slim + clu_slim + comparative；circle_identifier 新增 `eccsplorer_all_slim`
 
 ### 块 6：PRExer + 输出契约 + 参数暴露
 

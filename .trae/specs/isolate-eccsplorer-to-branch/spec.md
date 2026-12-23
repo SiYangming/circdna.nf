@@ -2,11 +2,11 @@
 
 ## Why
 
-当前 `circdna.nf` 的 `master` 分支已经混入大量 `ECCsplorer` 相关代码、配置、测试数据与规格文件，导致主线职责不清，也放大了与其他功能开发的冲突面。用户要求采用“选项 4”的方式，把所有 `ECCsplorer` 相关内容集中到现有 `ECCsplorer` 分支中构建，并让 `master` 回到“加入 ECCsplorer 之前”的状态。
+当前 `eccdnaPipline` 的 `master` 分支已经混入大量 `ECCsplorer` 相关代码、配置、测试数据与规格文件，导致主线职责不清，也放大了与其他功能开发的冲突面。用户要求采用“选项 4”的方式，把所有 `ECCsplorer` 相关内容集中到现有 `ECCsplorer` 分支中构建，并让 `master` 回到“加入 ECCsplorer 之前”的状态。
 
 ## What Changes
 
-- 将 `circdna.nf` 中所有 `ECCsplorer` 相关实现、配置、测试数据、样本表与规格迁移或保留到 `ECCsplorer` 分支
+- 将 `eccdnaPipline` 中所有 `ECCsplorer` 相关实现、配置、测试数据、样本表与规格迁移或保留到 `ECCsplorer` 分支
 - 将 `master` 分支恢复为未接入 `ECCsplorer` 之前的状态
 - 明确 `ECCsplorer` 分支是未来所有 `ECCsplorer` 模块化、参数迁移、`clu/all` 骨架与测试工作的唯一构建分支
 - 将现有 `modularize-eccsplorer-modes` 的实施目标重新绑定到 `ECCsplorer` 分支执行，而不是继续污染 `master`
@@ -18,24 +18,24 @@
 - Affected specs:
   - `/Users/siyangming/nextflow_nf_core/.trae/specs/modularize-eccsplorer-modes`
   - `/Users/siyangming/nextflow_nf_core/.trae/specs/design-ngs-analysis-and-resume-real-test`
-  - `/Users/siyangming/nextflow_nf_core/circdna.nf/.trae/specs/add-eccsplorer-database-and-control`
+  - `/Users/siyangming/nextflow_nf_core/eccdnaPipline/.trae/specs/add-eccsplorer-database-and-control`
   - `/Users/siyangming/nextflow_nf_core/ECCsplorer/.trae/specs/build-eccsplorer-from-source-and-bam-support`
 - Affected code:
-  - `circdna.nf/modules/local/eccsplorer/`
-  - `circdna.nf/modules/local/eccsplorer_*`
-  - `circdna.nf/subworkflows/local/eccdna_mode/`
-  - `circdna.nf/subworkflows/local/eccsplorer_*`
-  - `circdna.nf/workflows/circdna.nf`
-  - `circdna.nf/conf/modules.config`
-  - `circdna.nf/conf/test_local.config`
-  - `circdna.nf/conf/test_local_gdna.config`
-  - `circdna.nf/conf/test_bam_local.config`
-  - `circdna.nf/nextflow.config`
-  - `circdna.nf/nextflow_schema.json`
-  - `circdna.nf/modules.json`
-  - `circdna.nf/samplesheets/` 中与 ECCsplorer 相关的测试样本表
-  - `circdna.nf/testdatasets/` 中与 ECCsplorer 相关的数据库、注释与测试数据
-  - `circdna.nf/.trae/specs/` 中与 ECCsplorer 相关的规格文档
+  - `eccdnaPipline/modules/local/eccsplorer/`
+  - `eccdnaPipline/modules/local/eccsplorer_*`
+  - `eccdnaPipline/subworkflows/local/eccdna_mode/`
+  - `eccdnaPipline/subworkflows/local/eccsplorer_*`
+  - `eccdnaPipline/workflows/circdna.nf`
+  - `eccdnaPipline/conf/modules.config`
+  - `eccdnaPipline/conf/test_local.config`
+  - `eccdnaPipline/conf/test_local_gdna.config`
+  - `eccdnaPipline/conf/test_bam_local.config`
+  - `eccdnaPipline/nextflow.config`
+  - `eccdnaPipline/nextflow_schema.json`
+  - `eccdnaPipline/modules.json`
+  - `eccdnaPipline/samplesheets/` 中与 ECCsplorer 相关的测试样本表
+  - `eccdnaPipline/testdatasets/` 中与 ECCsplorer 相关的数据库、注释与测试数据
+  - `eccdnaPipline/.trae/specs/` 中与 ECCsplorer 相关的规格文档
 
 ## ADDED Requirements
 

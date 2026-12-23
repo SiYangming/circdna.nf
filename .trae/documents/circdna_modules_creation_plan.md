@@ -2,7 +2,7 @@
 
 ## 概述
 
-在 `/Users/siyangming/nextflow_nf_core/circdna.nf` 项目中创建 5 个 Nextflow DSL2 文件，遵循现有代码风格。
+在 `/Users/siyangming/nextflow_nf_core/eccdnaPipline` 项目中创建 5 个 Nextflow DSL2 文件，遵循现有代码风格。
 
 ## 创建文件列表
 

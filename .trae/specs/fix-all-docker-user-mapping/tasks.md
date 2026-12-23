@@ -52,7 +52,7 @@
   - 生成一份"修改后"的快速验证表格，确认：
     - bio.nf 11 个模块测试：全部有 `-u`
     - nanoseq.nf docker profile：有 `-u`
-    - circdna.nf、circrna.nf、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 docker profile：保持未变（有 `-u`）
+    - eccdnaPipline、eccrnaPipline、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 docker profile：保持未变（有 `-u`）
 - **Acceptance Criteria Addressed**: AC-3, AC-4
 - **Test Requirements**:
   - `programmatic` TR-3.1: 输出 8 个流程 + bio.nf 模块测试的配置覆盖率汇总表格

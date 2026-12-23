@@ -19,7 +19,7 @@
 | eccsplorer_slim 模块（15 个） | ECCsplorer 分支 `modules/local/eccsplorer_slim/`                                           | 三类容器：`eccsplorer_slim:1.0.0` / blast:2.17.0 / bedtools:2.31.1                                                                    |
 | slim subworkflow（3 个）      | `ecc_finder_ont_slim`、`ecc_finder_slim_pipeline`、`eccsplorer_slim_pipeline`              | 已实现完整编排，**未接入** `workflows/circdna.nf`                                                                                     |
 | 源码 slim 分支                | `~/nextflow_nf_core/ecc_finder`（slim 分支）、`~/nextflow_nf_core/ECCsplorer`（slim 分支） | bin/ 脚本 + Dockerfile + environment.yml + conda-recipe，工作区未提交                                                                 |
-| 构建目录                      | `circdna.nf/.trae/build/ecc_finder_slim/`、`eccsplorer_slim/`                              | Dockerfile + bin/ 副本 + `.wtest`                                                                                                     |
+| 构建目录                      | `eccdnaPipline/.trae/build/ecc_finder_slim/`、`eccsplorer_slim/`                              | Dockerfile + bin/ 副本 + `.wtest`                                                                                                     |
 | tidehunter 模块               | `modules/local/tidehunter/`（main.nf + environment.yml + meta.yml）                        | 仅支持默认 FASTA 一种用法，容器 `biocontainers/tidehunter:1.5.6--h7f5d12c_0`                                                          |
 
 ### 2.2 已确认的外部工具分留（核心结论）
@@ -28,7 +28,7 @@
 
 | 工具      | 用途                                                      | 官方模块                                                 | 现状                                                             |
 | --------- | --------------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
-| minimap2  | 长读比对 + 索引                                           | minimap2/align, minimap2/index                           | 已在 circdna.nf/modules/nf-core                                  |
+| minimap2  | 长读比对 + 索引                                           | minimap2/align, minimap2/index                           | 已在 eccdnaPipline/modules/nf-core                                  |
 | samtools  | sort/view/stats/faidx/bam2fq                              | samtools/\*                                              | 已在                                                             |
 | cd-hit    | 序列聚类                                                  | cdhit/cdhitest                                           | 已在                                                             |
 | blast     | 候选注释                                                  | blast/blastn, blast/makeblastdb                          | 已在                                                             |
@@ -36,7 +36,7 @@
 | segemehl  | 短读比对 + **haarz.x split-read 检测**                    | segemehl/align, segemehl/index                           | 已在                                                             |
 | unicycler | asm_sr 组装                                               | unicycler                                                | 已在                                                             |
 | mosdepth  | 覆盖度                                                    | mosdepth                                                 | 已在                                                             |
-| genrich   | peak calling                                              | **官方有 genrich**；circdna.nf 已 vendor `local/genrich` | **替换为 nf-core 官方 genrich**（从官方库引入，删除 local 引用） |
+| genrich   | peak calling                                              | **官方有 genrich**；eccdnaPipline 已 vendor `local/genrich` | **替换为 nf-core 官方 genrich**（从官方库引入，删除 local 引用） |
 
 **haarz 说明（用户指出修正）**：**haarz 不是独立软件，而是 segemehl 套件的附属程序**（二进制 `haarz.x`）。nf-core segemehl 官方镜像 `quay.io/biocontainers/segemehl:0.3.4--hc2ea5fd_5` 自带 haarz.x。由于 nf-core segemehl 模块仅封装 `align`/`index` 两个子命令，split-read 检测（`haarz.x split`）需保留 `local/haarz` 模块——但该模块使用的就是 segemehl 官方镜像（已确认），**不构成额外依赖**。
 
@@ -122,7 +122,7 @@
 - [ ] 用 `.trae/build/` 目录中的 `.wtest` 冒烟脚本验证镜像内脚本可执行（python 可导入依赖、Rscript 可跑）
 - [ ] conda 包（slim 自身的 2 个）：`conda build conda-recipe/` 本地构建 ecc_finder_slim、eccsplorer_slim 各一次，**推送 anaconda.org**（channel 以 yangmingsi/bioinfortools 为准，需账号权限确认）；**注：repeatexplorer 的 conda 包已由用户构建完成**（`yangmingsi::repeatexplorer==2.3.8` + `yangmingsi::mgblast==2.2.14`），不在本步骤范围
 
-### 阶段 B：circdna.nf ECCsplorer 分支（切换分支实施）
+### 阶段 B：eccdnaPipline ECCsplorer 分支（切换分支实施）
 
 **B1. 补齐缺失 environment.yml（12 个）**
 
@@ -137,7 +137,7 @@
 
 **B3. genrich 官方替换**
 
-- [ ] 从官方库 `~/nextflow_nf_core/modules/modules/nf-core/genrich` 引入 genrich 模块到 `circdna.nf/modules/nf-core/genrich`
+- [ ] 从官方库 `~/nextflow_nf_core/modules/modules/nf-core/genrich` 引入 genrich 模块到 `eccdnaPipline/modules/nf-core/genrich`
 - [ ] 替换所有 `local/genrich` 引用（slim 流程 `GENRICH_ONT`/`GENRICH` 及主流程现有路径）为 nf-core 官方 genrich 模块
 - [ ] 删除 `modules/local/genrich`（或确认无其他引用后删除）
 - [ ] 更新 conf/modules.config 中 genrich 相关 withName 条目（进程名/别名对齐官方模块）
@@ -198,7 +198,7 @@
 
 目标：conda 与 docker 模式的流程逻辑完全一致（编排不变，模块内部仅幂等适配）。
 
-- [ ] **幂等 patch 脚本入库**：`circdna.nf/bin/patch_r2py.py`（与 conda 包 `recipe/patch_r2py.py` 同源逻辑），供 docker 模式运行时调用
+- [ ] **幂等 patch 脚本入库**：`eccdnaPipline/bin/patch_r2py.py`（与 conda 包 `recipe/patch_r2py.py` 同源逻辑），供 docker 模式运行时调用
 - [ ] **seqclust 模块 main.nf 脚本（双模式幂等适配模板）**：
   ```bash
   # ① 命令定位统一：docker 补 PATH，两种模式均用 "seqclust"
@@ -267,7 +267,7 @@
 7. **tidehunter**：官方 nf-core 库无 tidehunter（已确认），保留并完善 `local/tidehunter`；采用单模块参数化设计以兼容现有 `ecc_finder_ont_slim` 调用（默认模式输出名不变）
 8. **RepeatExplorer2（seqclust）**：ECCsplorer 聚类核心依赖，官方 nf-core 库无此模块；**新增本地模块 `modules/local/eccsplorer_slim/seqclust/`** 补齐 clu 链路（clu_prepare → seqclust → clu_candidates）；运行环境双模式：docker 镜像 **`docker.1ms.run/kavonrtep/repeatexplorer:2.3.8`**（已实测）+ **conda 包已发布 build 2**（`yangmingsi::repeatexplorer==2.3.8` + `yangmingsi::mgblast==2.2.14`，anaconda.org YangmingSi channel，含 Rserve 重试 patch + REPEX_DATABASES 软链，用户确认）；模块需处理：Rserve 启动竞态（conda 已固化 / docker 运行时幂等 patch）、输入 ≥1000 条、comparative 模式需样本前缀（详见 B8 实测结论）
 9. **只改 slim 分支**：源码仓库 master 不动
-10. nf-core 模块使用 circdna.nf 已 vendored 的 `modules/nf-core`，官方库 `~/nextflow_nf_core/modules/modules/nf-core` 作为补充来源（genrich 从此引入）
+10. nf-core 模块使用 eccdnaPipline 已 vendored 的 `modules/nf-core`，官方库 `~/nextflow_nf_core/modules/modules/nf-core` 作为补充来源（genrich 从此引入）
 11. 4 个孤儿模块（comparative\*/contract_export）保留不删（避免丢失已完成逻辑）
 12. bedtools 保留在 slim 镜像（pybedtools 绑定依赖），这是与"全外置"方案的关键差异点
 
@@ -307,7 +307,7 @@
 
 - `map_sr/map_ont/asm_sr/asm_ont`：work 目录软链 `/app/*.py`（原版 ecc_finder.py 子命令相对路径调用）
 - `map_sr`：bwa 索引目录 → 前缀占位文件（map-sr.py 校验单文件 idx）；mv 容错（`-o .` 输出已在根）
-- **黑盒容器重建（apt 最小化）**：`quay.io/bioinfortools/ecc_finder:1.0.0` 三版迭代——conda 版 py3.12+pandas3（不兼容）→ conda 版 py3.9+pandas1.5.3+seqtk（3.39GB）→ **apt 最小化版 `python:3.9-slim-bullseye` + apt(bwa/samtools/bedtools/seqtk/cd-hit/fastp/g++/python3.9-dev) + pip(numpy 1.26.4/pandas 1.5.3/matplotlib/scipy/biopython/pybedtools) + 自编译 Genrich(v0.6.1, jsh58) + 预编译 TideHunter(v1.5.6, bioconda 提取)**（**967MB，减 72%**）；旧版备份 `1.0.0-conda-old`；apt 版黑盒 MAP_SR 重跑结果与 conda 版完全一致（18 候选）无回归；Dockerfile 存于 `circdna.nf/.trae/build/ecc_finder_apt/` 与服务器 `/data1/users/siyangming/ecc_finder_orig_build/`
+- **黑盒容器重建（apt 最小化）**：`quay.io/bioinfortools/ecc_finder:1.0.0` 三版迭代——conda 版 py3.12+pandas3（不兼容）→ conda 版 py3.9+pandas1.5.3+seqtk（3.39GB）→ **apt 最小化版 `python:3.9-slim-bullseye` + apt(bwa/samtools/bedtools/seqtk/cd-hit/fastp/g++/python3.9-dev) + pip(numpy 1.26.4/pandas 1.5.3/matplotlib/scipy/biopython/pybedtools) + 自编译 Genrich(v0.6.1, jsh58) + 预编译 TideHunter(v1.5.6, bioconda 提取)**（**967MB，减 72%**）；旧版备份 `1.0.0-conda-old`；apt 版黑盒 MAP_SR 重跑结果与 conda 版完全一致（18 候选）无回归；Dockerfile 存于 `eccdnaPipline/.trae/build/ecc_finder_apt/` 与服务器 `/data1/users/siyangming/ecc_finder_orig_build/`
 
 **遗留**：ECCsplorer 原版容器（`quay.io/bioinfortools/eccsplorer`）黑盒对照未做（需 gdna 对照数据 + 原版 ECCsplorer 流程，工作量大）；slim 短读链已通过 stub + 真实 MAP_SR 验证。
 

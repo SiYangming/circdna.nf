@@ -23,9 +23,9 @@
   - [x] SubTask 4.2: 添加非 stub nf-test 用例（testdata: R1/R2/ref.fa, `--mode map`）
   - [x] SubTask 4.3: 运行 `nf-test test` 验证通过
 
-## Phase 2 — circdna.nf 接入 ECCsplorer
+## Phase 2 — eccdnaPipline 接入 ECCsplorer
 
-- [x] Task 5: 同步 bio.nf ECCsplorer 模块到 circdna.nf
+- [x] Task 5: 同步 bio.nf ECCsplorer 模块到 eccdnaPipline
 
 - [x] Task 6: 增加 samplesheet `pair` 列
 

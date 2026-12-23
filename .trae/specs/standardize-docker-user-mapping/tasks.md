@@ -5,7 +5,7 @@
 - **Priority**: high
 - **Depends On**: None
 - **Description**:
-  - 为 circdna.nf、circrna.nf、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 `nextflow.config → profiles → docker { }` 块添加 B（`docker.userEmulation = true`）和 C（`docker.fixOwnership = true`）
+  - 为 eccdnaPipline、eccrnaPipline、isoseq.nf、fetchngs.nf、riboseq.nf、rnaseq 的 `nextflow.config → profiles → docker { }` 块添加 B（`docker.userEmulation = true`）和 C（`docker.fixOwnership = true`）
   - 这 6 个流程已有 A（`docker.runOptions = '-u $(id -u):$(id -g)'`），只需在 runOptions 行之后插入 B 和 C 两行
   - 标准插入位置：在 `docker.runOptions = '...'` 行之后、其他引擎 `xxx.enabled = false` 行之前
   - 每个文件的 docker profile 块改动后应类似：
@@ -24,8 +24,8 @@
     }
     ```
   - 6 个文件：
-    1. `circdna.nf/nextflow.config`（docker profile L154-163，runOptions 在 L162）
-    2. `circrna.nf/nextflow.config`（docker profile L164-173，runOptions 在 L172）
+    1. `eccdnaPipline/nextflow.config`（docker profile L154-163，runOptions 在 L162）
+    2. `eccrnaPipline/nextflow.config`（docker profile L164-173，runOptions 在 L172）
     3. `isoseq.nf/nextflow.config`（docker profile L128-137，runOptions 在 L136）
     4. `fetchngs.nf/nextflow.config`（docker profile L94-103，runOptions 在 L102）
     5. `riboseq.nf/nextflow.config`（docker profile L171-180，runOptions 在 L179）
@@ -140,7 +140,7 @@
 - **Priority**: medium
 - **Depends On**: None
 - **Description**:
-  - circdna.nf、circrna.nf、isoseq.nf 的 `conf/server.config` 中顶层 docker 块已有 A+C（与 nextflow.config docker profile 重复）
+  - eccdnaPipline、eccrnaPipline、isoseq.nf 的 `conf/server.config` 中顶层 docker 块已有 A+C（与 nextflow.config docker profile 重复）
   - 删除 `fixOwnership = true` 行和 `runOptions = '-u $(id -u):$(id -g)'` 行
   - **保留** `enabled = true`（确保 `-profile server` 仍能启用 Docker）
   - 改动后 docker 块：
@@ -150,8 +150,8 @@
     }
     ```
   - 3 个文件：
-    1. `circdna.nf/conf/server.config`（docker 块 L178-182，删除 L180-181）
-    2. `circrna.nf/conf/server.config`（docker 块 L244-248，删除 L246-247）
+    1. `eccdnaPipline/conf/server.config`（docker 块 L178-182，删除 L180-181）
+    2. `eccrnaPipline/conf/server.config`（docker 块 L244-248，删除 L246-247）
     3. `isoseq.nf/conf/server.config`（docker 块 L214-218，删除 L216-217）
 - **Acceptance Criteria Addressed**: AC-3
 - **Test Requirements**:
@@ -227,7 +227,7 @@
 - **Test Requirements**:
   - `programmatic` TR-6.1: `grep -c "Docker 用户映射 A+B+C 标准设置规范" AGENTS.md` 返回 1
   - `human-judgement` TR-6.2: 人工检查该节覆盖：三层方案表格、标准位置（两类）、标准配置块、扩展写法、server.config 补充、不采用方案
-- **Notes**: 写在根目录 AGENTS.md（全局通用），不是 circdna.nf/AGENTS.md
+- **Notes**: 写在根目录 AGENTS.md（全局通用），不是 eccdnaPipline/AGENTS.md
 
 ## [ ] Task 7: 跨流程批量一致性验证
 
@@ -240,8 +240,8 @@
 - **Test Requirements**:
   - `programmatic` TR-7.1: 生成汇总表：
     ```
-    circdna.nf  [docker profile]: A+B+C ✅  [server.config]: enabled-only ✅
-    circrna.nf  [docker profile]: A+B+C ✅  [server.config]: enabled-only ✅
+    eccdnaPipline  [docker profile]: A+B+C ✅  [server.config]: enabled-only ✅
+    eccrnaPipline  [docker profile]: A+B+C ✅  [server.config]: enabled-only ✅
     isoseq.nf   [docker profile]: A+B+C ✅  [server.config]: enabled-only ✅
     fetchngs.nf [docker profile]: A+B+C ✅  [server.config]: N/A
     riboseq.nf  [docker profile]: A+B+C ✅  [server.config]: N/A
@@ -253,25 +253,25 @@
   - `programmatic` TR-7.2: `git diff` 中不包含 emulate_amd64 / arm / gpu profile 的 runOptions 行改动
   - `human-judgement` TR-7.3: 人工审阅 AGENTS.md 新增章节内容完整
 
-## [ ] Task 8: 仅同步 circdna.nf 修改到 GitHub
+## [ ] Task 8: 仅同步 eccdnaPipline 修改到 GitHub
 
 - **Priority**: medium
 - **Depends On**: Task 7
 - **Description**:
-  - 所有 Task 1-7 完成后，只将 circdna.nf 目录下的修改同步到 GitHub
-  - 不同步其他流程（circrna.nf、isoseq.nf、fetchngs.nf、riboseq.nf、nanoseq.nf、rnaseq、bio.nf）的修改
+  - 所有 Task 1-7 完成后，只将 eccdnaPipline 目录下的修改同步到 GitHub
+  - 不同步其他流程（eccrnaPipline、isoseq.nf、fetchngs.nf、riboseq.nf、nanoseq.nf、rnaseq、bio.nf）的修改
   - 不同步 AGENTS.md 的修改（除非用户另行要求）
   - 操作步骤：
-    1. `git add circdna.nf/`（仅暂存 circdna.nf 目录）
-    2. 确认 `git status` 中 circdna.nf 的改动文件：`circdna.nf/nextflow.config`（加 B+C）、`circdna.nf/conf/server.config`（删 A+C）
+    1. `git add eccdnaPipline/`（仅暂存 eccdnaPipline 目录）
+    2. 确认 `git status` 中 eccdnaPipline 的改动文件：`eccdnaPipline/nextflow.config`（加 B+C）、`eccdnaPipline/conf/server.config`（删 A+C）
     3. 提交：`git commit -m "feat(docker): add A+B+C user mapping to docker profile, remove duplicate from server.config"`
     4. 推送：`git push origin master`
 - **Acceptance Criteria Addressed**: Goal 4
 - **Test Requirements**:
-  - `programmatic` TR-8.1: `git log --oneline -1` 显示最新 commit 只包含 circdna.nf 路径的文件
-  - `programmatic` TR-8.2: `git diff --name-only HEAD~1 HEAD` 输出中只有 circdna.nf/ 开头的文件
+  - `programmatic` TR-8.1: `git log --oneline -1` 显示最新 commit 只包含 eccdnaPipline 路径的文件
+  - `programmatic` TR-8.2: `git diff --name-only HEAD~1 HEAD` 输出中只有 eccdnaPipline/ 开头的文件
   - `human-judgement` TR-8.3: 确认其他流程的修改仍在本地工作区（`git status` 显示未暂存）
-- **Notes**: 只同步 circdna.nf 是用户明确要求；其他流程的修改保留在本地，后续按需单独同步
+- **Notes**: 只同步 eccdnaPipline 是用户明确要求；其他流程的修改保留在本地，后续按需单独同步
 
 # Task Dependencies
 

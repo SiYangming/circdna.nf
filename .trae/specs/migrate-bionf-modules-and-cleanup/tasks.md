@@ -37,7 +37,7 @@
 - [x] Task 6: 评估并提交未提交更改
 
   - [x] SubTask 6.1: 保留 PRExing 链（prepare\_\* + seqkit/concat + ecc_preprocessing）
-  - [x] SubTask 6.2: 解决冲突文件（nextflow.config/modules.config/workflows.circdna.nf）：master 为底 + PRExing 内容，丢弃旧黑盒 clu 配置
+  - [x] SubTask 6.2: 解决冲突文件（nextflow.config/modules.config/workflows.eccdnaPipline）：master 为底 + PRExing 内容，丢弃旧黑盒 clu 配置
   - [x] SubTask 6.3: 保留 samplesheet testdata→ngs 路径更新 + testdatasets/ngs 重命名
   - [x] SubTask 6.4: 删除 errors.txt 等冗余文件
 

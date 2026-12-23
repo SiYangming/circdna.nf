@@ -31,7 +31,7 @@ This branch contains test data to be used for automated testing with the [nf-cor
 
 ```bash
 # Navigate to project directory
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 
 # Clean previous results
 rm -rf results_testdata nextflow_work
@@ -126,7 +126,7 @@ conda install -c yangmingsi eccsplorer_slim=1.0.0 ecc_finder_slim=1.0.0
 ### Docker 测试命令
 
 ```bash
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 
 # 确保所有镜像已拉取
 docker pull quay.io/bioinfortools/eccsplorer_slim:1.0.0
@@ -159,7 +159,7 @@ grep "Creating process.*SLIM" .nextflow.log | awk -F"'" '{print $2}' | awk -F":"
 
 ### 模块位置
 
-Slim 自定义模块位于 `circdna.nf/modules/local/`：
+Slim 自定义模块位于 `eccdnaPipline/modules/local/`：
 
 ```
 modules/local/
@@ -302,7 +302,7 @@ ONT 样本为 eccDNA 富集实验（RCA 扩增后测序）；PacBio 样本为水
 
 ```bash
 # 重新提取（如需调整档位）
-bash circdna.nf/testdatasets/extract_test_data.sh
+bash eccdnaPipline/testdatasets/extract_test_data.sh
 ```
 
 脚本 [`extract_test_data.sh`](extract_test_data.sh) 包含完整提取逻辑，支持跳过已存在的文件。
@@ -350,13 +350,13 @@ nextflow run main.nf \
 
 ## 服务器全量测试命令（circdnalr 分支）
 
-服务器环境：192.168.16.65，项目路径 `/data1/users/siyangming/PlanteccDNADB/circdna.nf`，nextflow 26.04.6（conda env `nextflow`），docker 26.1.4。
+服务器环境：192.168.16.65，项目路径 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline`，nextflow 26.04.6（conda env `nextflow`），docker 26.1.4。
 
 ### 注意事项（重要）
 
 - **SSH 执行命令必须先加载 conda 再 cd**：服务器 `~/.bashrc` 第 12 行含 `cd /data1/users/siyangming`，若先 `cd` 再 `source ~/.bashrc` 会被切走目录导致 `Cannot find script file: main.nf`。正确顺序：
   ```bash
-  ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run ..."
+  ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run ..."
   ```
 - **`ps` 硬依赖**：nextflow ≥26 的 `.command.run` 每个任务硬检查容器内 `command -v ps`。黑盒镜像（`ecc_finder:1.0.0`）必须含 `procps`，否则 stub 与真实运行都会失败（exit 1）。
 - **不要改 master 分支**：以下测试均在 `circdnalr` 分支进行。
@@ -365,7 +365,7 @@ nextflow run main.nf \
 
 ```bash
 ssh 192.168.16.65
-cd /data1/users/siyangming/PlanteccDNADB/circdna.nf
+cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline
 git fetch origin
 git checkout circdnalr
 git merge --ff-only origin/circdnalr
@@ -376,7 +376,7 @@ git merge --ff-only origin/circdnalr
 覆盖 eccsplorer_map_slim + ecc_finder 短读，快速编译验证整条链路：
 
 ```bash
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run main.nf -profile test_local,docker -stub-run --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_stub_full"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run main.nf -profile test_local,docker -stub-run --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_stub_full"
 ```
 
 预期：`Pipeline completed successfully`，68 个任务全部 Succeeded。
@@ -384,7 +384,7 @@ ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /da
 ### 3. 真实数据测试（slim ECCsplorer gdna 对照，单样本，62 任务，~7 分钟）
 
 ```bash
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run main.nf -profile test_local_gdna,docker --circle_identifier eccsplorer_map_slim --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --eccsplorer_database testdatasets/eccsplorer_db/eccsplorer_db.fa --outdir results/test_real_slim"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run main.nf -profile test_local_gdna,docker --circle_identifier eccsplorer_map_slim --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --eccsplorer_database testdatasets/eccsplorer_db/eccsplorer_db.fa --outdir results/test_real_slim"
 ```
 
 预期：62 任务全部 Succeeded；候选结果 `results/test_real_slim/eccsplorer_slim/candidates/circdna_1_hiconf-ECC-REGIONS.bed`（81 行）。
@@ -392,17 +392,17 @@ ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /da
 ### 4. 黑盒 ecc_finder stub 测试（map_sr，修复 ps 后）
 
 ```bash
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run main.nf -profile test_local,docker -stub-run --circle_identifier ecc_finder_map_sr --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_stub_blackbox"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run main.nf -profile test_local,docker -stub-run --circle_identifier ecc_finder_map_sr --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_stub_blackbox"
 ```
 
 ### 5. 长读链 stub 测试（PacBio / ONT）
 
 ```bash
 # PacBio
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run main.nf -profile test_pacbio_lr,docker -stub-run --outdir results/test_stub_pacbio"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run main.nf -profile test_pacbio_lr,docker -stub-run --outdir results/test_stub_pacbio"
 
 # ONT (Nanopore)
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run main.nf -profile test_nanopore_lr,docker -stub-run --outdir results/test_stub_nanopore"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run main.nf -profile test_nanopore_lr,docker -stub-run --outdir results/test_stub_nanopore"
 ```
 
 ### 6. 长读链真实数据测试（PacBio / ONT，各 17 任务，~5 分钟）
@@ -413,10 +413,10 @@ ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /da
 # 先按第 8 节完整配置创建 /tmp/lr_resources.config（一次即可）
 
 # PacBio 真实运行
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nohup nextflow run main.nf -profile test_pacbio_lr,docker -c /tmp/lr_resources.config --outdir results/test_real_pacbio > /tmp/real_pacbio.log 2>&1 &"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nohup nextflow run main.nf -profile test_pacbio_lr,docker -c /tmp/lr_resources.config --outdir results/test_real_pacbio > /tmp/real_pacbio.log 2>&1 &"
 
 # ONT 真实运行
-ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nohup nextflow run main.nf -profile test_nanopore_lr,docker -c /tmp/lr_resources.config --outdir results/test_real_nanopore > /tmp/real_nanopore.log 2>&1 &"
+ssh 192.168.16.65 "source ~/.bashrc 2>/dev/null; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nohup nextflow run main.nf -profile test_nanopore_lr,docker -c /tmp/lr_resources.config --outdir results/test_real_nanopore > /tmp/real_nanopore.log 2>&1 &"
 ```
 
 预期产物（`results/test_real_{pacbio,nanopore}/long_read/`）：
@@ -478,10 +478,10 @@ ECCsplorer slim 的 comparative 模式（clu 链）：`clu_prepare`（TR/CO 前�
 
 ```bash
 # 真实运行（REPEATEXPLORER2 全量 seqclust 约 6h：72 万条序列 → 3304 clusters）
-ssh 192.168.16.65 "source /data1/users/siyangming/miniforge3/etc/profile.d/conda.sh; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nohup nextflow run main.nf -profile test_local_gdna,docker -c /tmp/lr_resources.config --circle_identifier eccsplorer_clu_slim --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_real_clu > /tmp/real_clu_run6.log 2>&1 &"
+ssh 192.168.16.65 "source /data1/users/siyangming/miniforge3/etc/profile.d/conda.sh; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nohup nextflow run main.nf -profile test_local_gdna,docker -c /tmp/lr_resources.config --circle_identifier eccsplorer_clu_slim --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_real_clu > /tmp/real_clu_run6.log 2>&1 &"
 
 # Stub 快速验证（~1 分钟）
-ssh 192.168.16.65 "source /data1/users/siyangming/miniforge3/etc/profile.d/conda.sh; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/circdna.nf && nextflow run main.nf -profile test_local_gdna,docker -stub-run --circle_identifier eccsplorer_clu_slim --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_stub_clu_v2"
+ssh 192.168.16.65 "source /data1/users/siyangming/miniforge3/etc/profile.d/conda.sh; conda activate nextflow; cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline && nextflow run main.nf -profile test_local_gdna,docker -stub-run --circle_identifier eccsplorer_clu_slim --input samplesheets/test_local_gdna_single.csv --fasta testdatasets/reference/genome.fa --outdir results/test_stub_clu_v2"
 ```
 
 预期产物（`results/test_real_clu/eccsplorer_slim/`）：

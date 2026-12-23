@@ -19,7 +19,7 @@
 ## 服务器同步
 
 - [ ] `circdnalr` 已推送到 origin/circdnalr
-- [ ] 服务器 `/data1/users/siyangming/PlanteccDNADB/circdna.nf` 已切换到 circdnalr 分支并更新到最新
+- [ ] 服务器 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline` 已切换到 circdnalr 分支并更新到最新
 - [ ] 服务器 nextflow 环境（conda env nextflow + Java）可用
 
 ## ONT 测试

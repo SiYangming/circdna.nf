@@ -9,7 +9,7 @@
 - [ ] 脚本根据物种从 RepBase31.07.fasta/ 选择对应 .ref 文件
 - [ ] 脚本合并 Dfam + RepBase 物种库为单一 eccsplorer_db.fa
 - [ ] 脚本支持 `--out` 参数指定输出路径
-- [ ] 脚本默认输出到 `circdna.nf/testdatasets/eccsplorer_db/`
+- [ ] 脚本默认输出到 `eccdnaPipline/testdatasets/eccsplorer_db/`
 
 ### nextflow.config 参数
 
@@ -23,7 +23,7 @@
 
 ## 阶段二：ECCSPLORER 模块修改
 
-### circdna.nf/modules/local/eccsplorer/main.nf
+### eccdnaPipline/modules/local/eccsplorer/main.nf
 
 - [ ] input 块新增可选 control_r1/control_r2 输入（或新增 ECCSPLORER_WITH_CONTROL process 变体）
 - [ ] script 块（BAM 模式）条件性附加 control 位置参数
@@ -37,9 +37,9 @@
 
 ### bio.nf 同步
 
-- [ ] bio.nf/modules/eccsplorer/main.nf 与 circdna.nf 一致
-- [ ] bio.nf/modules/eccsplorer/meta.yml 与 circdna.nf 一致（新增 control 输入描述）
-- [ ] circdna.nf/modules/local/eccsplorer/meta.yml 新增 control 输入描述
+- [ ] bio.nf/modules/eccsplorer/main.nf 与 eccdnaPipline 一致
+- [ ] bio.nf/modules/eccsplorer/meta.yml 与 eccdnaPipline 一致（新增 control 输入描述）
+- [ ] eccdnaPipline/modules/local/eccsplorer/meta.yml 新增 control 输入描述
 
 ## 阶段三：samplesheet 校验脚本与 subworkflow/workflow 修改
 

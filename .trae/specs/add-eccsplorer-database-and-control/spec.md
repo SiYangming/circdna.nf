@@ -51,12 +51,12 @@
 
 ### 6. 测试配置
 
-- 新增 `conf/test_local_gdna.config`：eccdna 模式 + gDNA control（由 samplesheet `data_type` + `group` 列驱动）+ 注释数据库，输出到 `circdna.nf/results/test_local_gdna/`
-- 修改 `conf/test_local.config`：samplesheet 补充 `data_type=eccDNA` 列，新增注释数据库默认路径，输出到 `circdna.nf/results/test_local/`
+- 新增 `conf/test_local_gdna.config`：eccdna 模式 + gDNA control（由 samplesheet `data_type` + `group` 列驱动）+ 注释数据库，输出到 `eccdnaPipline/results/test_local_gdna/`
+- 修改 `conf/test_local.config`：samplesheet 补充 `data_type=eccDNA` 列，新增注释数据库默认路径，输出到 `eccdnaPipline/results/test_local/`
 
 ### 7. 输出目录规范
 
-- 所有 test profile 的 `--outdir` 统一设置为 `circdna.nf/results/<profile_name>/`（如 `results/test_local/`、`results/test_local_gdna/`）
+- 所有 test profile 的 `--outdir` 统一设置为 `eccdnaPipline/results/<profile_name>/`（如 `results/test_local/`、`results/test_local_gdna/`）
 - 不再使用 `/tmp/` 或 `circdna_test_local_*` 等旧式输出目录
 
 ## Impact
@@ -64,18 +64,18 @@
 - Affected specs:
   - `fix-eccsplorer-output-mapping`（输出映射保持不变，新增 BLAST 注释输出会被自动发布）
 - Affected code:
-  - `circdna.nf/nextflow.config`（新增 `eccsplorer_database` 参数；版本号 4.2.3 → 4.3.0）
-  - `circdna.nf/conf/modules.config`（ECCSPLORER 的 ext.args 动态构造 `-d`）
-  - `circdna.nf/conf/test_local.config`（设置默认数据库路径、输出目录改为 `results/test_local/`、samplesheet 补充 data_type 列）
-  - `circdna.nf/conf/test_local_gdna.config`（新增 profile）
-  - `circdna.nf/modules/local/eccsplorer/main.nf`（input 块新增可选 control 通道，script 块条件性附加 control 参数）
-  - `circdna.nf/subworkflows/local/eccdna_mode/main.nf`（根据 data_type + group 分离 eccDNA/gDNA，路由 control 通道）
-  - `circdna.nf/workflows/circdna.nf`（将 control 通道传入 ECCDNA_MODE）
-  - `circdna.nf/samplesheets/samplesheet_local.csv`（补充 data_type=eccDNA 列，无 group 列）
-  - `circdna.nf/samplesheets/samplesheet_local_with_gdna.csv`（新增，含 data_type + group 列）
-  - `circdna.nf/scripts/prepare_eccsplorer_database.sh`（新增）
-  - `circdna.nf/bin/check_samplesheet.py`（兼容 `data_type` 列名与 camelCase 值，新增 `group` 列识别）
-  - `circdna.nf/CHANGELOG.md`（v4.3.0 版本记录，MINOR bump：新增功能）
+  - `eccdnaPipline/nextflow.config`（新增 `eccsplorer_database` 参数；版本号 4.2.3 → 4.3.0）
+  - `eccdnaPipline/conf/modules.config`（ECCSPLORER 的 ext.args 动态构造 `-d`）
+  - `eccdnaPipline/conf/test_local.config`（设置默认数据库路径、输出目录改为 `results/test_local/`、samplesheet 补充 data_type 列）
+  - `eccdnaPipline/conf/test_local_gdna.config`（新增 profile）
+  - `eccdnaPipline/modules/local/eccsplorer/main.nf`（input 块新增可选 control 通道，script 块条件性附加 control 参数）
+  - `eccdnaPipline/subworkflows/local/eccdna_mode/main.nf`（根据 data_type + group 分离 eccDNA/gDNA，路由 control 通道）
+  - `eccdnaPipline/workflows/circdna.nf`（将 control 通道传入 ECCDNA_MODE）
+  - `eccdnaPipline/samplesheets/samplesheet_local.csv`（补充 data_type=eccDNA 列，无 group 列）
+  - `eccdnaPipline/samplesheets/samplesheet_local_with_gdna.csv`（新增，含 data_type + group 列）
+  - `eccdnaPipline/scripts/prepare_eccsplorer_database.sh`（新增）
+  - `eccdnaPipline/bin/check_samplesheet.py`（兼容 `data_type` 列名与 camelCase 值，新增 `group` 列识别）
+  - `eccdnaPipline/CHANGELOG.md`（v4.3.0 版本记录，MINOR bump：新增功能）
   - `bio.nf/modules/eccsplorer/main.nf`（同步 input/script 修改）
   - `bio.nf/modules/eccsplorer/meta.yml`（同步更新）
 
@@ -169,22 +169,22 @@
 
 - **WHEN** 用户分别运行 `test_local`（无 control）和 `test_local_gdna`（有 control）profile
 - **THEN** 两次运行 SHALL 使用相同的 eccDNA 测试数据（circdna_1/2/3）
-- **AND** 输出 SHALL 分别保存到 `circdna.nf/results/test_local/` 和 `circdna.nf/results/test_local_gdna/`
+- **AND** 输出 SHALL 分别保存到 `eccdnaPipline/results/test_local/` 和 `eccdnaPipline/results/test_local_gdna/`
 - **AND** 用户可对比两次运行的 `*_candidates.bed` 数量差异验证 control 效果
 
 ### Requirement: 统一输出目录规范
 
-所有 test profile 的 `--outdir` SHALL 统一设置为 `circdna.nf/results/<profile_name>/`，不再使用 `/tmp/` 或 `circdna_test_local_*` 等旧式输出目录。
+所有 test profile 的 `--outdir` SHALL 统一设置为 `eccdnaPipline/results/<profile_name>/`，不再使用 `/tmp/` 或 `circdna_test_local_*` 等旧式输出目录。
 
 #### Scenario: test_local 输出
 
 - **WHEN** 用户运行 `-profile test_local,docker`
-- **THEN** 输出 SHALL 保存到 `circdna.nf/results/test_local/`
+- **THEN** 输出 SHALL 保存到 `eccdnaPipline/results/test_local/`
 
 #### Scenario: test_local_gdna 输出
 
 - **WHEN** 用户运行 `-profile test_local_gdna,docker`
-- **THEN** 输出 SHALL 保存到 `circdna.nf/results/test_local_gdna/`
+- **THEN** 输出 SHALL 保存到 `eccdnaPipline/results/test_local_gdna/`
 
 ## MODIFIED Requirements
 

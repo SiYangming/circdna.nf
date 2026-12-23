@@ -27,13 +27,13 @@ ECCsplorer clu（RepeatExplorer2 聚类）和 all（map+clu+comparative）模式
 ## Impact
 
 - Affected code:
-  - 新增: `circdna.nf/modules/local/eccsplorer_clu/main.nf`
+  - 新增: `eccdnaPipline/modules/local/eccsplorer_clu/main.nf`
   - 删除: `modules/local/eccsplorer_clu_prepare/`, `modules/local/eccsplorer_clu_core/`, `modules/local/eccsplorer_clu_candidates_plot/`
   - 删除: `subworkflows/local/eccsplorer_cluster/`, `subworkflows/local/eccsplorer_all/`
-  - 修改: `circdna.nf/subworkflows/local/eccdna_mode/main.nf` — 接入 clu 流程
-  - 修改: `circdna.nf/workflows/circdna.nf` — 解析 eccsplorer_clu 参数
-  - 修改: `circdna.nf/conf/modules.config` — 添加 ECCSPLORER_CLU 配置
-  - 修改: `circdna.nf/conf/test_local.config` — 添加 test 参数
+  - 修改: `eccdnaPipline/subworkflows/local/eccdna_mode/main.nf` — 接入 clu 流程
+  - 修改: `eccdnaPipline/workflows/circdna.nf` — 解析 eccsplorer_clu 参数
+  - 修改: `eccdnaPipline/conf/modules.config` — 添加 ECCSPLORER_CLU 配置
+  - 修改: `eccdnaPipline/conf/test_local.config` — 添加 test 参数
 - **BREAKING**：`eccsplorer_cluster` / `eccsplorer_all` 子工作流被移除（未被任何地方调用）
 
 ## ADDED Requirements

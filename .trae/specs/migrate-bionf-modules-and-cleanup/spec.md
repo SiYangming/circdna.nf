@@ -2,11 +2,11 @@
 
 ## Why
 
-当前黑盒版完整工具模块（cresil / ecc_finder / eccsplorer / flye / repeatexplorer2 / ampliconsuite）散落在 `bio.nf/modules/` 下，而 circdna.nf 的 slim 原子化模块都在 `circdna.nf/modules/local/`。跨仓库引用导致：`eccsplorer_pipeline` 引用 `modules/local/eccsplorer/main` 但该黑盒模块已被 master 删除（816918e）→ **断链**；`eccsplorer_clu_slim` 与 `eccsplorer_pipeline` 仍引用 `bio.nf/modules/...` → **跨仓耦合**。目标：把 6 个模块统一迁入 `local/`，让黑盒版与 slim 版并存、通过 circle_identifier 选择运行；同时清理 `scripts/` 冗余脚本并评估当前未提交更改。
+当前黑盒版完整工具模块（cresil / ecc_finder / eccsplorer / flye / repeatexplorer2 / ampliconsuite）散落在 `bio.nf/modules/` 下，而 eccdnaPipline 的 slim 原子化模块都在 `eccdnaPipline/modules/local/`。跨仓库引用导致：`eccsplorer_pipeline` 引用 `modules/local/eccsplorer/main` 但该黑盒模块已被 master 删除（816918e）→ **断链**；`eccsplorer_clu_slim` 与 `eccsplorer_pipeline` 仍引用 `bio.nf/modules/...` → **跨仓耦合**。目标：把 6 个模块统一迁入 `local/`，让黑盒版与 slim 版并存、通过 circle_identifier 选择运行；同时清理 `scripts/` 冗余脚本并评估当前未提交更改。
 
 ## What Changes
 
-- **迁移 6 个 bio.nf 模块到 `circdna.nf/modules/local/`**：
+- **迁移 6 个 bio.nf 模块到 `eccdnaPipline/modules/local/`**：
   - `cresil/` → `local/cresil/`（annotate/identify/identify_wgls/trim/visualize + testdata，仅物理移动）
   - `ecc_finder/{asm_ont,asm_sr,map_ont,map_sr}` → `local/ecc_finder/{...}`（**改为 nf-core 规范：一个 process 一个子目录**），删除旧单文件 `local/ecc_finder/main.nf`（含 4 process）
   - `eccsplorer/` → `local/eccsplorer/`（黑盒，含 `ECCSPLORER` + `ECCSPLORER_WITH_CONTROL`），修复 `eccsplorer_pipeline` 断链
@@ -36,7 +36,7 @@
 
 ### Requirement: 6 个 bio.nf 模块迁入 local
 
-系统 SHALL 将 cresil / ecc_finder / eccsplorer / flye / repeatexplorer2 / ampliconsuite 从 `bio.nf/modules/` 迁入 `circdna.nf/modules/local/`。
+系统 SHALL 将 cresil / ecc_finder / eccsplorer / flye / repeatexplorer2 / ampliconsuite 从 `bio.nf/modules/` 迁入 `eccdnaPipline/modules/local/`。
 
 #### Scenario: ecc_finder 拆分为 nf-core 规范子模块
 

@@ -21,14 +21,14 @@
 - Affected specs: modularize-eccsplorer-modes、implement-eccsplorer-clu-all（Task 5）
 - Affected code:
   - `bio.nf/modules/repeatexplorer2/main.nf`（新建，镜像 docker.1ms.run/kavonrtep/repeatexplorer:2.3.8）
-  - `circdna.nf/modules/local/tidehunter/main.nf`（修复）
-  - `circdna.nf/modules/local/eccsplorer_slim/clu_prepare/main.nf`（新建）
-  - `circdna.nf/modules/local/eccsplorer_slim/clu_candidates/main.nf`（新建）
-  - `circdna.nf/subworkflows/local/eccsplorer_clu_slim/main.nf`（新建）
-  - `circdna.nf/workflows/circdna.nf`（circle_identifier 解析）
-  - `circdna.nf/conf/modules.config`（新模块 publishDir）
+  - `eccdnaPipline/modules/local/tidehunter/main.nf`（修复）
+  - `eccdnaPipline/modules/local/eccsplorer_slim/clu_prepare/main.nf`（新建）
+  - `eccdnaPipline/modules/local/eccsplorer_slim/clu_candidates/main.nf`（新建）
+  - `eccdnaPipline/subworkflows/local/eccsplorer_clu_slim/main.nf`（新建）
+  - `eccdnaPipline/workflows/circdna.nf`（circle_identifier 解析）
+  - `eccdnaPipline/conf/modules.config`（新模块 publishDir）
   - `ECCsplorer/bin/clu_prepare.py`、`ECCsplorer/bin/clu_candidates.py`（新建）+ eccsplorer_slim 镜像重建
-  - `circdna.nf/tests/tidehunter/test.nf`、`circdna.nf/tests/eccsplorer_clu/test.nf`（新建）
+  - `eccdnaPipline/tests/tidehunter/test.nf`、`eccdnaPipline/tests/eccsplorer_clu/test.nf`（新建）
 
 ## ADDED Requirements
 

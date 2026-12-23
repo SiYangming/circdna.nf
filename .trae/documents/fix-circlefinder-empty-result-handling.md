@@ -6,7 +6,7 @@
 
 1. **这不是流程失败** — 任务 `exit: 0` 成功完成（`.nextflow.log` 第 1310 行确认）
 2. **这是 Circle-Finder 算法的正常结果** — 该样本没有 reads 满足 "频率==3" 模式（1 concordant + 2 split = 3）
-3. **"ERROR" 措辞是 circdna.nf 自定义添加的** — 原版 Circle-Finder 工具根本不做此检查
+3. **"ERROR" 措辞是 eccdnaPipline 自定义添加的** — 原版 Circle-Finder 工具根本不做此检查
 
 ## 根因分析（基于网络调研与源码对比）
 
@@ -16,7 +16,7 @@
 | ----------------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
 | **原版** (`pk7zuva/Circle_finder`)        | 无任何检查，awk/grep 静默产生空文件                | 空 `microDNA-JT.txt`（无报错）                    |
 | **改进版** (`suda-huanglab/circlehunter`) | 早期检查 `split_count > 0`，否则 `touch` 空文件    | 空 `microDNA-JT.txt`（无报错）                    |
-| **circdna.nf 当前版本**                   | 多处 `file_exists` 检查 → 写 "ERROR" 日志 → `exit` | **仅** `circle_finder_exit_log.txt`（误导性报错） |
+| **eccdnaPipline 当前版本**                   | 多处 `file_exists` 检查 → 写 "ERROR" 日志 → `exit` | **仅** `circle_finder_exit_log.txt`（误导性报错） |
 
 ### 关键发现
 
@@ -32,7 +32,7 @@ else
 fi
 ```
 
-**circdna.nf 当前做法**（[circlefinder/main.nf:22-32](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/circlefinder/main.nf)）：
+**eccdnaPipline 当前做法**（[circlefinder/main.nf:22-32](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/circlefinder/main.nf)）：
 
 ```bash
 file_exists () {
@@ -53,7 +53,7 @@ file_exists () {
 
 **核心思路**：采用 circlehunter 改进版的处理模式 — 把"无 eccDNA"视为有效结果，产生空 `microDNA-JT.txt` 文件，不写误导性 "ERROR" 日志。
 
-### 修改文件 1：[circdna.nf/modules/local/circlefinder/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/circlefinder/main.nf)
+### 修改文件 1：[eccdnaPipline/modules/local/circlefinder/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/circlefinder/main.nf)
 
 **改动要点**：
 
@@ -113,7 +113,7 @@ fi
 | 99    | `file_exists ${prefix}.concordant_freq3.2SPLIT-1M.inoneline.txt`  | 删除                                                 |
 | 10    | `emit: log` 保留                                                  | 保留（INFO 日志仍有价值）                            |
 
-### 修改文件 2：[circdna.nf/CHANGELOG.md](file:///Users/siyangming/nextflow_nf_core/circdna.nf/CHANGELOG.md)
+### 修改文件 2：[eccdnaPipline/CHANGELOG.md](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/CHANGELOG.md)
 
 在当前版本（3.2.0）下方新增 3.2.1 段落：
 
@@ -125,10 +125,10 @@ fi
 - **CIRCLEFINDER 空结果处理优化**: 参照 suda-huanglab/circlehunter 最佳实践，
   将"未检测到 eccDNA"从误导性 "ERROR" 改为 "INFO" 提示，并产生空 `microDNA-JT.txt`
   文件以保证下游通道完整性。原版 Circle-Finder 工具本身就静默产生空文件，
-  circdna.nf 之前自定义的 file_exists 检查过度报错。
+  eccdnaPipline 之前自定义的 file_exists 检查过度报错。
 ```
 
-### 修改文件 3：[circdna.nf/nextflow.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/nextflow.config)
+### 修改文件 3：[eccdnaPipline/nextflow.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/nextflow.config)
 
 ```groovy
 manifest {
@@ -151,7 +151,7 @@ manifest {
 1. **本地测试**：
 
    ```bash
-   cd /Users/siyangming/nextflow_nf_core/circdna.nf
+   cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
    nextflow run main.nf -profile test_local --circle_identifier circle_finder
    ```
 

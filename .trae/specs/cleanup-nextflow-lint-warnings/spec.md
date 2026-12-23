@@ -44,7 +44,7 @@
 
 #### Scenario: nextflow lint 无警告
 
-- **WHEN** 在 `circdna.nf` 目录下执行 `nextflow lint .`
+- **WHEN** 在 `eccdnaPipline` 目录下执行 `nextflow lint .`
 - **THEN** 输出中不出现 "Variable was declared but not used"、"Parameter was not used"、"The use of `Channel` to access channel factories is deprecated" 三类警告
 - **AND** 最终摘要显示 `✅ 81 files had no errors`（77 + 4 修复后 = 81）
 

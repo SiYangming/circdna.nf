@@ -48,7 +48,7 @@ SRR24335769,/data1/users/siyangming/PlanteccDNADB/eccDNA/Arabidopsis_thaliana/SR
 
 ### Pipeline 恢复命令
 ```bash
-cd /data1/users/siyangming/PlanteccDNADB/circdna.nf
+cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline
 conda activate nextflow
 nextflow run main.nf -profile server -resume furious_lagrange
 ```

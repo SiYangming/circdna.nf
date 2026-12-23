@@ -1,7 +1,7 @@
-# **ecc_pipe-main 与 ECCsplorer 整合到 eccdna.smk / circdna.nf 的实施与迁移指南（全量整合版）**
+# **ecc_pipe-main 与 ECCsplorer 整合到 eccdna.smk / eccdnaPipline 的实施与迁移指南（全量整合版）**
 
 **日期：**2026-08-04
-**规划范围：**circdna.nf（Nextflow 上游）、eccdna.smk（Snakemake 下游）、ecc_pipe-main、ECCsplorer
+**规划范围：**eccdnaPipline（Nextflow 上游）、eccdna.smk（Snakemake 下游）、ecc_pipe-main、ECCsplorer
 **核心架构原则：**Nextflow 负责上游计算密集型与二进制数据处理，Snakemake 负责下游统计、筛选、注释与可视化编排，采用分阶段平滑迁移。
 
 ## ---
@@ -12,7 +12,7 @@
 
 | 架构层级                   | 核心引擎 / 载体            | 核心职责与输入输出                                                                                                                                                      | 包含的具体模块与工具                                                                           |
 | :------------------------- | :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **1\. 上游数据处理层**     | circdna.nf (Nextflow)      | **输入：** FASTQ / BAM **职责：** 数据 QC、Trimming、Alignment、BAM 预处理、Mosdepth 深度计算、候选 eccDNA 检测 **输出：** 候选 BED \+ 标准交接清单 (samples.auto.yaml) | fastp (替代 PRExer) Circle-Map ECCsplorer (map) ECCsplorer (clu Subworkflow) EXPORT_HANDOFF    |
+| **1\. 上游数据处理层**     | eccdnaPipline (Nextflow)      | **输入：** FASTQ / BAM **职责：** 数据 QC、Trimming、Alignment、BAM 预处理、Mosdepth 深度计算、候选 eccDNA 检测 **输出：** 候选 BED \+ 标准交接清单 (samples.auto.yaml) | fastp (替代 PRExer) Circle-Map ECCsplorer (map) ECCsplorer (clu Subworkflow) EXPORT_HANDOFF    |
 | **2\. 下游统计与可视化层** | eccdna.smk (Snakemake)     | **输入：** samples.auto.yaml **职责：** 候选合并与评分、格式标准化、分布分析、注释、差异 Burden/DEG 分析、CIRCOS 圈图 **输出：** 样本级与队列级分析报告、统计图表       | rules/score.smk rules/standardize.smk rules/distribution.smk rules/deg.smk rules/visualize.smk |
 | **3\. 能力来源与迁移参考** | ecc_pipe-main & ECCsplorer | **职责：** 作为代码逻辑与算法借鉴来源，丢弃原 ecc_pipe_master.py 总控入口与单体黑盒运行方式。                                                                           | 迁移 Python/R 分析逻辑 借鉴 PRExer 质控参数 借鉴 Comparative 交叉验证思想                      |
 
@@ -22,7 +22,7 @@
 │
 ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ NEXTFLOW: circdna.nf (上游计算密集型) │
+│ NEXTFLOW: eccdnaPipline (上游计算密集型) │
 │ │
 │ \[ fastp Module \] ◄── 借鉴 PRExer 质控参数 (length\>=50, Q20/30截断) │
 │ │ │
@@ -56,9 +56,9 @@
 
 | ECCsplorer 模式 | 核心功能与算法特性                                                                  | 整合策略与实现路径                                                                                                                                           | 运行环境 / 容器配置                                                                   |
 | :-------------- | :---------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
-| **PRExer**      | 基于 Trimmomatic 和 Python wrapper 的数据预处理与修剪。                             | **丢弃并替代。** 借鉴其严格质控参数（最小 Read 长度 $\\ge 50\\,\\text{bp}$、Phred Q20/Q30 截断、Poly-N 截断），直接在 circdna.nf 最上游统一使用 fastp 替代。 | Nextflow 原生 fastp 模块 (C++ 极速引擎)                                               |
-| **map**         | 基于参考基因组比对检测 Split-reads 和 Discordant reads。                            | **主链优先集成。** 作为 circdna.nf 的默认候选检测模块 ECCSPLORER_MAP，产出 eccsplorer_candidates.bed。                                                       | Docker / Apptainer / Conda (eccsplorer_map.yml)                                       |
-| **clu**         | 基于 RepeatExplorer2 / CD-HIT 的无参考基因组/重复序列 _de novo_ 聚类。              | **拆分为 Subworkflow 条件加载。** 在 circdna.nf 中作为可选分支（--run_eccsplorer_cluster），解耦为 4 个独立原子 Process。                                    | 优先 Apptainer (Singularity) 镜像；或独立 Conda 环境 (environment_eccsplorer_clu.yml) |
+| **PRExer**      | 基于 Trimmomatic 和 Python wrapper 的数据预处理与修剪。                             | **丢弃并替代。** 借鉴其严格质控参数（最小 Read 长度 $\\ge 50\\,\\text{bp}$、Phred Q20/Q30 截断、Poly-N 截断），直接在 eccdnaPipline 最上游统一使用 fastp 替代。 | Nextflow 原生 fastp 模块 (C++ 极速引擎)                                               |
+| **map**         | 基于参考基因组比对检测 Split-reads 和 Discordant reads。                            | **主链优先集成。** 作为 eccdnaPipline 的默认候选检测模块 ECCSPLORER_MAP，产出 eccsplorer_candidates.bed。                                                       | Docker / Apptainer / Conda (eccsplorer_map.yml)                                       |
+| **clu**         | 基于 RepeatExplorer2 / CD-HIT 的无参考基因组/重复序列 _de novo_ 聚类。              | **拆分为 Subworkflow 条件加载。** 在 eccdnaPipline 中作为可选分支（--run_eccsplorer_cluster），解耦为 4 个独立原子 Process。                                    | 优先 Apptainer (Singularity) 镜像；或独立 Conda 环境 (environment_eccsplorer_clu.yml) |
 | **all**         | 串联 PRExer $\\rightarrow$ map $\\rightarrow$ clu $\\rightarrow$ Comparative 分析。 | **拆解由 Nextflow DAG 重构。** 废弃黑盒运行，利用 Nextflow 实现双路并行处理；将末端 Comparer 交叉验证逻辑移至 eccdna.smk 的评分规则中。                      | Nextflow 引擎自动化 DAG 调度                                                          |
 
 #### **ECCsplorer clu 模式的 Subworkflow 拆分架构：**
@@ -76,8 +76,8 @@
 
 | 原 ecc_pipe-main 模块                                     | 目标 eccdna.smk Rule / 脚本       | 功能重构与改造说明                                                                                       |
 | :-------------------------------------------------------- | :-------------------------------- | :------------------------------------------------------------------------------------------------------- |
-| ecc_pipe_master.py / QC.py                                | **废弃 / 被替代**                 | QC 与 Trimming 上移至 circdna.nf 的 fastp 模块；总控调度交由 Snakemake 引擎。                            |
-| 02.Detect (Circle-Map/AA/CReSIL/FLED)                     | circdna.nf 对应检测模块           | Circle-Map 保持在 circdna.nf；AA/CReSIL/FLED 放入 Nextflow 后续扩展路线图。                              |
+| ecc_pipe_master.py / QC.py                                | **废弃 / 被替代**                 | QC 与 Trimming 上移至 eccdnaPipline 的 fastp 模块；总控调度交由 Snakemake 引擎。                            |
+| 02.Detect (Circle-Map/AA/CReSIL/FLED)                     | eccdnaPipline 对应检测模块           | Circle-Map 保持在 eccdnaPipline；AA/CReSIL/FLED 放入 Nextflow 后续扩展路线图。                              |
 | Distribution.py (前半部分)                                | rules/standardize.smk             | 吸收格式转换逻辑，统一 Circle-Map、ECCsplorer 及合并结果的 BED 列契约。                                  |
 | Distribution.py (后半部分)                                | rules/distribution.smk            | 封装单样本分析：染色体分布、长度分布、HOMER 基因组注释及数据库注释。                                     |
 | DEG.py \+ deseq2.R / edger.R / limma.R / clusterprofile.R | rules/deg.smk \+ scripts/r/       | 构建队列 Burden 矩阵，进行组间差异 eccDNA 筛选、DESeq2/edgeR/limma 差异分析与 ClusterProfiler 富集分析。 |
@@ -106,9 +106,9 @@ gdna_mosdepth_bed: "/path/to/eccdna_out/mosdepth/CONTROL_01.per-base.bed.gz" \# 
 
 **三、 目录结构设计**
 
-### **3.1 上游 circdna.nf 改造后目录结构**
+### **3.1 上游 eccdnaPipline 改造后目录结构**
 
-circdna.nf/
+eccdnaPipline/
 ├── bin/
 │ └── export_handoff_manifest.py \# \[新增\] 生成 handoff.tsv 与 samples.auto.yaml
 ├── conf/
@@ -132,7 +132,7 @@ circdna.nf/
 ├── environment_eccsplorer_clu.yml \# \[新增\] clu 模式专属 Conda 环境文件
 ├── nextflow.config \# \[修改\] 新增 handoff 与 clu 开关参数
 └── workflows/
-└── circdna.nf \# \[修改\] 工作流入口，挂载交接导出
+└── eccdnaPipline \# \[修改\] 工作流入口，挂载交接导出
 
 ### **3.2 下游 eccdna.smk 改造后目录结构**
 
@@ -170,11 +170,11 @@ eccdna.smk/
 > - **目标：** 在 Nextflow 尾端产出 samples.auto.yaml，消除 Snakemake 手工配置痛点。
 > - **具体任务：**
 
-1. 在 circdna.nf 中配置 fastp 模块，设置 min_length \= 50 及 Q20/Q30 裁剪，替代 PRExer。
-2. 编写 circdna.nf/bin/export_handoff_manifest.py 与 modules/local/export_handoff/main.nf。
+1. 在 eccdnaPipline 中配置 fastp 模块，设置 min_length \= 50 及 Q20/Q30 裁剪，替代 PRExer。
+2. 编写 eccdnaPipline/bin/export_handoff_manifest.py 与 modules/local/export_handoff/main.nf。
 3. 修改 workflows/circdna.nf，在 mode \== 'eccdna' 结束时触发导出。
 4. 改造 eccdna.smk/Snakefile，使其默认加载 samples.auto.yaml 并通过 snakemake \-n 测试。
-   > - **完成标志：** 运行 circdna.nf 自动产出 samples.auto.yaml，eccdna.smk \-n 可无缝读取并正确解析路径。
+   > - **完成标志：** 运行 eccdnaPipline 自动产出 samples.auto.yaml，eccdna.smk \-n 可无缝读取并正确解析路径。
 
 ### **Phase 2：升级 eccdna.smk 评分与 Distribution 层 (第 3-4 周)**
 
@@ -198,7 +198,7 @@ eccdna.smk/
 
 ### **Phase 4：解耦与接入 ECCsplorer clu 模式 (第 7 周)**
 
-> - **目标：** 在 circdna.nf 中以可选子工作流形式运行无参考基因组聚类。
+> - **目标：** 在 eccdnaPipline 中以可选子工作流形式运行无参考基因组聚类。
 > - **具体任务：**
 
 1. 创建 environment_eccsplorer_clu.yml 或 Apptainer 容器配置。
@@ -212,7 +212,7 @@ eccdna.smk/
 > - **目标：** 吸收 AmpliconArchitect (AA)、CReSIL 及 FLED。
 > - **优先级顺序：**
 
-1. AmpliconArchitect (AA)：作为短读长扩增子扩展支路收回 circdna.nf。
+1. AmpliconArchitect (AA)：作为短读长扩增子扩展支路收回 eccdnaPipline。
 2. CReSIL / FLED：作为长读长 (ONT/PacBio) 处理分支引入。
 
 ## ---
@@ -222,20 +222,20 @@ eccdna.smk/
 ### **5.1 模块级验证（单元测试）**
 
 > 1. **Phase 1 验证：**
->    nextflow run circdna.nf \-profile test,docker \--mode eccdna \--outdir ./results
+>    nextflow run eccdnaPipline \-profile test,docker \--mode eccdna \--outdir ./results
 >    snakemake \-s eccdna.smk/Snakefile \--configfile results/handoff/samples.auto.yaml \-n*检查点：* 确认 samples.auto.yaml 中的路径均真实存在，Snakemake 干跑（Dry-run）无语法或依赖错误。
 > 2. **Phase 2 验证：**
 >    snakemake \-s eccdna.smk/Snakefile \--configfile results/handoff/samples.auto.yaml \-R standardize_bed*检查点：* 检查产出的分析 BED 列定义是否符合标准，HOMER 注释日志无报错。
 > 3. **Phase 3 验证：**
 >    snakemake \-s eccdna.smk/Snakefile \--configfile results/handoff/samples.auto.yaml \-R run_deg*检查点：* 检查 burden_matrix.txt 维度，验证 DESeq2/edgeR 输出的 PDF 火山图与富集柱状图是否成功渲染。
 > 4. **Phase 4 验证：**
->    nextflow run circdna.nf \-profile test,docker \--mode eccdna \--run_eccsplorer_cluster true \--outdir ./results_cluster*检查点：* 检查 4 个子模块节点是否均触发，且集群断点续传（-resume）能够跳过已完成的聚类节点。
+>    nextflow run eccdnaPipline \-profile test,docker \--mode eccdna \--run_eccsplorer_cluster true \--outdir ./results_cluster*检查点：* 检查 4 个子模块节点是否均触发，且集群断点续传（-resume）能够跳过已完成的聚类节点。
 
 ### **5.2 端到端集成验收标准**
 
 采用一组包含 Control 和 Tumor 的最小真实测试数据集，执行完整的端到端运行：
 
-> 1. **上游运行：** 执行 circdna.nf，一键完成质控、比对、Circle-Map、ECCsplorer (map \+ clu) 及 Mosdepth 覆盖度计算。
+> 1. **上游运行：** 执行 eccdnaPipline，一键完成质控、比对、Circle-Map、ECCsplorer (map \+ clu) 及 Mosdepth 覆盖度计算。
 > 2. **清单检查：** 确认自动生成了标准的 samples.auto.yaml，且正确配对样本的 group 信息。
 > 3. **下游运行：** 运行 eccdna.smk，一键消费 samples.auto.yaml。
 > 4. **最终交付物验收：**
@@ -267,10 +267,10 @@ eccdna.smk/
 如历史文档与本指南存在冲突，统一以当前文件为准。具体优先级如下：
 
 1. **架构归属冲突**
-   以“`circdna.nf` 负责上游、`eccdna.smk` 负责下游”这一主原则为准。
+   以“`eccdnaPipline` 负责上游、`eccdna.smk` 负责下游”这一主原则为准。
 
 2. **模块归属冲突**
-   凡历史文档主张“继续把下游分析收回 `circdna.nf analysis mode`”者，均视为已被本指南否决的旧路线。
+   凡历史文档主张“继续把下游分析收回 `eccdnaPipline analysis mode`”者，均视为已被本指南否决的旧路线。
 
 3. **实施顺序冲突**
    以本指南的 `Phase 1 -> Phase 5` 顺序为准；旧文档中的阶段 A/B/C、P0/P1/P2、v4.5.0 等分期建议仅保留为历史讨论背景。
@@ -295,7 +295,7 @@ eccdna.smk/
 7. 数据库注释（SNP / Enhancer / SuperEnhancer / eQTL）
 
 **当前决议：**
-这些能力保留为待迁移能力池，但优先在 `eccdna.smk` 下游规则中吸收，而不是默认放回 `circdna.nf analysis mode`。
+这些能力保留为待迁移能力池，但优先在 `eccdna.smk` 下游规则中吸收，而不是默认放回 `eccdnaPipline analysis mode`。
 
 #### **B. 条件性保留的物种与数据库判断**
 
@@ -321,25 +321,25 @@ eccdna.smk/
 
 为了避免后续重复讨论，下列路线已被正式否决，但因其曾出现在历史文档中，仍保留在本节中作为“已决策不采用”的归档内容：
 
-#### **路线 1：把下游分析全部并回 `circdna.nf`**
+#### **路线 1：把下游分析全部并回 `eccdnaPipline`**
 
 旧文档曾提出：
 
-- 让 `circdna.nf analysis mode` 成为 Distribution / DEG / Visualize 的唯一承载者
+- 让 `eccdnaPipline analysis mode` 成为 Distribution / DEG / Visualize 的唯一承载者
 - `eccdna.smk` 维持为仅包含 `candidate_merge + ecc_score` 的薄评分层
 
 **否决原因：**
 
 - 与当前已经确认的“Nextflow 上游、Snakemake 下游”职责划分冲突
 - `ecc_pipe-main` 的 Python/R 探索分析更适合交由 Snakemake 编排
-- 会导致 `circdna.nf` 主工作流再次膨胀
+- 会导致 `eccdnaPipline` 主工作流再次膨胀
 
 #### **路线 2：维持 `eccdna.smk` 为长期超薄评分层**
 
 旧文档曾主张：
 
 - `eccdna.smk` 不吸收 Distribution / DEG / Visualize
-- 后续分析继续依赖 `circdna.nf analysis mode` 或手工 notebook
+- 后续分析继续依赖 `eccdnaPipline analysis mode` 或手工 notebook
 
 **否决原因：**
 

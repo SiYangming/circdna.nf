@@ -3,8 +3,8 @@
 ## eccdna.smk Snakemake 仓库
 
 - [x] `eccdna.smk/` 目录已创建，包含 `Snakefile`, `config/`, `scripts/`, `environment.yml`, `README.md`, `.gitignore`
-- [x] `scripts/merge_candidates.py` 内容与原 `circdna.nf/bin/merge_candidates.py` 一致
-- [x] `scripts/calculate_ecc_score.py` 内容与原 `circdna.nf/bin/calculate_ecc_score.py` 一致
+- [x] `scripts/merge_candidates.py` 内容与原 `eccdnaPipline/bin/merge_candidates.py` 一致
+- [x] `scripts/calculate_ecc_score.py` 内容与原 `eccdnaPipline/bin/calculate_ecc_score.py` 一致
 - [x] `Snakefile` 包含 `rule all`, `rule candidate_merge`, `rule ecc_score` 三个规则
 - [x] `config/config.yaml` 包含 `w1`, `w2`, `w3`, `max_distance`, `nextflow_outdir` 等参数
 - [x] `config/samples.yaml` 提供样本配置模板（gdna + eccdna 样本列表）
@@ -13,7 +13,7 @@
 - [x] Snakemake 工作流语法验证通过（`snakemake -n` 或 `snakemake --lint`）
 - [ ] GitHub 仓库 `SiYangming/eccdna.smk` 已创建并推送（**阻塞：需用户手动创建仓库或重新授权 GitHub MCP**）
 
-## circdna.nf Nextflow 修改
+## eccdnaPipline Nextflow 修改
 
 ### 模块删除
 
@@ -67,13 +67,13 @@
 
 ## GitHub 提交
 
-- [x] circdna.nf 已 `git commit`，提交信息为 `release: v4.0.0 — migrate CANDIDATE_MERGE and ECC_SCORE to eccdna.smk`（commit 7c01758）
-- [x] circdna.nf 已 `git tag -a v4.0.0`
-- [x] circdna.nf 已 `git push origin master --tags` 推送至 GitHub（成功）
+- [x] eccdnaPipline 已 `git commit`，提交信息为 `release: v4.0.0 — migrate CANDIDATE_MERGE and ECC_SCORE to eccdna.smk`（commit 7c01758）
+- [x] eccdnaPipline 已 `git tag -a v4.0.0`
+- [x] eccdnaPipline 已 `git push origin master --tags` 推送至 GitHub（成功）
 - [ ] eccdna.smk 已初始化 git 并推送至 GitHub `SiYangming/eccdna.smk`（**阻塞：仓库尚未创建**）
 
 ## .trae 文档组织
 
 - [x] 根目录 `.trae/documents/` 仅保留跨流程文档（`fix-docker-permission.md`）
-- [x] `circdna.nf/.trae/documents/` 包含 circdna 专属文档（5 个文档已归位）
+- [x] `eccdnaPipline/.trae/documents/` 包含 circdna 专属文档（5 个文档已归位）
 - [x] `.trae/specs/migrate-exploration-to-snakemake/` spec 文档已创建并随 v4.0.0 提交

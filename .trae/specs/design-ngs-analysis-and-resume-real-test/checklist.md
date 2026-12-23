@@ -11,8 +11,8 @@
 - [ ] 已明确 `ECCsplorer` 未迁移能力：`all / comparative`
 - [ ] 已明确 `ECCsplorer` 未迁移能力：cluster 结果交接与真实测试
 
-- [ ] 已定义 `circdna.nf -> eccdna.smk` 的 `handoff.tsv` 字段契约
-- [ ] 已定义 `circdna.nf -> eccdna.smk` 的 `samples.auto.yaml` 字段契约
+- [ ] 已定义 `eccdnaPipline -> eccdna.smk` 的 `handoff.tsv` 字段契约
+- [ ] 已定义 `eccdnaPipline -> eccdna.smk` 的 `samples.auto.yaml` 字段契约
 - [ ] 已明确 `group`、`data_type`、control 配对与未配对样本的处理规则
 
 - [ ] `eccdna.smk` 已定义 `score.smk`

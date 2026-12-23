@@ -7,35 +7,35 @@
   - [ ] SubTask 1.1: 脚本解压 Dfam RepeatMasker.lib.gz（若未解压），输出 `Dfam-RepeatMasker.lib`
   - [ ] SubTask 1.2: 脚本根据物种参数（--species，如 fungi/plant/human）从 RepBase31.07.fasta/ 选择对应 `.ref` 文件（fngrep.ref / athrep.ref / humrep.ref）
   - [ ] SubTask 1.3: 脚本合并 Dfam + RepBase 对应物种库为单一 `eccsplorer_db.fa`，输出到指定目录
-  - [ ] SubTask 1.4: 脚本支持 `--out` 参数指定输出路径，默认输出到 `circdna.nf/testdatasets/eccsplorer_db/`
+  - [ ] SubTask 1.4: 脚本支持 `--out` 参数指定输出路径，默认输出到 `eccdnaPipline/testdatasets/eccsplorer_db/`
 
-- [ ] Task 2: 在 `circdna.nf/nextflow.config` 新增 ECCsplorer 注释数据库参数
+- [ ] Task 2: 在 `eccdnaPipline/nextflow.config` 新增 ECCsplorer 注释数据库参数
 
   - [ ] SubTask 2.1: 新增 `eccsplorer_database = null` 参数（仅此一个命令行参数，**不新增任何 control 参数**）
 
-- [ ] Task 3: 执行 `scripts/prepare_eccsplorer_database.sh --species fungi`，生成 `circdna.nf/testdatasets/eccsplorer_db/eccsplorer_db.fa`（用于酵母测试数据）
+- [ ] Task 3: 执行 `scripts/prepare_eccsplorer_database.sh --species fungi`，生成 `eccdnaPipline/testdatasets/eccsplorer_db/eccsplorer_db.fa`（用于酵母测试数据）
 
 ## 阶段二：ECCSPLORER 模块修改
 
-- [ ] Task 4: 修改 `circdna.nf/modules/local/eccsplorer/main.nf` 支持可选 control 输入
+- [ ] Task 4: 修改 `eccdnaPipline/modules/local/eccsplorer/main.nf` 支持可选 control 输入
 
   - [ ] SubTask 4.1: input 块新增可选 `path(control_r1)` 和 `path(control_r2)`（使用 `StageStrategy` 或通过 when 条件区分两套 input 签名；若 Nextflow 不支持可选 input，则使用两个 process 变体 ECCSPLORER 与 ECCSPLORER_WITH_CONTROL）
   - [ ] SubTask 4.2: script 块（BAM 模式）条件性附加 control 参数：当 control_r1/control_r2 非空时，将 `${control_r1} ${control_r2}` 作为 ECCsplorer 的位置参数 3、4 传入
   - [ ] SubTask 4.3: script 块（FASTQ 模式）同 SubTask 4.2
   - [ ] SubTask 4.4: stub 块无需修改（stub 不执行真实命令）
 
-- [ ] Task 5: 更新 `circdna.nf/conf/modules.config` 的 ECCSPLORER `ext.args`
+- [ ] Task 5: 更新 `eccdnaPipline/conf/modules.config` 的 ECCSPLORER `ext.args`
 
   - [ ] SubTask 5.1: 将 `ext.args` 改为动态构造，条件性附加 `-d ${params.eccsplorer_database}`（当参数非 null 时）
   - [ ] SubTask 5.2: 保持现有 `--mode map` 和 `--trim_reads` 逻辑
 
-- [ ] Task 6: 同步修改 `bio.nf/modules/eccsplorer/main.nf`（与 circdna.nf 保持一致）
+- [ ] Task 6: 同步修改 `bio.nf/modules/eccsplorer/main.nf`（与 eccdnaPipline 保持一致）
 
-- [ ] Task 7: 更新 `bio.nf/modules/eccsplorer/meta.yml` 与 `circdna.nf/modules/local/eccsplorer/meta.yml`（新增 control 输入描述）
+- [ ] Task 7: 更新 `bio.nf/modules/eccsplorer/meta.yml` 与 `eccdnaPipline/modules/local/eccsplorer/meta.yml`（新增 control 输入描述）
 
 ## 阶段三：samplesheet 校验脚本与 subworkflow/workflow 修改
 
-- [ ] Task 8: 修改 `circdna.nf/bin/check_samplesheet.py` 兼容现有 `data_type` 列格式 + 新增 `group` 列
+- [ ] Task 8: 修改 `eccdnaPipline/bin/check_samplesheet.py` 兼容现有 `data_type` 列格式 + 新增 `group` 列
 
   - [ ] SubTask 8.1: OPTIONAL_FIELDS 同时识别 `data_type` 和 `datatype` 两种列名
   - [ ] SubTask 8.2: 值归一化为小写后校验，接受 `eccDNA`/`gDNA`/`eccdna`/`gdna` 任一写法
@@ -43,7 +43,7 @@
   - [ ] SubTask 8.4: 输出 samplesheet 保留原始列名（输入是 `data_type` 则输出也是 `data_type`；无 `group` 列则输出也不含）
   - [ ] SubTask 8.5: meta map 中以 `data_type` 键存储归一化后的小写值（`eccdna`/`gdna`），以 `group` 键存储分组值（无 group 列时为空字符串）
 
-- [ ] Task 9: 修改 `circdna.nf/subworkflows/local/eccdna_mode/main.nf`
+- [ ] Task 9: 修改 `eccdnaPipline/subworkflows/local/eccdna_mode/main.nf`
 
   - [ ] SubTask 9.1: take 块新增 `control_reads` 通道（gDNA reads，可为 empty channel）
   - [ ] SubTask 9.2: 根据 meta.data_type 过滤出 eccDNA 样本（dataset A），将 gDNA 样本的 reads 作为 control
@@ -56,7 +56,7 @@
   - [ ] SubTask 9.6: 无匹配 control 的 eccDNA 样本走原有 ECCSPLORER 路径（无 control）
   - [ ] SubTask 9.7: 两次运行的结果合并到统一的 ch_eccsplorer_bed 通道
 
-- [ ] Task 10: 修改 `circdna.nf/workflows/circdna.nf`
+- [ ] Task 10: 修改 `eccdnaPipline/workflows/circdna.nf`
   - [ ] SubTask 10.1: 从 samplesheet 解析 data_type 列（若存在）并传递到 meta map（键名 `data_type`）
   - [ ] SubTask 10.2: 从 samplesheet 解析 group 列（若存在）并传递到 meta map（键名 `group`）
   - [ ] SubTask 10.3: 将 gDNA reads 作为 channel 传入 ECCDNA_MODE subworkflow（无 gDNA 时为 empty channel）
@@ -87,8 +87,8 @@
 - [ ] Task 14: 修改 `conf/test_local.config`
 
   - [ ] SubTask 14.1: `input` 保持 `samplesheets/samplesheet_local.csv`（已补充 data_type 列，无 group 列）
-  - [ ] SubTask 14.2: 新增 `eccsplorer_database = '/Users/siyangming/nextflow_nf_core/circdna.nf/testdatasets/eccsplorer_db/eccsplorer_db.fa'`
-  - [ ] SubTask 14.3: `outdir` 改为 `results/test_local`（相对 circdna.nf/ 目录）
+  - [ ] SubTask 14.2: 新增 `eccsplorer_database = '/Users/siyangming/nextflow_nf_core/eccdnaPipline/testdatasets/eccsplorer_db/eccsplorer_db.fa'`
+  - [ ] SubTask 14.3: `outdir` 改为 `results/test_local`（相对 eccdnaPipline/ 目录）
 
 - [ ] Task 15: 新建 `conf/test_local_gdna.config`
 
@@ -102,8 +102,8 @@
 
 ## 阶段六：版本管理与文档
 
-- [ ] Task 17: 更新 `circdna.nf/nextflow.config` 版本号 4.2.3 → 4.3.0
-- [ ] Task 18: 更新 `circdna.nf/CHANGELOG.md`
+- [ ] Task 17: 更新 `eccdnaPipline/nextflow.config` 版本号 4.2.3 → 4.3.0
+- [ ] Task 18: 更新 `eccdnaPipline/CHANGELOG.md`
   - [ ] SubTask 18.1: 新增 `## v4.3.0 - [2026-08-04]` 版本段
   - [ ] SubTask 18.2: Enhancements & fixes 记录：ECCsplorer BLAST 注释数据库支持、gDNA control 支持（由 samplesheet data_type + group 列驱动）、check_samplesheet.py 兼容 data_type 列名与新增 group 列、统一输出目录规范
   - [ ] SubTask 18.3: Added 部分记录：`params.eccsplorer_database`、`scripts/prepare_eccsplorer_database.sh`、`conf/test_local_gdna.config`、`samplesheets/samplesheet_local_with_gdna.csv`、samplesheet 新增可选 `group` 列

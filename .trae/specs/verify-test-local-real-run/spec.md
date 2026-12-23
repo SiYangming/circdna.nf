@@ -31,7 +31,7 @@
 
 ### Requirement: test_local 真实模式端到端验证 - eccdna 模式
 
-系统 SHALL 在 `test_local,docker` profile 下（非 stub 模式）成功运行 circdna.nf 流程的 `eccdna` 模式，所有关键模块产出真实结果文件。
+系统 SHALL 在 `test_local,docker` profile 下（非 stub 模式）成功运行 eccdnaPipline 流程的 `eccdna` 模式，所有关键模块产出真实结果文件。
 
 #### Scenario: eccdna 模式真实运行成功
 
@@ -49,7 +49,7 @@
 
 ### Requirement: test_local 真实模式端到端验证 - reference 模式
 
-系统 SHALL 在 `test_local,docker` profile 下（非 stub 模式）成功运行 circdna.nf 流程的 `reference` 模式，所有关键模块产出真实结果文件。
+系统 SHALL 在 `test_local,docker` profile 下（非 stub 模式）成功运行 eccdnaPipline 流程的 `reference` 模式，所有关键模块产出真实结果文件。
 
 #### Scenario: reference 模式真实运行成功
 

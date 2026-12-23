@@ -14,7 +14,7 @@
 
 - [x] Task 3: 设计 `master` 的回退方案
 
-  - [x] SubTask 3.1: 定义如何将 `circdna.nf` 恢复到加入 ECCsplorer 之前的状态
+  - [x] SubTask 3.1: 定义如何将 `eccdnaPipline` 恢复到加入 ECCsplorer 之前的状态
   - [x] SubTask 3.2: 定义哪些文件应从主线移除
   - [x] SubTask 3.3: 定义如何避免误删非 ECCsplorer 功能
 

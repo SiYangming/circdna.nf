@@ -53,9 +53,9 @@
 
 | 模块     | 基础流程          | 主要任务            |
 | -------- | ----------------- | ------------------- |
-| Module 1 | `circrna.nf`      | circRNA             |
-| Module 2 | `circdna.nf`      | Illumina eccDNA     |
-| Module 3 | `circdna.nf` 扩展 | PacBio/ONT eccDNA   |
+| Module 1 | `eccrnaPipline`      | circRNA             |
+| Module 2 | `eccdnaPipline`      | Illumina eccDNA     |
+| Module 3 | `eccdnaPipline` 扩展 | PacBio/ONT eccDNA   |
 | Module 4 | 新增 Integration  | circRNA + eccDNA    |
 | Module 5 | Benchmark         | 33 个代表数据集测试 |
 
@@ -190,7 +190,7 @@ Quantification
 Differential circRNA
 ```
 
-建议作为 `circrna.nf` 的标准输入。
+建议作为 `eccrnaPipline` 的标准输入。
 
 ---
 
@@ -357,7 +357,7 @@ E
 
 ## 6.1 基础流程
 
-以现有 `circdna.nf` 为基础：
+以现有 `eccdnaPipline` 为基础：
 
 ```
 FASTQ
@@ -409,7 +409,7 @@ Differential eccDNA
 现有：
 
 ```
-circdna.nf
+eccdnaPipline
 ```
 
 建议新增：
@@ -488,7 +488,7 @@ Illumina
 建议从：
 
 ```
-circdna.nf
+eccdnaPipline
 ```
 
 派生出：
@@ -500,7 +500,7 @@ circdna_longread.nf
 或者：
 
 ```
-circdna.nf
+eccdnaPipline
 │
 ├── shortread mode
 │
@@ -926,8 +926,8 @@ ONT
 你的项目目前已经有：
 
 ```
-circrna.nf
-circdna.nf
+eccrnaPipline
+eccdnaPipline
 ```
 
 如果继续用 Nextflow：
@@ -1024,7 +1024,7 @@ integration/
 ## Pipeline 1：circRNA
 
 ```
-circrna.nf
+eccrnaPipline
 ```
 
 负责：
@@ -1046,13 +1046,13 @@ differential analysis
 ## Pipeline 2：eccDNA
 
 ```
-circdna.nf
+eccdnaPipline
 ```
 
 扩展：
 
 ```
-circdna.nf
+eccdnaPipline
 
 ├── shortread
 │
@@ -1189,10 +1189,10 @@ Stress
 plant_circle_pipeline/
 │
 ├── circRNA/
-│   └── circrna.nf
+│   └── eccrnaPipline
 │
 ├── circDNA/
-│   └── circdna.nf
+│   └── eccdnaPipline
 │
 ├── integration/
 │   └── Snakefile
@@ -1233,7 +1233,7 @@ plant_circle_pipeline/
 基于：
 
 ```
-circrna.nf
+eccrnaPipline
 ```
 
 完成：
@@ -1266,7 +1266,7 @@ ERR12724677
 基于：
 
 ```
-circdna.nf
+eccdnaPipline
 ```
 
 完善：
@@ -1378,7 +1378,7 @@ TE
                │                             │
              circRNA                       eccDNA
                │                             │
-         circrna.nf                     circdna.nf
+         eccrnaPipline                     eccdnaPipline
                │                             │
          Illumina RNA              ┌─────────┴─────────┐
                                    │                   │
@@ -1429,9 +1429,9 @@ TE
 这样做的好处是，最终可以明确回答三个问题：
 
 1. **circRNA.nf 能否稳定处理不同植物 RNA-seq 数据？**
-2. **circdna.nf 能否统一处理 Illumina、PacBio、ONT 三种 eccDNA 数据？**
+2. **eccdnaPipline 能否统一处理 Illumina、PacBio、ONT 三种 eccDNA 数据？**
 3. **同一物种中，eccDNA 和 circRNA 是否存在共同的基因组来源、TE 来源或应激响应机制？**
 
-其中，我认为目前最值得优先推进的是 **`circdna.nf` 的 PacBio/ONT 模式改造**。现有 `circdna.nf` 如果本身已经具备 Nextflow 的 `main.nf → subworkflows → modules` 架构，就没有必要另起炉灶；可以直接在现有架构上增加 `SHORTREAD / PACBIO / ONT` 三个 execution mode，并通过统一的 `eccDNA consensus TSV/BED/FASTA` 作为输出接口。这样后续的 Snakemake 整合层就只需要读取标准化结果，而不需要理解每种测序技术的底层差异。
+其中，我认为目前最值得优先推进的是 **`eccdnaPipline` 的 PacBio/ONT 模式改造**。现有 `eccdnaPipline` 如果本身已经具备 Nextflow 的 `main.nf → subworkflows → modules` 架构，就没有必要另起炉灶；可以直接在现有架构上增加 `SHORTREAD / PACBIO / ONT` 三个 execution mode，并通过统一的 `eccDNA consensus TSV/BED/FASTA` 作为输出接口。这样后续的 Snakemake 整合层就只需要读取标准化结果，而不需要理解每种测序技术的底层差异。
 
-如果按照这个方案实施，**下一步最合适的工作就是直接针对你现有的 `circdna.nf` 和 `circrna.nf` 仓库目录结构，逐个文件制定修改清单**，包括 `main.nf`、`nextflow.config`、`conf/`、`subworkflows/`、`modules/`、Docker/Conda 环境、metadata schema，以及 33 个 benchmark 数据如何映射到每一个 process。
+如果按照这个方案实施，**下一步最合适的工作就是直接针对你现有的 `eccdnaPipline` 和 `eccrnaPipline` 仓库目录结构，逐个文件制定修改清单**，包括 `main.nf`、`nextflow.config`、`conf/`、`subworkflows/`、`modules/`、Docker/Conda 环境、metadata schema，以及 33 个 benchmark 数据如何映射到每一个 process。

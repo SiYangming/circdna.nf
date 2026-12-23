@@ -13,7 +13,7 @@
 ## 运行命令模板
 
 ```bash
-cd /path/to/circdna.nf   # 服务器仓库根目录
+cd /path/to/eccdnaPipline   # 服务器仓库根目录
 
 # 1) ONT 链（map-ont + asm-ont），Arabidopsis 参考走 server.config
 nextflow run main.nf -profile server \

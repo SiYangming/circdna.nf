@@ -15,10 +15,10 @@
 
 - Affected specs: 无（独立 bug 修复）
 - Affected code:
-  - [subworkflows/local/bam_preprocessing/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/bam_preprocessing/main.nf)
-  - [subworkflows/local/circle_finder_pipeline/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/circle_finder_pipeline/main.nf)
-  - [subworkflows/local/circle_map_pipeline/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/circle_map_pipeline/main.nf)
-  - [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf)
+  - [subworkflows/local/bam_preprocessing/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/bam_preprocessing/main.nf)
+  - [subworkflows/local/circle_finder_pipeline/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/circle_finder_pipeline/main.nf)
+  - [subworkflows/local/circle_map_pipeline/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/circle_map_pipeline/main.nf)
+  - [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf)
 
 ## ADDED Requirements
 

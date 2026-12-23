@@ -234,7 +234,7 @@ Special thanks to the following for their input and contributions:
 ### Enhancements & fixes
 
 - **新增 ECCSplorer 预处理子流程 `ecc_preprocessing`**: 将 `ECCsplorer/lib/eccPrepare.py` 中的 RepeatExplorer 预处理逻辑拆分为标准 Nextflow 子流程，包含 3 个自定义模块（`ECCSplorer_PREPARE_READ_LENGTH`、`ECCSplorer_PREPARE_READ_COUNT`、`ECCSplorer_PREPARE_PREXING`）+ 复用 nf-core 模块（`SEQTK_SEQ`、`SEQKIT_CONCAT`）。通过 `--run_eccprepare` 开关控制（默认 false），不影响现有流程。所有自定义模块共用 `quay.io/biocontainers/biopython:1.84` 镜像（106MB），scipy 依赖已用 numpy 替代
-- **新增 `seqkit/concat` nf-core 模块**: 从 modules 仓库拷贝到 `circdna.nf/modules/nf-core/seqkit/concat/`，用于子流程最终 FASTA 合并
+- **新增 `seqkit/concat` nf-core 模块**: 从 modules 仓库拷贝到 `eccdnaPipline/modules/nf-core/seqkit/concat/`，用于子流程最终 FASTA 合并
 
 ### Notes
 
@@ -255,7 +255,7 @@ Special thanks to the following for their input and contributions:
 - **ECCsplorer 运行时拼参收敛**: `conf/modules.config` 的 `ECCSPLORER` 与 `ECCSPLORER_WITH_CONTROL` 统一复用集中化参数拼装逻辑，仅保留当前已落地的 map 路径；`clu/all` 重型能力默认关闭且不改变现有输出结构
 - **Schema 最小一致性更新**: `nextflow_schema.json` 同步新增 ECCsplorer 新参数入口与 `eccsplorer_database` 描述，并将旧参数标记为隐藏兼容入口，帮助命令行帮助信息迁移到新语义
 - **大基因组 CSI 索引匹配修复**: `conf/large_genome.config` 的 `SAMTOOLS_INDEX` 匹配改为正则 `.*SAMTOOLS_INDEX.*`，使 `-c`（CSI 索引）覆盖全部 SAMTOOLS_INDEX 实例（含 alias 的 `SAMTOOLS_INDEX_BAM`/`SAMTOOLS_INDEX_FILTERED`/`SAMTOOLS_INDEX_RE`），修复参考序列超过 BAI 上限（约 512 Mb/染色体）时 `samtools index` 报 `Numerical result out of range` 的问题
-- **Tragopogon_porrifolius hap1 标注大基因组**: `SERVER_RUN_GUIDE.md` 中 hap1 命令附加 `-c circdna.nf/conf/large_genome.config` 并标注大基因组（hap2 不变）
+- **Tragopogon_porrifolius hap1 标注大基因组**: `SERVER_RUN_GUIDE.md` 中 hap1 命令附加 `-c eccdnaPipline/conf/large_genome.config` 并标注大基因组（hap2 不变）
 - **README 大基因组 CSI 用法说明**: `README.md` Usage 部分新增大基因组物种附加 `-c conf/large_genome.config` 的提示（小麦、日本柳杉、Tragopogon_porrifolius hap1）
 
 ### Notes
@@ -326,7 +326,7 @@ Special thanks to the following for their input and contributions:
 - **ECCsplorer BLAST 注释数据库支持**: 新增 `params.eccsplorer_database` 参数（默认 null），指向未压缩的 FASTA 注释库。当参数非 null 时，ECCSPLORER 和 ECCSPLORER_WITH_CONTROL 模块的 `ext.args` 自动附加 `-d ${params.eccsplorer_database}`，对候选 eccDNA 序列进行重复元件/功能注释。新增 `scripts/prepare_eccsplorer_database.sh` 脚本，支持合并 Dfam + RepBase 物种库生成单一 FASTA 数据库
 - **ECCsplorer gDNA control 支持（由 samplesheet data_type + group 列驱动）**: 新增 `ECCSPLORER_WITH_CONTROL` process 变体，接受额外的 gDNA control R1/R2 作为 ECCsplorer 的 dataset B（位置参数 3、4）。control 启用完全由 samplesheet 驱动，无需命令行参数：当 samplesheet 含 `data_type=gDNA` 行时自动启用，仅含 `eccDNA` 时不启用。通过新增的可选 `group` 分组列建立 eccDNA 与 gDNA 的配对关系（同一 group 值下的 eccDNA 使用该 group 下的 gDNA 作为 control），不再依赖样本名数字后缀匹配。`subworkflows/local/eccdna_mode/main.nf` 根据 `meta.data_type` 和 `meta.group` 分离样本并路由 control 通道，`workflows/circdna.nf` 按 data_type 过滤 eccDNA/gDNA reads 分别传入 ECCDNA_MODE
 - **check_samplesheet.py 兼容现有 data_type 列格式 + 新增 group 列**: 同时识别 `data_type` 和 `datatype` 两种列名，值归一化为小写后校验（接受 `eccDNA`/`gDNA`/`eccdna`/`gdna` 任一写法）。新增识别可选的 `group` 分组列，输出 samplesheet 保留原始列名。`subworkflows/local/input_check/main.nf` 的 `create_fastq_channels` 和 `create_bam_channels` 均解析 `data_type` 和 `group` 列到 meta map
-- **统一输出目录规范**: 所有 test profile 的 `--outdir` 统一设置为 `circdna.nf/results/<profile_name>/`（如 `results/test_local/`、`results/test_local_gdna/`），不再使用旧式输出目录
+- **统一输出目录规范**: 所有 test profile 的 `--outdir` 统一设置为 `eccdnaPipline/results/<profile_name>/`（如 `results/test_local/`、`results/test_local_gdna/`），不再使用旧式输出目录
 
 ### Dependencies
 
@@ -397,7 +397,7 @@ Special thanks to the following for their input and contributions to the release
 - **修复 ECCsplorer Docker 镜像 ENTRYPOINT 冲突**: Docker 镜像 `quay.io/bioinfortools/eccsplorer:2022.01.1.1` 原先设置 `ENTRYPOINT ["python", "/opt/eccsplorer/ECCsplorer.py"]`，会拦截 Nextflow 的 `sh -c .command.sh` 命令导致 stub 测试失败（报错 `ambiguous option: -c could match -cnt, -cpu`）。现已将 ENTRYPOINT 改为 `CMD ["python", "/opt/eccsplorer/ECCsplorer.py", "--help"]`，保留基础镜像的 `tini --` 作为 init 进程。镜像已重建并覆盖推送至 quay.io（digest: sha256:1f1667b0ddef8cd902b1eee0620f46be2f0a33916b53efb83c30f56b0b3d9ddf）
 - **修复 ECCSPLORER 模块参数传递错误**: `modules/local/eccsplorer/main.nf` 中调用 ECCsplorer.py 时使用了错误的参数名 `-out_dir`，正确参数名为 `-out`（对应 `--output_dir`）。此错误导致真实模式下 ECCSPLORER 任务失败（报错 `unrecognized arguments: -out_dir`）。同步修复 `bio.nf/modules/eccsplorer/main.nf` 保持两处一致
 - **修复 ECCsplorer Docker 镜像缺失 haarz.x 工具**: Docker 镜像 `quay.io/bioinfortools/eccsplorer:2022.01.1.1` 原先依赖 bioconda 的 `segemehl=0.2.0`，该版本不包含 `haarz.x` 工具（segemehl 的伴随工具，ECCsplorer 的 basic_checkups 阶段强制依赖），导致真实模式下 ECCSPLORER 任务报错 `haarz not found!`。现将 `segemehl` 版本约束从无限制改为 `>=0.3.4`（bioconda 0.3.4+ 版本包含 haarz.x）。镜像已重建并覆盖推送至 quay.io（digest: sha256:a3a7a099d8bc95af874e7dab91a11ca4b29048ddc0bfc3bc515fb609f5e1ffd5）。同步更新 `ECCsplorer/environment-docker.yml` 和 `ECCsplorer/conda-recipe/meta.yaml`
-- **ECCsplorer.py 命令行直接调用支持**: ECCsplorer.py 源码已添加可执行权限（`chmod +x`，shebang `#!/usr/bin/env python3` 已存在）。Dockerfile 新增 PATH 符号链接（`/opt/conda/envs/eccsplorer/bin/ECCsplorer.py` → `/opt/eccsplorer/ECCsplorer.py`，同时提供无后缀的 `ECCsplorer` 入口）。`bio.nf/modules/eccsplorer/main.nf` 与 `circdna.nf/modules/local/eccsplorer/main.nf` 的调用方式从 `python ${ECCSPLORER_HOME:-/opt/eccsplorer}/ECCsplorer.py` 改为直接调用 `ECCsplorer.py`，无需 `python` 前缀和显式路径
+- **ECCsplorer.py 命令行直接调用支持**: ECCsplorer.py 源码已添加可执行权限（`chmod +x`，shebang `#!/usr/bin/env python3` 已存在）。Dockerfile 新增 PATH 符号链接（`/opt/conda/envs/eccsplorer/bin/ECCsplorer.py` → `/opt/eccsplorer/ECCsplorer.py`，同时提供无后缀的 `ECCsplorer` 入口）。`bio.nf/modules/eccsplorer/main.nf` 与 `eccdnaPipline/modules/local/eccsplorer/main.nf` 的调用方式从 `python ${ECCSPLORER_HOME:-/opt/eccsplorer}/ECCsplorer.py` 改为直接调用 `ECCsplorer.py`，无需 `python` 前缀和显式路径
 - **Docker 和 conda 包依赖列表按 Installation_instructions.md 完善**: 参考 `ECCsplorer/tutorials/Installation_instructions.md` 第 158-173 行"Third party tool required"清单与源码 `ECCsplorer/environment.yml`，在 `ECCsplorer/environment-docker.yml` 与 `ECCsplorer/conda-recipe/meta.yaml` 中补齐以下依赖：第三方工具（`diamond`、`last`、`mafft`、`imagemagick`、`blast-legacy`）、RepeatExplorer2 推荐 R 库（`r-igraph`、`r-data.tree`、`r-stringr`、`r-r2html`、`r-hwriter`、`r-dt`、`r-scales`、`r-plotrix`、`r-png`、`r-plyr`、`r-optparse`、`r-dbi`、`r-rsqlite`、`r-gridbase`）、Bioconductor 包（`bioconductor-biostrings`）。同时将 `r-rserve` 从 Dockerfile 单独安装迁移至 environment-docker.yml 统一管理。Dockerfile 中 RepeatExplorer2 安装步骤保留 stub 兜底逻辑（上游 URL 失效），并在注释中明确说明用户需手动安装
 - **Dockerfile 新增 conda 清华镜像源配置**: 为解决从 conda.anaconda.org 下载 R 包网络超时问题，Dockerfile 新增 `CONDA_REMOTE_MAX_RETRIES=10`、`CONDA_REMOTE_CONNECT_TIMEOUT_SECS=30`、`CONDA_REMOTE_READ_TIMEOUT_SECS=120`、`CONDA_REMOTE_BACKOFF_FACTOR=2` 环境变量，以及 `/opt/conda/.condarc` 清华大学镜像源配置（conda-forge 映射至 `mirrors.tuna.tsinghua.edu.cn`），显著提升构建稳定性
 - **CircleSeeker 模块接入**: 新增 `modules/local/circleseeker/` nf-core 标准模块（main.nf、meta.yml、environment.yml），通过 `quay.io/biocontainers/circleseeker:1.1.2--pyhdfd78af_0`（singularity 回退 galaxy depot）与 `bioconda::circleseeker=1.1.2` 双引擎运行。模块支持 gz 解压、FASTQ→FASTA 自动转换、`task.ext.args`/`task.ext.prefix`、stub 模式，输出 merged（`<prefix>_eccDNA_summary.csv`）、BED、summary、report 与 versions
@@ -444,7 +444,7 @@ Special thanks to the following for their input and contributions to the release
 - **ECCsplorer 资源配置**: `conf/modules.config` 添加 ECCSPLORER 的 `publishDir` 配置（输出至 `${params.outdir}/eccsplorer`）
 - **versions emit 标准化**: ECCSPLORER 模块的 versions emit 从旧的 tuple 模式（`val, val, val`）改为 nf-core 标准的 `path "versions.yml"` 模式，与 BAM_PREPROCESSING、MOSDEPTH 等模块一致
 - **大基因组 CSI 索引匹配修复**: `conf/large_genome.config` 的 `SAMTOOLS_INDEX` 匹配改为正则 `.*SAMTOOLS_INDEX.*`，使 `-c`（CSI 索引）覆盖全部 SAMTOOLS_INDEX 实例（含 alias 的 `SAMTOOLS_INDEX_BAM`/`SAMTOOLS_INDEX_FILTERED`/`SAMTOOLS_INDEX_RE`），修复参考序列超过 BAI 上限（约 512 Mb/染色体）时 `samtools index` 报 `Numerical result out of range` 的问题
-- **Tragopogon_porrifolius hap1 标注大基因组**: `SERVER_RUN_GUIDE.md` 中 hap1 命令附加 `-c circdna.nf/conf/large_genome.config` 并标注大基因组（hap2 不变）
+- **Tragopogon_porrifolius hap1 标注大基因组**: `SERVER_RUN_GUIDE.md` 中 hap1 命令附加 `-c eccdnaPipline/conf/large_genome.config` 并标注大基因组（hap2 不变）
 - **README 大基因组 CSI 用法说明**: `README.md` Usage 部分新增大基因组物种附加 `-c conf/large_genome.config` 的提示（小麦、日本柳杉、Tragopogon_porrifolius hap1）
 
 ### Dependencies
@@ -493,7 +493,7 @@ Special thanks to the following for their input and contributions to the release
 
 ### Enhancements & fixes
 
-- **CIRCLEFINDER 空结果处理优化**: 参照 suda-huanglab/circlehunter 最佳实践，将"未检测到 eccDNA"从误导性 "ERROR" 改为 "INFO" 提示，并产生空 `microDNA-JT.txt` 文件以保证下游通道完整性。原版 Circle-Finder 工具本身就静默产生空文件，circdna.nf 之前自定义的 `file_exists` 检查过度报错。移除 7 处中间 `file_exists` 检查，仅保留 2 处早期检查（split 文件为空、concordant.id-freq3.txt 为空）
+- **CIRCLEFINDER 空结果处理优化**: 参照 suda-huanglab/circlehunter 最佳实践，将"未检测到 eccDNA"从误导性 "ERROR" 改为 "INFO" 提示，并产生空 `microDNA-JT.txt` 文件以保证下游通道完整性。原版 Circle-Finder 工具本身就静默产生空文件，eccdnaPipline 之前自定义的 `file_exists` 检查过度报错。移除 7 处中间 `file_exists` 检查，仅保留 2 处早期检查（split 文件为空、concordant.id-freq3.txt 为空）
 
 ## v3.2.0 - [2026-07-27]
 

@@ -7,7 +7,7 @@
 
 - [x] Task 2: 更新 `SERVER_RUN_GUIDE.md` 标注 Tragopogon_porrifolius hap1 为大基因组
 
-  - [x] hap1 命令附加 `-c circdna.nf/conf/large_genome.config`
+  - [x] hap1 命令附加 `-c eccdnaPipline/conf/large_genome.config`
   - [x] 标题/说明中标注 hap1 大基因组（hap2 保持不变）
   - [x] 注意事项"大基因组"列表补充 Tragopogon_porrifolius hap1
 

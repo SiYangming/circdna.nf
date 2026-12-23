@@ -34,9 +34,9 @@
 - [x] `tests/nextflow.config` 配置 docker + `--platform linux/amd64`
 - [ ] `nf-test test` stub 模式测试通过
 
-## 阶段三：circdna.nf 接入
+## 阶段三：eccdnaPipline 接入
 
-- [x] `circdna.nf/modules/local/eccsplorer/` 已替换占位实现
+- [x] `eccdnaPipline/modules/local/eccsplorer/` 已替换占位实现
 - [x] `environment.yml` 已同步拷贝并指向 `siyangming::eccsplorer`
 - [x] `subworkflows/local/eccdna_mode/main.nf` ECCSPLORER 输入已从 BAM 改为 FASTQ
 - [x] fasta 通道正确传递至 ECCSPLORER
@@ -68,7 +68,7 @@
 - [x] eccsplorer_bed 通道正确输出
 - [ ] conda-recipe 已提交至 GitHub（需用户手动执行）
 - [ ] bio.nf eccsplorer 分支已推送至 GitHub（需用户手动执行 git 操作）
-- [ ] circdna.nf v4.1.0 已 commit + tag + push（需用户手动执行）
+- [ ] eccdnaPipline v4.1.0 已 commit + tag + push（需用户手动执行）
 - [ ] AGENTS.md 更新已提交（需用户手动执行）
 
 ## 关键验证点

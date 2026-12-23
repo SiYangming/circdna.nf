@@ -4,7 +4,7 @@
 >
 > **核心目标**：将 ECCsplorer 和 ecc_finder 的外部工具调用替换为 nf-core 标准模块，仅保留独有的结果处理逻辑。
 > **策略**：旧模块保留不动，新 slim 版本与原版并行共存，通过参数 `circle_identifier` 区分。
-> **构建顺序**：先在 bio.nf 构建模块 → 再接入 circdna.nf → 最后 test_local 测试。
+> **构建顺序**：先在 bio.nf 构建模块 → 再接入 eccdnaPipline → 最后 test_local 测试。
 > **镜像策略**：优先使用 quay.io/biocontainers 和用户频道 bioinfortools 的现有镜像，无需从头构建。
 
 ---
@@ -359,7 +359,7 @@ container "${ workflow.containerEngine in ['singularity', 'apptainer'] && !task.
 ## 3. 新旧共存架构
 
 ```
-circdna.nf/
+eccdnaPipline/
 ├── modules/
 │   ├── nf-core/                       # 现有 nf-core 模块（无需新增）
 │   │   ├── blast/blastn/              # nf-core modules install（如需）
@@ -401,7 +401,7 @@ bio.nf/
 
 ### 参数区分
 
-在 [test_local.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/test_local.config#L26-27) 中：
+在 [test_local.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/test_local.config#L26-27) 中：
 
 ```groovy
 // 原版（黑盒模式）— 保留
@@ -474,7 +474,7 @@ Raw FASTQ
 | 0.3  | 编写 ecc_finder_slim 专有 Python 脚本         | 从 [ecc_finder 源码](https://github.com/njaupan/ecc_finder) 提取 → [§2.4.3](#243-ecc_finder_slim-conda-recipe)                 |
 | 0.4  | 构建 `ecc_finder_slim` conda 包 + Docker 镜像 | [§2.4.5](#245-构建与推送命令)                                                                                                  |
 
-### 阶段 1：bio.nf 模块构建（不涉及 circdna.nf）
+### 阶段 1：bio.nf 模块构建（不涉及 eccdnaPipline）
 
 #### 1.1 构建标准工具模块（全部使用现有 bioconda 镜像）
 
@@ -483,7 +483,7 @@ Raw FASTQ
 | 1.1a | `GENRICH`      | `bio.nf/modules/genrich/`                  | `bioconda::genrich=0.6.1`                | docker: `quay.io/biocontainers/genrich:0.6.1--h577a1d6_5` / apptainer: `https://depot.galaxyproject.org/singularity/genrich:0.6.1--h577a1d6_5`       |
 | 1.1b | `TIDEHUNTER`   | `bio.nf/modules/tidehunter/`               | `bioconda::tidehunter=1.5.6`             | docker: `quay.io/biocontainers/tidehunter:1.5.6--h7f5d12c_0` / apptainer: `https://depot.galaxyproject.org/singularity/tidehunter:1.5.6--h7f5d12c_0` |
 | 1.1c | `HAARZ`        | `bio.nf/modules/haarz/`                    | `bioconda::segemehl=0.3.4`（haarz 内置） | docker: `quay.io/biocontainers/segemehl:0.3.4--hc2ea5fd_5` / apptainer: `https://depot.galaxyproject.org/singularity/segemehl:0.3.4--hc2ea5fd_5`     |
-| 1.1d | `blast/blastn` | `circdna.nf/modules/nf-core/blast/blastn/` | `nf-core modules install blast/blastn`   | nf-core 标准镜像                                                                                                                                     |
+| 1.1d | `blast/blastn` | `eccdnaPipline/modules/nf-core/blast/blastn/` | `nf-core modules install blast/blastn`   | nf-core 标准镜像                                                                                                                                     |
 
 每个模块的标准模板（以 genrich 为例）：
 
@@ -562,11 +562,11 @@ dependencies:
 
 ---
 
-### 阶段 2：circdna.nf slim 子工作流构建
+### 阶段 2：eccdnaPipline slim 子工作流构建
 
 #### 2.1 创建 `eccsplorer_slim_pipeline`
 
-文件：`circdna.nf/subworkflows/local/eccsplorer_slim_pipeline/main.nf`
+文件：`eccdnaPipline/subworkflows/local/eccsplorer_slim_pipeline/main.nf`
 
 ```nextflow
 //
@@ -643,7 +643,7 @@ workflow ECCSPLORER_SLIM_PIPELINE {
 
 #### 2.2 创建 `ecc_finder_slim_pipeline`
 
-文件：`circdna.nf/subworkflows/local/ecc_finder_slim_pipeline/main.nf`
+文件：`eccdnaPipline/subworkflows/local/ecc_finder_slim_pipeline/main.nf`
 
 ```nextflow
 //
@@ -788,7 +788,7 @@ withName: 'TIDEHUNTER' {
 
 ### 阶段 3：test_local 配置更新
 
-[test_local.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/test_local.config#L26-27) 修改：
+[test_local.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/test_local.config#L26-27) 修改：
 
 ```groovy
 // 原版（黑盒模式）— 保留，注释掉
@@ -810,11 +810,11 @@ cd /Users/siyangming/nextflow_nf_core/bio.nf/modules/haarz && nf-test test
 cd /Users/siyangming/nextflow_nf_core/bio.nf/modules/eccsplorer_slim/peak_detect && nf-test test
 # ... (each module)
 
-# 2. circdna.nf stub 测试（语法验证）
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+# 2. eccdnaPipline stub 测试（语法验证）
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 nextflow run main.nf -profile test_local -stub
 
-# 3. circdna.nf 真实数据测试（功能验证，slim 版）
+# 3. eccdnaPipline 真实数据测试（功能验证，slim 版）
 nextflow run main.nf -profile test_local \
     --circle_identifier 'eccsplorer_map_slim,ecc_finder_map_sr_slim,ecc_finder_asm_sr_slim'
 
@@ -832,7 +832,7 @@ nextflow run main.nf -profile test_local \
 | 旧模块保留还是删除？       | **保留**，新旧并行共存                                                                                         |
 | 简化版命名                 | `ECCSPLORER_slim` / `ECC_FINDER_MAP_SR_slim` / `ECC_FINDER_ASM_SR_slim`                                        |
 | 参数命名                   | `circle_identifier = 'eccsplorer_map_slim,...'`                                                                |
-| 构建顺序                   | **阶段0** 构建 slim 镜像 → **阶段1** bio.nf 模块 → **阶段2** circdna.nf 接入                                   |
+| 构建顺序                   | **阶段0** 构建 slim 镜像 → **阶段1** bio.nf 模块 → **阶段2** eccdnaPipline 接入                                   |
 | segemehl 比对 vs BWA       | **保留 segemehl**（split-read 感知）                                                                           |
 | ecc_finder MAP_SR BWA 比对 | **跳过**（复用 BAM_PREPROCESSING BWA BAM）                                                                     |
 | ECCsplorer_slim 镜像       | **需新建** `quay.io/bioinfortools/eccsplorer_slim:1.0.0` (~400 MB, ↓73%), conda: `yangmingsi::eccsplorer_slim` |
@@ -883,31 +883,31 @@ bio.nf/modules/ecc_finder_slim/merge_score/main.nf
 bio.nf/modules/ecc_finder_slim/asm_filter/main.nf
 ```
 
-### 新增文件（circdna.nf）
+### 新增文件（eccdnaPipline）
 
 ```
-circdna.nf/subworkflows/local/eccsplorer_slim_pipeline/main.nf
-circdna.nf/subworkflows/local/eccsplorer_slim_pipeline/meta.yml
-circdna.nf/subworkflows/local/ecc_finder_slim_pipeline/main.nf
-circdna.nf/subworkflows/local/ecc_finder_slim_pipeline/meta.yml
+eccdnaPipline/subworkflows/local/eccsplorer_slim_pipeline/main.nf
+eccdnaPipline/subworkflows/local/eccsplorer_slim_pipeline/meta.yml
+eccdnaPipline/subworkflows/local/ecc_finder_slim_pipeline/main.nf
+eccdnaPipline/subworkflows/local/ecc_finder_slim_pipeline/meta.yml
 ```
 
 ### 修改文件
 
 ```
-circdna.nf/workflows/circdna.nf       # 添加 slim 子工作流 include + 调用
-circdna.nf/conf/modules.config        # 添加 slim process 资源/publishDir 配置
-circdna.nf/conf/test_local.config     # 切换到 slim 版 circle_identifier
-circdna.nf/CHANGELOG.md               # 添加优化记录
+eccdnaPipline/workflows/circdna.nf       # 添加 slim 子工作流 include + 调用
+eccdnaPipline/conf/modules.config        # 添加 slim process 资源/publishDir 配置
+eccdnaPipline/conf/test_local.config     # 切换到 slim 版 circle_identifier
+eccdnaPipline/CHANGELOG.md               # 添加优化记录
 ```
 
 ### 不修改（保留）
 
 ```
-circdna.nf/modules/local/eccsplorer/              # 原版保留
-circdna.nf/modules/local/ecc_finder/              # 原版保留
-circdna.nf/subworkflows/local/eccsplorer_pipeline/ # 原版保留
-circdna.nf/subworkflows/local/ecc_finder_pipeline/ # 原版保留
+eccdnaPipline/modules/local/eccsplorer/              # 原版保留
+eccdnaPipline/modules/local/ecc_finder/              # 原版保留
+eccdnaPipline/subworkflows/local/eccsplorer_pipeline/ # 原版保留
+eccdnaPipline/subworkflows/local/ecc_finder_pipeline/ # 原版保留
 ```
 
 ---

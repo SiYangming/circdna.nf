@@ -16,12 +16,12 @@
 
 - Affected specs: `add-eccsplorer-database-and-control`（stub 验证已完成，真实测试为 Task 21 的延伸）
 - Affected code:
-  - `circdna.nf/samplesheets/` — 5 个文件重命名
-  - `circdna.nf/conf/test_local.config` — 引用路径更新
-  - `circdna.nf/conf/test_local_gdna.config` — 引用路径更新
-  - `circdna.nf/scripts/test_incremental_cache.py` — 引用路径更新
-  - `circdna.nf/AGENTS.md` — 文档引用更新
-  - `circdna.nf/testdatasets/README.md` — 文档引用更新
+  - `eccdnaPipline/samplesheets/` — 5 个文件重命名
+  - `eccdnaPipline/conf/test_local.config` — 引用路径更新
+  - `eccdnaPipline/conf/test_local_gdna.config` — 引用路径更新
+  - `eccdnaPipline/scripts/test_incremental_cache.py` — 引用路径更新
+  - `eccdnaPipline/AGENTS.md` — 文档引用更新
+  - `eccdnaPipline/testdatasets/README.md` — 文档引用更新
 
 ## ADDED Requirements
 

@@ -9,7 +9,7 @@
 ### 模块合并
 
 - 将 4 个 ecc_finder 子模块合并到 `modules/local/ecc_finder/main.nf`
-- 从 bio.nf 拷贝 map_ont 和 asm_ont（二代 SR 已在 circdna.nf）
+- 从 bio.nf 拷贝 map_ont 和 asm_ont（二代 SR 已在 eccdnaPipline）
 - 删除 `modules/local/ecc_finder_map_sr/` 和 `modules/local/ecc_finder_asm_sr/`
 - 统一 `environment.yml`（4 个完全一致，保留一份）
 

@@ -49,12 +49,12 @@
   - [x] SubTask 6.3: 编写 tests/nextflow.config（docker.enabled、`--platform linux/amd64`）
   - [ ] SubTask 6.4: 运行 `nf-test test` 验证 stub 模式通过（需 Docker 和镜像构建后执行）
 
-## 阶段三：拷贝模块至 circdna.nf 并接入
+## 阶段三：拷贝模块至 eccdnaPipline 并接入
 
 - [x] Task 7: 拷贝模块并替换占位实现
 
-  - [x] SubTask 7.1: 将 `bio.nf/modules/eccsplorer/` 拷贝至 `circdna.nf/modules/local/eccsplorer/`（覆盖占位 main.nf）
-  - [x] SubTask 7.2: 调整 include 路径适配 circdna.nf 目录结构
+  - [x] SubTask 7.1: 将 `bio.nf/modules/eccsplorer/` 拷贝至 `eccdnaPipline/modules/local/eccsplorer/`（覆盖占位 main.nf）
+  - [x] SubTask 7.2: 调整 include 路径适配 eccdnaPipline 目录结构
   - [x] SubTask 7.3: 确保 environment.yml 同步拷贝并指向 `siyangming::eccsplorer`
 
 - [x] Task 8: 调整 eccdna_mode 子工作流
@@ -96,7 +96,7 @@
 - [ ] Task 13: 提交至 GitHub
   - [ ] SubTask 13.1: 提交 conda-recipe 至 ECCsplorer fork 或独立仓库
   - [ ] SubTask 13.2: 提交 bio.nf eccsplorer 分支至 GitHub
-  - [ ] SubTask 13.3: 提交 circdna.nf v4.1.0 至 GitHub（含 tag）
+  - [ ] SubTask 13.3: 提交 eccdnaPipline v4.1.0 至 GitHub（含 tag）
   - [ ] SubTask 13.4: 提交 AGENTS.md 更新
 
 # Task Dependencies

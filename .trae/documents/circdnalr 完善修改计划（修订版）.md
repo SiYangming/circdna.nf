@@ -1,7 +1,7 @@
 # circdnalr 完整修改计划（修订版）
 
-范围：`SiYangming/circdna.nf` 分支 `circdnalr`（v4.6.1）。
-对照：代表集 [`metadata.csv`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/samplesheets/metadata.csv) 全部 32 条 `circdna` 样本 + 2 条 `circrna`（拒绝）。
+范围：`SiYangming/eccdnaPipline` 分支 `circdnalr`（v4.6.1）。
+对照：代表集 [`metadata.csv`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/samplesheets/metadata.csv) 全部 32 条 `circdna` 样本 + 2 条 `circrna`（拒绝）。
 原则：按样本分流；统一 BED 契约；不复活 `integrated`；不平行再造 RCA 管道。
 
 本版相对上一稿补上：长读 WGS 背景、RCA 线性化 / T7、PacBio RS vs HiFi、跨平台 `pair`、双 eccDNA pair、metadata → 流水线字段映射。
@@ -49,7 +49,7 @@ CLI `--protocol short_read|pacbio|ont` 保留为兼容缺省：仅当行上缺 `
 
 | metadata 列                                                                  | 规则                                                             |
 | ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `workflow=circrna` 或 `library_source=TRANSCRIPTOMIC`                        | 拒绝，不入 circdna.nf                                            |
+| `workflow=circrna` 或 `library_source=TRANSCRIPTOMIC`                        | 拒绝，不入 eccdnaPipline                                            |
 | `platform`                                                                   | `ILLUMINA→illumina`，`PACBIO_SMRT→pacbio`，`OXFORD_NANOPORE→ont` |
 | `analysis_role=reference_genome`                                             | `datatype=gdna`                                                  |
 | `analysis_role=primary_eccDNA`                                               | `datatype=eccdna`                                                |
@@ -140,7 +140,7 @@ assay=rca + platform=illumina       # Illumina RCA 必须写成 circleseq
 
 ## 2. 主流程分流
 
-文件：[`workflows/circdna.nf`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/workflows/circdna.nf)
+文件：[`workflows/circdna.nf`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/workflows/circdna.nf)
 
 删掉整段 `if (params.protocol in ["pacbio","ont"])` 包死长读。改为：
 
@@ -205,7 +205,7 @@ CIDER-seq 样本即使 `platform=pacbio` 也不跑 CircleSeeker。
 
 ### 4.1 RCA：接到现有链
 
-复用 [`subworkflows/local/ecc_finder_ont_slim/main.nf`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/subworkflows/local/ecc_finder_ont_slim/main.nf)：
+复用 [`subworkflows/local/ecc_finder_ont_slim/main.nf`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/subworkflows/local/ecc_finder_ont_slim/main.nf)：
 
 - 提升为 RCA 默认切分/组装路径，不限于 `ecc_finder_map_ont_slim` identifier
 - 输入：`LONG_READ_PREPROCESSING` 后的 FASTQ
@@ -217,12 +217,12 @@ CircleSeeker：
 
 - 只吃 **原始** 预处理 FASTQ
 - 仅 hifi + rca + concatemer
-- 已有 [`bin/circleseeker_to_bed.py`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/bin/circleseeker_to_bed.py) 保留
-- 空 CSV 补文件移到 bed 转换 **之前**（[`modules/local/circleseeker/main.nf`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/modules/local/circleseeker/main.nf)）
+- 已有 [`bin/circleseeker_to_bed.py`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/bin/circleseeker_to_bed.py) 保留
+- 空 CSV 补文件移到 bed 转换 **之前**（[`modules/local/circleseeker/main.nf`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/modules/local/circleseeker/main.nf)）
 
 ### 4.2 CIDER-seq 独立
 
-[`subworkflows/local/ciderseq_pipeline/main.nf`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/subworkflows/local/ciderseq_pipeline/main.nf)
+[`subworkflows/local/ciderseq_pipeline/main.nf`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/subworkflows/local/ciderseq_pipeline/main.nf)
 
 - 不与 RCA FASTA `mix`
 - 接上已声明未使用的 `params.ciderseq_host_genome`（可选宿主比对/注释）
@@ -283,7 +283,7 @@ chr  start  end  name  score  strand  read_count  [te_overlap]  [origin]  [pair]
 | CIDER-seq2            | 默认不进；宿主比对出坐标才进         |
 | 长读/短读 WGS         | 不进候选 BED，只出 mosdepth          |
 
-全部检测候选 `mix` 进 [`LONG_READ_FILTERING`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/subworkflows/local/long_read_filtering/main.nf)（长读）或短读现有过滤。
+全部检测候选 `mix` 进 [`LONG_READ_FILTERING`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/subworkflows/local/long_read_filtering/main.nf)（长读）或短读现有过滤。
 
 `repeats_bed`：**改为 annotate**（`te_overlap`），禁止 `bedtools intersect` 硬删。
 `blacklist_bed` 仍可硬过滤。
@@ -307,7 +307,7 @@ eccdna.smk 消费这些文件做评分，不在 Nextflow 里算 ECC_SCORE。
 
 ## 5. Samplesheet 校验与 channel
 
-### 5.1 [`bin/check_samplesheet.py`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/bin/check_samplesheet.py)
+### 5.1 [`bin/check_samplesheet.py`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/bin/check_samplesheet.py)
 
 - 增加 `VALID_ASSAYS`、`VALID_READ_TYPES`、`VALID_CONCATENER`
 - `VALID_DATATYPES` 保持小写 `gdna|eccdna`
@@ -322,14 +322,14 @@ eccdna.smk 消费这些文件做评分，不在 Nextflow 里算 ECC_SCORE。
   - `concatemer` 缺省：`assay=rca` → `true`，其余 `false`
   - `read_type` 缺省：`ont→ont`，`pacbio→hifi`（**CLR 必须显式写**，避免 RS 被当成 HiFi）
 
-### 5.2 [`assets/schema_input.json`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/assets/schema_input.json)
+### 5.2 [`assets/schema_input.json`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/assets/schema_input.json)
 
 - 删掉 datatype 文案里的 Integrated Mode
 - 新增 `assay`、`concatemer`、`read_type`、`enrichment`、`pair`
 - `protocol` 标 deprecated 或移除枚举
 - `platform` / `datatype` 与 Python 对齐
 
-### 5.3 [`subworkflows/local/input_check/main.nf`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/subworkflows/local/input_check/main.nf)
+### 5.3 [`subworkflows/local/input_check/main.nf`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/subworkflows/local/input_check/main.nf)
 
 - 短读、长读 channel 都写 `meta.platform/assay/datatype/data_type/pair/concatemer/read_type/enrichment`
 - 长读仍 emit `[meta, fastq, bam, entrypoint]`
@@ -337,7 +337,7 @@ eccdna.smk 消费这些文件做评分，不在 Nextflow 里算 ECC_SCORE。
 - `meta.platform` 优先行，否则 `params.protocol` 兼容
 - 不要未定义的 `files`
 
-### 5.4 [`modules/local/samplesheet_check/main.nf`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/modules/local/samplesheet_check/main.nf)
+### 5.4 [`modules/local/samplesheet_check/main.nf`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/modules/local/samplesheet_check/main.nf)
 
 - 继续传 `params.protocol`；若加 `params.assay` 缺省则一并传入
 
@@ -345,7 +345,7 @@ eccdna.smk 消费这些文件做评分，不在 Nextflow 里算 ECC_SCORE。
 
 ## 6. 参数、配置、文档
 
-### 6.1 [`nextflow.config`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/nextflow.config)
+### 6.1 [`nextflow.config`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/nextflow.config)
 
 只加：
 
@@ -361,13 +361,13 @@ assay                     = null   // 仅当 samplesheet 缺 assay 时回填，�
 `mode` 默认仍 `eccdna`。
 `long_read_identifier` 默认保持现有；CircleSeeker 不要塞进 ONT 默认列表。
 
-### 6.2 [`nextflow_schema.json`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/nextflow_schema.json)
+### 6.2 [`nextflow_schema.json`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/nextflow_schema.json)
 
 - 登记新参
 - `mode` 枚举 `reference|eccdna`
 - `--protocol` help：遗留全局平台开关，优先 samplesheet `platform`
 
-### 6.3 [`conf/modules.config`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/conf/modules.config)
+### 6.3 [`conf/modules.config`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/conf/modules.config)
 
 - `MINIMAP2_*` 的 `ext.args` 用 `meta.read_type`（不要只用 `meta.platform`）
 - Flye：`hifi→--pacbio-hifi`，`clr→--pacbio-raw`，`ont→--nano-hq`
@@ -376,7 +376,7 @@ assay                     = null   // 仅当 samplesheet 缺 assay 时回填，�
 
 ### 6.4 文档
 
-[`AGENTS.md`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/AGENTS.md)
+[`AGENTS.md`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/AGENTS.md)
 
 - 写清 `platform × assay × datatype × concatemer × read_type`
 - 保持 “integrated 已移除，评分在 eccdna.smk”
@@ -391,7 +391,7 @@ README / usage
 - 删掉 `mode=integrated` 残留
 - 给出代表集 4 行示例（水稻三件套、小麦 ONT、苋菜 CIDER、向日葵 T7）
 
-[`CHANGELOG.md`](https://github.com/SiYangming/circdna.nf/blob/circdnalr/CHANGELOG.md)
+[`CHANGELOG.md`](https://github.com/SiYangming/eccdnaPipline/blob/circdnalr/CHANGELOG.md)
 
 - breaking：长读新列；`protocol` 列不再路由；repeats 改注释；混表按样本分流
 - 明确 CLR 必须写 `read_type=clr`

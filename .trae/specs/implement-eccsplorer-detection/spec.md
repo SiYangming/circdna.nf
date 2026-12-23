@@ -2,7 +2,7 @@
 
 ## Why
 
-当前 [circdna.nf/modules/local/eccsplorer/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/eccsplorer/main.nf) 是占位模块，仅 `cat` 硬编码假数据，未调用真实 ECCsplorer 软件。需要参照 [crimBubble/ECCsplorer](https://github.com/crimBubble/ECCsplorer) 实现真正的 eccDNA 检测能力，使 eccdna 模式的 `eccsplorer_bed` 产物具备生物学意义。
+当前 [eccdnaPipline/modules/local/eccsplorer/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/eccsplorer/main.nf) 是占位模块，仅 `cat` 硬编码假数据，未调用真实 ECCsplorer 软件。需要参照 [crimBubble/ECCsplorer](https://github.com/crimBubble/ECCsplorer) 实现真正的 eccDNA 检测能力，使 eccdna 模式的 `eccsplorer_bed` 产物具备生物学意义。
 
 ## What Changes
 
@@ -32,12 +32,12 @@
 - 输出：`candidates.bed`（候选 eccDNA）、`junction_reads.txt`、`versions.yml`
 - 使用 stub 模式支持测试
 
-### 阶段三：拷贝模块至 circdna.nf 并接入
+### 阶段三：拷贝模块至 eccdnaPipline 并接入
 
-- 将 `bio.nf/modules/eccsplorer/` 拷贝至 `circdna.nf/modules/local/eccsplorer/`
-- **BREAKING**：调整 [eccdna_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/eccdna_mode/main.nf) 的 ECCSPLORER 调用，输入从 `BAM + BAI` 改为 `FASTQ R1 + R2 + FASTA`（ECCsplorer 内部使用 segemehl 自行比对，不接受 BAM）
-- 更新 [conf/modules.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/modules.config) 添加 ECCSPLORER 资源配置
-- 更新 [nextflow.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/nextflow.config) 添加 ECCsplorer 相关参数（如 `--eccsplorer_database`、`--eccsplorer_trim_reads` 等）
+- 将 `bio.nf/modules/eccsplorer/` 拷贝至 `eccdnaPipline/modules/local/eccsplorer/`
+- **BREAKING**：调整 [eccdna_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/eccdna_mode/main.nf) 的 ECCSPLORER 调用，输入从 `BAM + BAI` 改为 `FASTQ R1 + R2 + FASTA`（ECCsplorer 内部使用 segemehl 自行比对，不接受 BAM）
+- 更新 [conf/modules.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/modules.config) 添加 ECCSPLORER 资源配置
+- 更新 [nextflow.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/nextflow.config) 添加 ECCsplorer 相关参数（如 `--eccsplorer_database`、`--eccsplorer_trim_reads` 等）
 - 版本 bump：v4.0.0 → v4.1.0（MINOR，新功能）
 
 ### 阶段四：更新 AGENTS.md 工作流程规则
@@ -52,10 +52,10 @@
 
 - **Affected specs**: `migrate-exploration-to-snakemake`（eccdna_mode 子工作流接口变更）
 - **Affected code**:
-  - [circdna.nf/modules/local/eccsplorer/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/eccsplorer/main.nf) — 替换占位实现
-  - [circdna.nf/subworkflows/local/eccdna_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/eccdna_mode/main.nf) — 输入接口调整
-  - [circdna.nf/conf/modules.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/modules.config) — 资源配置
-  - [circdna.nf/nextflow.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/nextflow.config) — 新参数
+  - [eccdnaPipline/modules/local/eccsplorer/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/eccsplorer/main.nf) — 替换占位实现
+  - [eccdnaPipline/subworkflows/local/eccdna_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/eccdna_mode/main.nf) — 输入接口调整
+  - [eccdnaPipline/conf/modules.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/modules.config) — 资源配置
+  - [eccdnaPipline/nextflow.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/nextflow.config) — 新参数
   - [bio.nf/modules/eccsplorer/](file:///Users/siyangming/nextflow_nf_core/bio.nf/modules/eccsplorer/) — 新模块
   - [AGENTS.md](file:///Users/siyangming/nextflow_nf_core/AGENTS.md) — 新增章节 12
 

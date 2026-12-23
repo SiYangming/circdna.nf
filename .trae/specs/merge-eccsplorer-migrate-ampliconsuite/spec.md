@@ -15,7 +15,7 @@
 
 ### ampliconsuite 迁移
 
-- 将 `circdna.nf/modules/local/ampliconsuite/` 移动到 `bio.nf/modules/ampliconsuite/`
+- 将 `eccdnaPipline/modules/local/ampliconsuite/` 移动到 `bio.nf/modules/ampliconsuite/`
 - Docker 镜像替换：`nf-core/prepareaa:1.0.5` → `quay.io/biocontainers/ampliconsuite:1.6.0--pyh109da93_0`
 - Conda 依赖替换：`bioconda::ampliconsuite=1.2.1` → `bioconda::ampliconsuite=1.6.0`，移除 `mosek::mosek`（mosek 许可证独立管理）
 - 删除自定 Dockerfile（不再需要）
@@ -63,4 +63,4 @@ The system SHALL have ampliconsuite module at `bio.nf/modules/ampliconsuite/` as
 
 - **WHEN** 查看 bio.nf/modules/ampliconsuite/
 - **THEN** 包含 `main.nf`、`meta.yml`、`environment.yml`（无 Dockerfile）
-- **AND** `circdna.nf/modules/local/ampliconsuite/` 不存在
+- **AND** `eccdnaPipline/modules/local/ampliconsuite/` 不存在

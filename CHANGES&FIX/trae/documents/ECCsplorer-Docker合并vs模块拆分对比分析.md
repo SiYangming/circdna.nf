@@ -1,7 +1,7 @@
 # ECCsplorer 集成策略对比分析：Docker 合并 vs 模块拆分
 
 > 分析日期：2026-08-06
-> 分析范围：`circdna.nf` 中 ECCsplorer 运行环境构建策略
+> 分析范围：`eccdnaPipline` 中 ECCsplorer 运行环境构建策略
 > 更新：根据 `kavonrtep/repeatexplorer:2.3.8` 调研结果修正分析
 
 ---

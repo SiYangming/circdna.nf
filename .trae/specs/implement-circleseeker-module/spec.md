@@ -2,7 +2,7 @@
 
 ## Why
 
-circdna.nf 长读长（PacBio HiFi）eccDNA 检测目前已有 CRESIL、FLED、Flye、ECC_FINDER 四个引擎，缺少 CircleSeeker（HiFi 优化的综合 eccDNA 检测工具，支持 CtcReads-Caller 与 SplitReads-Caller 双证据检测）。CircleSeeker 已发布 bioconda 包（1.1.2）与 biocontainers 镜像（`quay.io/biocontainers/circleseeker:1.1.2--pyhdfd78af_0`），nf-core/modules 中尚无该模块，按通用规范第 12 章需在目标流程 `modules/local/` 中自建 nf-core 标准模块并接入。
+eccdnaPipline 长读长（PacBio HiFi）eccDNA 检测目前已有 CRESIL、FLED、Flye、ECC_FINDER 四个引擎，缺少 CircleSeeker（HiFi 优化的综合 eccDNA 检测工具，支持 CtcReads-Caller 与 SplitReads-Caller 双证据检测）。CircleSeeker 已发布 bioconda 包（1.1.2）与 biocontainers 镜像（`quay.io/biocontainers/circleseeker:1.1.2--pyhdfd78af_0`），nf-core/modules 中尚无该模块，按通用规范第 12 章需在目标流程 `modules/local/` 中自建 nf-core 标准模块并接入。
 
 ## What Changes
 

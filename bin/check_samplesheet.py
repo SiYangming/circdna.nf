@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # This script is based on the example at: https://raw.githubusercontent.com/nf-core/test-datasets/viralrecon/samplesheet/samplesheet_test_illumina_amplicon.csv
 #
-# circdna.nf samplesheet validator (v4.7 / circdnalr routing model)
+# eccdnaPipline samplesheet validator (v4.7 / circdnalr routing model)
 #
 # Routing fields (platform x assay x datatype x concatemer x read_type):
 #   platform    illumina | pacbio | ont                     -> pre-processing chain
@@ -204,9 +204,9 @@ def check_samplesheet(file_in, file_out, input_format, protocol_arg, mode="eccdn
             input_bam  = row.get("input_bam", "")
             entrypoint = row.get("entrypoint", "")
 
-            # TRANSCRIPTOMIC source (circRNA etc.) is out of scope for circdna.nf
+            # TRANSCRIPTOMIC source (circRNA etc.) is out of scope for eccdnaPipline
             if has_library_source and row.get("library_source", "").upper() == "TRANSCRIPTOMIC":
-                print_error("library_source=TRANSCRIPTOMIC (circRNA) is not accepted by circdna.nf!", "Line", line)
+                print_error("library_source=TRANSCRIPTOMIC (circRNA) is not accepted by eccdnaPipline!", "Line", line)
 
             # platform: row value > legacy `protocol` column > CLI --protocol fallback
             platform = ""

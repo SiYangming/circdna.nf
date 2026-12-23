@@ -2,7 +2,7 @@
 
 ## Why
 
-circdna.nf 当前的 `CANDIDATE_MERGE` 和 `ECC_SCORE` 两个模块是参数敏感的轻量 Python 步骤（process_single，秒级重算），但被嵌入到包含 `CIRCLEMAP_REALIGN`（process_high, 96h）等重计算步骤的 Nextflow 流程中。这导致：
+eccdnaPipline 当前的 `CANDIDATE_MERGE` 和 `ECC_SCORE` 两个模块是参数敏感的轻量 Python 步骤（process_single，秒级重算），但被嵌入到包含 `CIRCLEMAP_REALIGN`（process_high, 96h）等重计算步骤的 Nextflow 流程中。这导致：
 
 1. 调整 `--max-distance`、`w1/w2/w3` 等探索性参数时，无法避免重新触发上游重计算
 2. 参数网格搜索难以在 Nextflow 中实现
@@ -12,7 +12,7 @@ circdna.nf 当前的 `CANDIDATE_MERGE` 和 `ECC_SCORE` 两个模块是参数敏�
 
 ## What Changes
 
-### Nextflow 侧（circdna.nf）— **BREAKING**
+### Nextflow 侧（eccdnaPipline）— **BREAKING**
 
 - **BREAKING**: 移除 `modules/local/candidate_merge/` 目录及 CANDIDATE_MERGE process
 - **BREAKING**: 移除 `modules/local/ecc_score/` 目录及 ECC_SCORE process
@@ -99,32 +99,32 @@ circdna.nf 当前的 `CANDIDATE_MERGE` 和 `ECC_SCORE` 两个模块是参数敏�
 
 ## MODIFIED Requirements
 
-### Requirement: circdna.nf eccdna 模式
+### Requirement: eccdnaPipline eccdna 模式
 
 eccdna 模式 SHALL 在产出 ECCsplorer bed 和 Circle-Map bed 后终止，不再执行候选合并。原 `merged_bed` 输出通道 SHALL 移除。下游合并分析由独立的 Snakemake 工作流（eccdna.smk）接管。
 
-### Requirement: circdna.nf 模式选择
+### Requirement: eccdnaPipline 模式选择
 
 `params.mode` SHALL 仅接受 `reference` 和 `eccdna` 两个值。`integrated` 模式 SHALL 被移除。原 `integrated` 分支（workflows/circdna.nf 第 295-328 行）SHALL 删除。
 
 ## REMOVED Requirements
 
-### Requirement: circdna.nf integrated 模式
+### Requirement: eccdnaPipline integrated 模式
 
 **Reason**: ECC_SCORE 评分步骤迁移至 Snakemake 工作流，integrated 模式在 Nextflow 中失去实质内容
 **Migration**: 用户应使用 eccdna.smk 仓库的 Snakemake 工作流执行综合评分分析。Nextflow 仅负责产出 gDNA mosdepth + eccDNA mosdepth + 原始候选 bed，作为 Snakemake 输入
 
-### Requirement: circdna.nf CANDIDATE_MERGE 模块
+### Requirement: eccdnaPipline CANDIDATE_MERGE 模块
 
 **Reason**: 候选合并步骤迁移至 Snakemake 工作流，便于参数调优
 **Migration**: 用户应使用 eccdna.smk 的 `rule candidate_merge`，通过 `config/config.yaml` 配置 `max_distance` 参数
 
-### Requirement: circdna.nf ECC_SCORE 模块
+### Requirement: eccdnaPipline ECC_SCORE 模块
 
 **Reason**: ECC_SCORE 评分步骤迁移至 Snakemake 工作流，便于权重调优和参数扫描
 **Migration**: 用户应使用 eccdna.smk 的 `rule ecc_score`，通过 `config/config.yaml` 配置 `w1/w2/w3` 权重
 
-### Requirement: circdna.nf ecc_score_w1/w2/w3 参数
+### Requirement: eccdnaPipline ecc_score_w1/w2/w3 参数
 
 **Reason**: 这些参数仅被 ECC_SCORE 使用，ECC_SCORE 迁移后参数失去用途
 **Migration**: 用户应在 eccdna.smk 的 `config/config.yaml` 中配置这些权重

@@ -2,7 +2,7 @@
 
 - [ ] Task 1: 创建 ECCSPLORER_CLU 模块
 
-  - [ ] SubTask 1.1: 创建 `circdna.nf/modules/local/eccsplorer_clu/main.nf`
+  - [ ] SubTask 1.1: 创建 `eccdnaPipline/modules/local/eccsplorer_clu/main.nf`
   - [ ] SubTask 1.2: 输入: `tuple val(meta), path(treatment_reads), path(control_reads), val(taxon)`
   - [ ] SubTask 1.3: 调用 `ECCsplorer.py <R1> <R2> <C1> <C2> --mode clu --taxon <taxon>`，提取 cluster candidates/cluster table/HTML summary
   - [ ] SubTask 1.4: 创建 `environment.yml`（引用 `yangmingsi::eccsplorer=2022.01.1.1`）+ `meta.yml`

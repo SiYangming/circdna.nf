@@ -6,10 +6,10 @@
   - [ ] SubTask 1.2: 明确 `PRExer`、`clu`、`all/comparative` 与 cluster handoff 仍属未完成迁移范围
   - [ ] SubTask 1.3: 将该边界写入实施说明、任务拆分和验收范围
 
-- [ ] Task 2: 固化 `circdna.nf -> eccdna.smk` 的二代测序交接接口
+- [ ] Task 2: 固化 `eccdnaPipline -> eccdna.smk` 的二代测序交接接口
 
   - [ ] SubTask 1.1: 为 `eccdna` 模式梳理并实现 `handoff.tsv` 与 `samples.auto.yaml` 的字段契约
-  - [ ] SubTask 1.2: 在 `circdna.nf` 中补齐交接导出模块与脚本入口
+  - [ ] SubTask 1.2: 在 `eccdnaPipline` 中补齐交接导出模块与脚本入口
   - [ ] SubTask 1.3: 校验 `group`、`data_type`、control 配对与缺失场景的导出行为
 
 - [ ] Task 3: 完成 `eccdna.smk` 二代测序下游分析模块骨架
@@ -25,7 +25,7 @@
   - [ ] SubTask 3.3: 迁移并参数化 `deseq2.R`、`edger.R`、`limma.R`、`clusterprofile.R`、`circlize.R`
   - [ ] SubTask 3.4: 明确标准 analysis BED 的列定义、输入输出路径与脚本 CLI 参数
 
-- [ ] Task 5: 更新 `circdna.nf` 的测试与文档契约
+- [ ] Task 5: 更新 `eccdnaPipline` 的测试与文档契约
 
   - [ ] SubTask 4.1: 更新 `conf/test_local.config` 及相关测试输入，使其适配最新 NGS 主链
   - [ ] SubTask 4.2: 确认整合指南中的 NGS 模块设计与实际代码入口一致
@@ -60,7 +60,7 @@
 
 # 并行化说明
 
-- `circdna.nf` 侧的交接接口设计（Task 1）与 `eccdna.smk` 下游规则骨架（Task 2）可由不同子代理并行推进
+- `eccdnaPipline` 侧的交接接口设计（Task 1）与 `eccdna.smk` 下游规则骨架（Task 2）可由不同子代理并行推进
 - 脚本迁移（Task 3）与文档/测试配置同步（Task 4）可并行推进
 - 真实测试（Task 5）与 `-resume` 复测（Task 6）必须串行
 - `snakemake -n` 验证（Task 7）可在首轮真实运行结束后尽早执行

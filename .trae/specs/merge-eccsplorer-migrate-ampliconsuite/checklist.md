@@ -14,4 +14,4 @@
 - [ ] environment.yml 使用 `bioconda::ampliconsuite=1.6.0`
 - [ ] Dockerfile 已删除
 - [ ] `ampliconarchitect_pipeline/main.nf` include 路径已更新
-- [ ] `circdna.nf/modules/local/ampliconsuite/` 已删除
+- [ ] `eccdnaPipline/modules/local/ampliconsuite/` 已删除

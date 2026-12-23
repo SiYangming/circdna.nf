@@ -2,14 +2,14 @@
 
 ## Why
 
-服务器上 circdna.nf 项目路径已从 `/data1/users/siyangming/nextflow_nf_core/circdna.nf/` 迁移至 `/data1/users/siyangming/PlanteccDNADB/circdna.nf/`，但代码仓库中仍有多个文件引用旧路径，需同步更新。
+服务器上 eccdnaPipline 项目路径已从 `/data1/users/siyangming/nextflow_nf_core/eccdnaPipline/` 迁移至 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline/`，但代码仓库中仍有多个文件引用旧路径，需同步更新。
 
 ## What Changes
 
-- **SERVER_RUN_GUIDE.md**: 16+ 处 `cd /data1/users/siyangming/nextflow_nf_core/circdna.nf/` → `cd /data1/users/siyangming/PlanteccDNADB/circdna.nf/`
+- **SERVER_RUN_GUIDE.md**: 16+ 处 `cd /data1/users/siyangming/nextflow_nf_core/eccdnaPipline/` → `cd /data1/users/siyangming/PlanteccDNADB/eccdnaPipline/`
 - **samplesheets/data_issues.txt**: 1 处旧服务器路径
 - **errors.txt**: 1 处旧服务器路径
-- **circdna.nf/AGENTS.md**: 跨项目路径表更新
+- **eccdnaPipline/AGENTS.md**: 跨项目路径表更新
 
 **不变**: 本地 Mac 路径 `/Users/siyangming/nextflow_nf_core/` 仍为当前本地工作目录，无需修改。
 
@@ -23,12 +23,12 @@
 
 ### Requirement: 服务器路径同步
 
-系统 SHALL 将所有引用旧服务器路径 `/data1/users/siyangming/nextflow_nf_core/circdna.nf/` 的文件更新为新路径 `/data1/users/siyangming/PlanteccDNADB/circdna.nf/`。
+系统 SHALL 将所有引用旧服务器路径 `/data1/users/siyangming/nextflow_nf_core/eccdnaPipline/` 的文件更新为新路径 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline/`。
 
 #### Scenario: 服务器运行指南路径正确
 
 - **WHEN** 用户按照 SERVER_RUN_GUIDE.md 连接服务器执行命令
-- **THEN** `cd` 命令指向 `/data1/users/siyangming/PlanteccDNADB/circdna.nf/`
+- **THEN** `cd` 命令指向 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline/`
 
 #### Scenario: 本地路径不受影响
 

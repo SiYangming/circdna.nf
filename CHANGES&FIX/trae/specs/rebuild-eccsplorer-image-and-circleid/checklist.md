@@ -19,11 +19,11 @@
 - [x] `nf-test test` 全部通过
 - [x] 输出 BED/FASTA 非空
 
-## Phase 2 — circdna.nf
+## Phase 2 — eccdnaPipline
 
 ### 模块同步
 
-- [x] bio.nf ↔ circdna.nf main.nf 一致
+- [x] bio.nf ↔ eccdnaPipline main.nf 一致
 
 ### pair 列
 

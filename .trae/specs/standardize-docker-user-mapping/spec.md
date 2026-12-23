@@ -11,7 +11,7 @@
 1. 所有流程在**同一标准位置**（`nextflow.config → profiles → docker { }`，bio.nf 为顶层 `docker { }`）同时设置 A+B+C 三个参数
 2. 删除 server.config 中与标准位置重复的 A/B/C 设置（保留 `enabled = true` 以确保 `-profile server` 仍能启用 Docker）
 3. 将 A+B+C 标准写入 AGENTS.md，指导后续所有流程维护
-4. 完成后只同步 circdna.nf 的修改到 GitHub（其他流程的修改保留在本地，不同步）
+4. 完成后只同步 eccdnaPipline 的修改到 GitHub（其他流程的修改保留在本地，不同步）
 
 ## Non-Goals (Out of Scope)
 
@@ -129,7 +129,7 @@ Docker 对重复 `-u` 取后者覆盖，值相同所以等价，不会报错。
 
 ### 标准位置
 
-对有 `profiles {}` 块的标准 nf-core 流程（circdna.nf、circrna.nf、isoseq.nf、fetchngs.nf、riboseq.nf、nanoseq.nf、rnaseq）：
+对有 `profiles {}` 块的标准 nf-core 流程（eccdnaPipline、eccrnaPipline、isoseq.nf、fetchngs.nf、riboseq.nf、nanoseq.nf、rnaseq）：
 
 - 在 `nextflow.config` → `profiles { docker { <HERE> } }` 块内设置 A+B+C
 
@@ -141,8 +141,8 @@ Docker 对重复 `-u` 取后者覆盖，值相同所以等价，不会报错。
 
 | 流程          | 标准位置                   | A 当前 | B 当前 | C 当前 | 需要改动 |
 | ------------- | -------------------------- | :----: | :----: | :----: | -------- |
-| circdna.nf    | nextflow.config L154-163   |   ✅   |   ❌   |   ❌   | 加 B+C   |
-| circrna.nf    | nextflow.config L164-173   |   ✅   |   ❌   |   ❌   | 加 B+C   |
+| eccdnaPipline    | nextflow.config L154-163   |   ✅   |   ❌   |   ❌   | 加 B+C   |
+| eccrnaPipline    | nextflow.config L164-173   |   ✅   |   ❌   |   ❌   | 加 B+C   |
 | isoseq.nf     | nextflow.config L128-137   |   ✅   |   ❌   |   ❌   | 加 B+C   |
 | fetchngs.nf   | nextflow.config L94-103    |   ✅   |   ❌   |   ❌   | 加 B+C   |
 | riboseq.nf    | nextflow.config L171-180   |   ✅   |   ❌   |   ❌   | 加 B+C   |
@@ -155,8 +155,8 @@ server.config 状态（circdna/circrna/isoseq 有）—— A/B/C 为重复设置
 
 | 流程       | server.config docker 块 |  A  |  B  |  C  | 需要改动                       |
 | ---------- | ----------------------- | :-: | :-: | :-: | ------------------------------ |
-| circdna.nf | L178-182                | ✅  | ❌  | ✅  | 删除 A+C 行，保留 enabled=true |
-| circrna.nf | L244-248                | ✅  | ❌  | ✅  | 删除 A+C 行，保留 enabled=true |
+| eccdnaPipline | L178-182                | ✅  | ❌  | ✅  | 删除 A+C 行，保留 enabled=true |
+| eccrnaPipline | L244-248                | ✅  | ❌  | ✅  | 删除 A+C 行，保留 enabled=true |
 | isoseq.nf  | L214-218                | ✅  | ❌  | ✅  | 删除 A+C 行，保留 enabled=true |
 
 **注意**：删除 server.config 中的 A/B/C 后，`-profile server` 单独使用时仍能启用 Docker（`enabled = true` 保留），但 A+B+C 权限设置需通过 `-profile docker,server` 组合使用才能生效。这是预期行为：标准位置是 docker profile，server profile 只负责服务器资源/执行器配置。

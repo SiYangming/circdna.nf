@@ -1,6 +1,6 @@
 # Checklist
 
-## 阶段一：circdna.nf ECCSPLORER 模块修复
+## 阶段一：eccdnaPipline ECCSPLORER 模块修复
 
 ### main.nf output 块
 
@@ -47,14 +47,14 @@
 
 ### bio.nf/modules/eccsplorer/main.nf
 
-- [x] output 块与 circdna.nf 一致（新增 4 个输出声明）
-- [x] script 块 BAM 模式与 circdna.nf 一致
-- [x] script 块 FASTQ 模式与 circdna.nf 一致
-- [x] stub 块与 circdna.nf 一致
+- [x] output 块与 eccdnaPipline 一致（新增 4 个输出声明）
+- [x] script 块 BAM 模式与 eccdnaPipline 一致
+- [x] script 块 FASTQ 模式与 eccdnaPipline 一致
+- [x] stub 块与 eccdnaPipline 一致
 
 ### bio.nf/modules/eccsplorer/meta.yml
 
-- [x] output 部分与 circdna.nf 一致（新增 4 个输出描述）
+- [x] output 部分与 eccdnaPipline 一致（新增 4 个输出描述）
 
 ## 阶段三：版本与文档
 

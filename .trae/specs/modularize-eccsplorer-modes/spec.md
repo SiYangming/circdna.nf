@@ -2,7 +2,7 @@
 
 ## Why
 
-当前 `ECCsplorer` 在 `circdna.nf` 中只深度接入了 `map` 主链，其他模式仍停留在文档设计层，导致 `ECCsplorer` 仍然以“大镜像 + 大黑盒 process”的方式存在，不利于缓存复用、资源分配、断点续跑和容器瘦身。
+当前 `ECCsplorer` 在 `eccdnaPipline` 中只深度接入了 `map` 主链，其他模式仍停留在文档设计层，导致 `ECCsplorer` 仍然以“大镜像 + 大黑盒 process”的方式存在，不利于缓存复用、资源分配、断点续跑和容器瘦身。
 
 用户希望将 `PRExer`、`map`、`clu`、`all/comparative` 四种模式按标准 Nextflow 模块和子工作流彻底拆开，并尽可能以“小 process / 单软件”为最小执行单位，以提升执行效率并降低镜像体积。
 
@@ -116,18 +116,18 @@
 
 - Affected specs:
   - `/Users/siyangming/nextflow_nf_core/.trae/specs/design-ngs-analysis-and-resume-real-test`
-  - `/Users/siyangming/nextflow_nf_core/circdna.nf/.trae/specs/add-eccsplorer-database-and-control`
+  - `/Users/siyangming/nextflow_nf_core/eccdnaPipline/.trae/specs/add-eccsplorer-database-and-control`
   - `/Users/siyangming/nextflow_nf_core/ECCsplorer/.trae/specs/build-eccsplorer-from-source-and-bam-support`
 - Affected code:
-  - `circdna.nf/modules/local/eccsplorer/`
-  - `circdna.nf/subworkflows/local/eccdna_mode/`
-  - `circdna.nf/subworkflows/local/eccsplorer_cluster/`
-  - `circdna.nf/workflows/circdna.nf`
-  - `circdna.nf/conf/modules.config`
-  - `circdna.nf/nextflow.config`
-  - `circdna.nf/nextflow_schema.json`
-  - `circdna.nf/modules.json`
-  - `circdna.nf/bin/`
+  - `eccdnaPipline/modules/local/eccsplorer/`
+  - `eccdnaPipline/subworkflows/local/eccdna_mode/`
+  - `eccdnaPipline/subworkflows/local/eccsplorer_cluster/`
+  - `eccdnaPipline/workflows/circdna.nf`
+  - `eccdnaPipline/conf/modules.config`
+  - `eccdnaPipline/nextflow.config`
+  - `eccdnaPipline/nextflow_schema.json`
+  - `eccdnaPipline/modules.json`
+  - `eccdnaPipline/bin/`
   - `ECCsplorer/` 中与构建、运行环境、入口脚本相关的文件
 
 ## ADDED Requirements
@@ -143,7 +143,7 @@
   - 输入输出边界稳定
   - 资源差异明显，适合按 process 分配 CPU/内存
   - 需要强依赖 `-resume`、缓存与并行 DAG
-- **THEN** 该步骤 SHALL 优先归属 `circdna.nf` / Nextflow
+- **THEN** 该步骤 SHALL 优先归属 `eccdnaPipline` / Nextflow
 
 #### Scenario: 适合迁移到 Snakemake 的能力
 
@@ -310,7 +310,7 @@
 
 ## MODIFIED Requirements
 
-### Requirement: ECCsplorer 在 circdna.nf 中的集成方式
+### Requirement: ECCsplorer 在 eccdnaPipline 中的集成方式
 
 现有 ECCsplorer 集成方式 SHALL 从“以单体 process 为主，其他模式待后续实现”修改为“以标准模块 + 子工作流为主，四种模式均有明确模块边界”。
 

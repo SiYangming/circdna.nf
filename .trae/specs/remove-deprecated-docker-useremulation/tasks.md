@@ -8,8 +8,8 @@
 
   | #   | 文件                          | 行号 | 当前内容                                 |
   | --- | ----------------------------- | ---- | ---------------------------------------- |
-  | 1   | `circdna.nf/nextflow.config`  | 165  | `        docker.userEmulation   = true`  |
-  | 2   | `circrna.nf/nextflow.config`  | 173  | `        docker.userEmulation    = true` |
+  | 1   | `eccdnaPipline/nextflow.config`  | 165  | `        docker.userEmulation   = true`  |
+  | 2   | `eccrnaPipline/nextflow.config`  | 173  | `        docker.userEmulation    = true` |
   | 3   | `nanoseq.nf/nextflow.config`  | 149  | `        docker.userEmulation   = true`  |
   | 4   | `isoseq.nf/nextflow.config`   | 137  | `        docker.userEmulation    = true` |
   | 5   | `fetchngs.nf/nextflow.config` | 103  | `        docker.userEmulation   = true`  |
@@ -20,7 +20,7 @@
   - **操作方式**：对每个文件使用 Edit 工具删除该行（含行尾换行符）
   - **注意**：`bio.nf/nextflow.config` 的缩进为 4 空格（顶层 `docker {}` 块），其余 7 个为 8 空格（`profiles { docker {} }` 块内）
 
-- **Acceptance Criteria**: `grep -r 'userEmulation' circdna.nf/nextflow.config circrna.nf/nextflow.config nanoseq.nf/nextflow.config isoseq.nf/nextflow.config fetchngs.nf/nextflow.config riboseq.nf/nextflow.config rnaseq/nextflow.config bio.nf/nextflow.config` 无输出
+- **Acceptance Criteria**: `grep -r 'userEmulation' eccdnaPipline/nextflow.config eccrnaPipline/nextflow.config nanoseq.nf/nextflow.config isoseq.nf/nextflow.config fetchngs.nf/nextflow.config riboseq.nf/nextflow.config rnaseq/nextflow.config bio.nf/nextflow.config` 无输出
 - **Test**: TR-1.1 `grep -c 'userEmulation'` 对上述 8 个文件均返回 0
 
 ## [ ] Task 2: 移除 12 个 bio.nf 模块测试配置中的 userEmulation 行

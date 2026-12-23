@@ -8,7 +8,7 @@
   - [ ] SubTask 1.4: 验证语法（`nextflow config . 2>/dev/null` 或 nextflow lint）
 
 - [ ] Task 2: ampliconsuite 迁移到 bio.nf + 官方镜像
-  - [ ] SubTask 2.1: 移动 `circdna.nf/modules/local/ampliconsuite/` → `bio.nf/modules/ampliconsuite/`
+  - [ ] SubTask 2.1: 移动 `eccdnaPipline/modules/local/ampliconsuite/` → `bio.nf/modules/ampliconsuite/`
   - [ ] SubTask 2.2: 更新 `main.nf` 第 6 行 container 为 `quay.io/biocontainers/ampliconsuite:1.6.0--pyh109da93_0`
   - [ ] SubTask 2.3: 更新 `environment.yml`：依赖改为 `bioconda::ampliconsuite=1.6.0`，移除 mosek channel/依赖
   - [ ] SubTask 2.4: 删除 `Dockerfile`

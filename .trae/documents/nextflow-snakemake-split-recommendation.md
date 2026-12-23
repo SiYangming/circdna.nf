@@ -1,6 +1,6 @@
 # Nextflow ↔ Snakemake 工作流划分建议
 
-> **目的**：基于 circdna.nf 三种模式（reference / eccdna / integrated）的当前架构与计算特性，给出"哪些保留在 Nextflow、哪些迁移到 Snakemake"的建议。
+> **目的**：基于 eccdnaPipline 三种模式（reference / eccdna / integrated）的当前架构与计算特性，给出"哪些保留在 Nextflow、哪些迁移到 Snakemake"的建议。
 >
 > **状态**：建议稿（待用户确认后再细化迁移计划）
 
@@ -230,24 +230,24 @@ Snakemake 迁移范围:
 
 ### Nextflow 侧（保留）
 
-- [modules/local/eccsplorer/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/eccsplorer/main.nf)
-- [modules/local/circle_map_pipeline/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/circle_map_pipeline/main.nf)
-- [modules/local/mosdepth/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/mosdepth/main.nf)
-- [subworkflows/local/bam_preprocessing/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/bam_preprocessing/main.nf)
+- [modules/local/eccsplorer/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/eccsplorer/main.nf)
+- [modules/local/circle_map_pipeline/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/circle_map_pipeline/main.nf)
+- [modules/local/mosdepth/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/mosdepth/main.nf)
+- [subworkflows/local/bam_preprocessing/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/bam_preprocessing/main.nf)
 
 ### Snakemake 侧（迁移目标）
 
-- [modules/local/candidate_merge/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/candidate_merge/main.nf)
-- [modules/local/ecc_score/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/modules/local/ecc_score/main.nf)
-- [bin/merge_candidates.py](file:///Users/siyangming/nextflow_nf_core/circdna.nf/bin/merge_candidates.py)
-- [bin/calculate_ecc_score.py](file:///Users/siyangming/nextflow_nf_core/circdna.nf/bin/calculate_ecc_score.py)
+- [modules/local/candidate_merge/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/candidate_merge/main.nf)
+- [modules/local/ecc_score/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/modules/local/ecc_score/main.nf)
+- [bin/merge_candidates.py](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/bin/merge_candidates.py)
+- [bin/calculate_ecc_score.py](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/bin/calculate_ecc_score.py)
 
 ### 三种模式入口
 
-- [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf) 第 271-329 行（模式路由）
-- [subworkflows/local/reference_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/reference_mode/main.nf)
-- [subworkflows/local/eccdna_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/eccdna_mode/main.nf)
-- [subworkflows/local/integrated_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/integrated_mode/main.nf)
+- [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf) 第 271-329 行（模式路由）
+- [subworkflows/local/reference_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/reference_mode/main.nf)
+- [subworkflows/local/eccdna_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/eccdna_mode/main.nf)
+- [subworkflows/local/integrated_mode/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/integrated_mode/main.nf)
 
 ---
 
@@ -268,7 +268,7 @@ Snakemake 迁移范围:
 
 3. **Snakemake 项目位置**：
 
-   - 选项 A：在 circdna.nf 仓库内新建 `snakemake/` 子目录
+   - 选项 A：在 eccdnaPipline 仓库内新建 `snakemake/` 子目录
    - 选项 B：新建独立仓库（如 `circdna-explore.smk`）
 
 4. **是否需要参数网格搜索**：

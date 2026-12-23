@@ -67,6 +67,10 @@ def main():
         names=["chrom", "start", "end", "p_chrom", "p_start", "p_end",
                "p_name", "p_qlen", "p_dir", "overlap"]
     )
+    # unify chromosome dtype so numeric names (e.g. "1".."5") and named chromosomes
+    # (Mt/Pt) are grouped under the same string key instead of splitting duplicate groups
+    df["chrom"] = df["chrom"].astype(str)
+    df["p_chrom"] = df["p_chrom"].astype(str)
     g = df.groupby(["chrom", "start", "end"]).agg(
         read_number=("p_name", "nunique"),
     ).reset_index()
@@ -85,6 +89,9 @@ def main():
     g[["chrom", "start", "end"]].to_csv(sites_bed, sep="\t", header=False, index=False)
     cov = BedTool(sites_bed).coverage(paf, counts=True, nonamecheck=True)
     cov_df = cov.to_dataframe(names=["chrom", "start", "end", "repeat_unit"])
+    # keep the join keys dtype-consistent for numeric-only chromosome names (e.g. Arabidopsis)
+    g["chrom"] = g["chrom"].astype(str)
+    cov_df["chrom"] = cov_df["chrom"].astype(str)
     g = g.merge(cov_df, on=["chrom", "start", "end"], how="left")
     g["repeat_unit"] = g["repeat_unit"].fillna(0).astype(int)
     g["ecc_len"] = g["end"] - g["start"]

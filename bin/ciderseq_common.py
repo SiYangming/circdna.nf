@@ -29,7 +29,7 @@ def find_cider_home():
         # (realpath resolves the /usr/local/bin symlink used in the container)
         real = os.path.realpath(exe)
         candidates.append(os.path.join(os.path.dirname(os.path.dirname(real)), 'libexec', 'ciderseq2'))
-    # source checkout layout: <repo>/ciderseq2 (sibling of circdna.nf)
+    # source checkout layout: <repo>/ciderseq2 (sibling of eccdnaPipline)
     candidates.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'ciderseq2'))
     for cand in candidates:
         if cand and os.path.isdir(os.path.join(cand, 'cider')):

@@ -26,7 +26,7 @@
 - [x] Task 3: 推送合并结果并同步到服务器
 
   - [x] 3.1 推送 `circdnalr` 到 `origin/circdnalr`（afb473c..e685e94）
-  - [x] 3.2 SSH 到服务器，在 `/data1/users/siyangming/PlanteccDNADB/circdna.nf` 执行 `git fetch origin` + `git checkout circdnalr`（服务器工作区原本干净）
+  - [x] 3.2 SSH 到服务器，在 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline` 执行 `git fetch origin` + `git checkout circdnalr`（服务器工作区原本干净）
   - [x] 3.3 核对服务器上测试数据存在：`testdatasets/ont/ont_eccdna_smoke.fastq.gz`（6.5M）、`testdatasets/pacbio/pacbio_eccdna_smoke.fastq.gz`（25M）、参考基因组（拟南芥 32M、水稻 99M）
   - [x] 3.4 验证服务器 nextflow 环境可用（conda env `nextflow` → nextflow 26.04.6；server.config docker.enabled=true）
 

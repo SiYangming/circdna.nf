@@ -16,8 +16,8 @@
 
 - Affected specs: eccsplorer_slim 原子化流水线
 - Affected code:
-  - `circdna.nf/conf/modules.config`（SEGEMEHL_ALIGN ext.args + publishDir）
-  - `circdna.nf/modules/local/haarz/main.nf`（awk 修复）
+  - `eccdnaPipline/conf/modules.config`（SEGEMEHL_ALIGN ext.args + publishDir）
+  - `eccdnaPipline/modules/local/haarz/main.nf`（awk 修复）
   - 重新验证：Docker 全流程运行
 
 ## ADDED Requirements

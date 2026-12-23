@@ -2,19 +2,19 @@
 
 ## Why
 
-`circdna.nf` 的服务器 profile 仍将参考基因组定位到旧的扁平目录 `/data1/users/siyangming/FASTA/`，而最新参考文件已经整理到 `/data1/users/siyangming/PublicDB/reference/<species>/`。如果不更新配置和运行文档，服务器运行会继续依赖错误路径，并误导使用者传入与现状不一致的 `--genome` 值。
+`eccdnaPipline` 的服务器 profile 仍将参考基因组定位到旧的扁平目录 `/data1/users/siyangming/FASTA/`，而最新参考文件已经整理到 `/data1/users/siyangming/PublicDB/reference/<species>/`。如果不更新配置和运行文档，服务器运行会继续依赖错误路径，并误导使用者传入与现状不一致的 `--genome` 值。
 
 ## What Changes
 
-- 更新 `circdna.nf/conf/server.config` 中服务器 profile 的参考基因组文件定位方式，使其指向 `/data1/users/siyangming/PublicDB/reference/<species>/` 下的最新 `.fa.gz` 文件。
+- 更新 `eccdnaPipline/conf/server.config` 中服务器 profile 的参考基因组文件定位方式，使其指向 `/data1/users/siyangming/PublicDB/reference/<species>/` 下的最新 `.fa.gz` 文件。
 - 逐项核对 `params.genomes` 中每个物种键与用户提供的最新参考文件清单，确保配置引用的是实际存在且已建立 `.fai`/`.gzi` 索引的压缩 FASTA。
-- 同步更新 `circdna.nf/SERVER_RUN_GUIDE.md` 中关于参考目录、FASTA 存放位置、物种运行命令和注意事项的描述，保证文档与 `server.config` 一致。
+- 同步更新 `eccdnaPipline/SERVER_RUN_GUIDE.md` 中关于参考目录、FASTA 存放位置、物种运行命令和注意事项的描述，保证文档与 `server.config` 一致。
 - 对多单倍型或双组装物种的文档说明进行收敛，避免指南继续展示与 `server.config` 不一致的 `--genome` 示例。
 
 ## Impact
 
 - Affected specs: 服务器 profile 下的本地参考基因组解析、服务器运行文档的物种命令示例
-- Affected code: `circdna.nf/conf/server.config`, `circdna.nf/SERVER_RUN_GUIDE.md`
+- Affected code: `eccdnaPipline/conf/server.config`, `eccdnaPipline/SERVER_RUN_GUIDE.md`
 
 ## ADDED Requirements
 

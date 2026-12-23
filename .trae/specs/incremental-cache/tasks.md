@@ -83,7 +83,7 @@
   - 执行完整的减量缓存验证流程
   - 记录每个步骤的 nextflow log 输出
   - 对比修改前后的 pipeline 输出一致性
-  - **关键发现**: 样本归并机制 (circdna.nf line 120) 导致样本级缓存不可用, 仅参考基因组任务缓存
+  - **关键发现**: 样本归并机制 (eccdnaPipline line 120) 导致样本级缓存不可用, 仅参考基因组任务缓存
 - **Acceptance Criteria Addressed**: AC-1, AC-2, AC-3, AC-4, AC-5 (部分, 受样本归并机制限制)
 - **Test Requirements**:
   - `programmatic` TR-3.1: 首次运行完成，3 个样本全部处理 ✅ (Run 1: 27 tasks)

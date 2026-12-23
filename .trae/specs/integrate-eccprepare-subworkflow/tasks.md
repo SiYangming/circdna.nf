@@ -1,8 +1,8 @@
 # Tasks
 
-- [x] Task 1: 拷贝 seqkit/concat nf-core 模块到 circdna.nf。
+- [x] Task 1: 拷贝 seqkit/concat nf-core 模块到 eccdnaPipline。
 
-  - [x] SubTask 1.1: 从 `/Users/siyangming/nextflow_nf_core/modules/modules/nf-core/seqkit/concat/` 拷贝到 `circdna.nf/modules/nf-core/seqkit/concat/`（含 main.nf, meta.yml, environment.yml, tests/）。
+  - [x] SubTask 1.1: 从 `/Users/siyangming/nextflow_nf_core/modules/modules/nf-core/seqkit/concat/` 拷贝到 `eccdnaPipline/modules/nf-core/seqkit/concat/`（含 main.nf, meta.yml, environment.yml, tests/）。
 
 - [x] Task 2: 创建 3 个 bin 自定义脚本（samplesheet_check 模式：bin/ 纯 Python + process 包装，共用 `quay.io/biocontainers/biopython:1.84`）。
 

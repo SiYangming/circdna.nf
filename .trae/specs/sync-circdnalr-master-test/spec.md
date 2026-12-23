@@ -10,9 +10,9 @@
 - 冲突解决策略：**同时保留** master 的短读长/ECC_SCORE/Snakemake 逻辑 与 circdnalr 的长读长逻辑；二进制测试数据保留 master 版本
 - 复用 master 内置 ONT/PacBio 冒烟测试数据（`testdatasets/ont/ont_eccdna_smoke.fastq.gz` 6.5MB、`testdatasets/pacbio/pacbio_eccdna_smoke.fastq.gz` 25MB）及 `testdatasets/reference/genome.fa`
 - 更新/新建长读长测试配置：`protocol=ont/pacbio`、`long_read_identifier=cresil,fled,flye,eccfinder`（全部四引擎）、`entrypoint=cleaned_fastq`
-- 合并结果推送到 GitHub（`origin/circdnalr`），同步到服务器 `/data1/users/siyangming/PlanteccDNADB/circdna.nf`
+- 合并结果推送到 GitHub（`origin/circdnalr`），同步到服务器 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline`
 - 通过 SSH 在服务器上分别运行 ONT 与 PacBio 长读长测试（各含四引擎），验证流程完整执行并产出结果
-- **注**：用户提到的 `metadata.csv`（`circdna.nf/circdna.nf/samplesheets/metadata.csv`）在本地与服务器均不存在（路径含重复 `circdna.nf` 段）；实际元数据源为 `SraRunInfo_eccDNA_all2.csv`。按用户确认，测试数据改用内置测试数据集，不再依赖 metadata.csv
+- **注**：用户提到的 `metadata.csv`（`eccdnaPipline/eccdnaPipline/samplesheets/metadata.csv`）在本地与服务器均不存在（路径含重复 `eccdnaPipline` 段）；实际元数据源为 `SraRunInfo_eccDNA_all2.csv`。按用户确认，测试数据改用内置测试数据集，不再依赖 metadata.csv
 
 ## Impact
 
@@ -27,7 +27,7 @@
   - `conf/test_nanopore_lr.config` / `conf/test_pacbio_lr.config`（测试配置）
   - `bin/check_samplesheet.py` / `subworkflows/local/input_check/main.nf`
   - `samplesheets/*`（circdna*\* 与 circdnalr*\* 系列）
-  - 服务器 `/data1/users/siyangming/PlanteccDNADB/circdna.nf`（同步 + 测试执行）
+  - 服务器 `/data1/users/siyangming/PlanteccDNADB/eccdnaPipline`（同步 + 测试执行）
 
 ## ADDED Requirements
 

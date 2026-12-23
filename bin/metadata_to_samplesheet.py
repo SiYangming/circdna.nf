@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
 metadata_to_samplesheet.py — map the representative metadata.csv into a runnable
-circdna.nf samplesheet using the §1.2 routing rules.
+eccdnaPipline samplesheet using the §1.2 routing rules.
 
 Columns (from plan §7):
     sample,fastq_1,fastq_2,input_bam,entrypoint,platform,assay,datatype,pair,concatemer,read_type,enrichment

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 完成 circdna.nf 主框架开发，打通 Illumina 数据的 Reference Mode、eccDNA Mode 与 Integrated Mode，并构建基础的 ECC_SCORE 评价评分系统（v1.0）。
+**Goal:** 完成 eccdnaPipline 主框架开发，打通 Illumina 数据的 Reference Mode、eccDNA Mode 与 Integrated Mode，并构建基础的 ECC_SCORE 评价评分系统（v1.0）。
 
 **Architecture:** 基于现有 nf-core/circdna 代码库，采用 Nextflow DSL2 模块化架构。通过 `params.mode` 控制三种模式（reference / eccdna / integrated）的调度。新增 mosdepth 深度分析、ECCsplorer 模块、Candidate Merge 脚本和 ECC_SCORE 计算模块。将现有 trimgalore 替换为 fastp，BWA 替换为 BWA-MEM2 以提升性能。
 
@@ -14,8 +14,8 @@
 
 ### 现有架构
 
-- **主入口**: [main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/main.nf) → 调用 `CIRCDNA` workflow
-- **主工作流**: [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf) - 包含输入检查、QC、比对、多个circDNA识别工具
+- **主入口**: [main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/main.nf) → 调用 `CIRCDNA` workflow
+- **主工作流**: [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf) - 包含输入检查、QC、比对、多个circDNA识别工具
 - **子工作流**: `subworkflows/local/` 下已有 input_check, bam_preprocessing, circle_map_pipeline, circle_finder_pipeline, ampliconarchitect_pipeline, unicycler_pipeline
 - **现有工具**: trimgalore (质控), BWA (比对), circexplorer2, circle_map, circle_finder, ampliconarchitect, unicycler
 - **Samplesheet**: 支持 FASTQ 和 BAM 两种格式，已支持 lane 列实现增量缓存
@@ -60,14 +60,14 @@
 
 | 文件路径                                                                                                                              | 修改内容                                             |
 | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf)                                     | 新增 mode 路由控制，调用三个 mode 子工作流           |
-| [nextflow.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/nextflow.config)                                               | 新增 mode, repeat_gff, ecc_score_weights 等参数      |
-| [conf/modules.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/modules.config)                                       | 新增 fastp, bwamem2, mosdepth, eccsplorer 等模块配置 |
-| [conf/base.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/base.config)                                             | 新增进程资源配置（如需）                             |
-| [conf/test_local.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/conf/test_local.config)                                 | 新增测试参数                                         |
-| [bin/check_samplesheet.py](file:///Users/siyangming/nextflow_nf_core/circdna.nf/bin/check_samplesheet.py)                             | 新增 datatype, platform, protocol 字段支持           |
-| [subworkflows/local/input_check/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/input_check/main.nf) | 支持新字段解析                                       |
-| [CHANGELOG.md](file:///Users/siyangming/nextflow_nf_core/circdna.nf/CHANGELOG.md)                                                     | 版本更新记录                                         |
+| [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf)                                     | 新增 mode 路由控制，调用三个 mode 子工作流           |
+| [nextflow.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/nextflow.config)                                               | 新增 mode, repeat_gff, ecc_score_weights 等参数      |
+| [conf/modules.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/modules.config)                                       | 新增 fastp, bwamem2, mosdepth, eccsplorer 等模块配置 |
+| [conf/base.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/base.config)                                             | 新增进程资源配置（如需）                             |
+| [conf/test_local.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/conf/test_local.config)                                 | 新增测试参数                                         |
+| [bin/check_samplesheet.py](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/bin/check_samplesheet.py)                             | 新增 datatype, platform, protocol 字段支持           |
+| [subworkflows/local/input_check/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/input_check/main.nf) | 支持新字段解析                                       |
+| [CHANGELOG.md](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/CHANGELOG.md)                                                     | 版本更新记录                                         |
 
 ---
 
@@ -87,7 +87,7 @@
 
 - [ ] **Step 1: 修改 check_samplesheet.py 支持新字段**
 
-在 [check_samplesheet.py](file:///Users/siyangming/nextflow_nf_core/circdna.nf/bin/check_samplesheet.py) 中扩展：
+在 [check_samplesheet.py](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/bin/check_samplesheet.py) 中扩展：
 
 1. 新增可选字段：`datatype`（gdna / eccdna）、`platform`（illumina / pacbio / ont）、`protocol`（short_read / long_read）
 2. 保留向后兼容：缺失字段时使用默认值（datatype=eccdna, platform=illumina, protocol=short_read）
@@ -108,7 +108,7 @@ def check_samplesheet(file_in, file_out, input_format):
 
 - [ ] **Step 2: 修改 input_check/main.nf 解析新字段**
 
-在 [input_check/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/input_check/main.nf) 的 `create_fastq_channels` 函数中：
+在 [input_check/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/input_check/main.nf) 的 `create_fastq_channels` 函数中：
 
 ```groovy
 def create_fastq_channels(LinkedHashMap row) {
@@ -140,7 +140,7 @@ SAMPLE_ECCDNA,eccdna_R1.fastq.gz,eccdna_R2.fastq.gz,eccdna,illumina,short_read
 运行测试验证 samplesheet 解析正确：
 
 ```bash
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 python bin/check_samplesheet.py testdatasets/samplesheet/samplesheet_local.csv /tmp/test_out.csv FASTQ
 ```
 
@@ -161,7 +161,7 @@ Expected: 输出文件包含正确的列，缺失字段有默认值
 
 - [ ] **Step 1: 在 nextflow.config 中新增 mode 参数**
 
-在 [nextflow.config](file:///Users/siyangming/nextflow_nf_core/circdna.nf/nextflow.config) 的 params 块中添加：
+在 [nextflow.config](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/nextflow.config) 的 params 块中添加：
 
 ```groovy
 // Mode options
@@ -172,9 +172,9 @@ ecc_score_w2               = 1.0           // Depth ratio 权重
 ecc_score_w3               = 0.5           // TE repeat penalty 权重
 ```
 
-- [ ] **Step 2: 在 circdna.nf 中新增 mode 校验和路由逻辑**
+- [ ] **Step 2: 在 eccdnaPipline 中新增 mode 校验和路由逻辑**
 
-在 [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf) 开头添加 mode 校验：
+在 [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf) 开头添加 mode 校验：
 
 ```groovy
 // Mode validation
@@ -229,7 +229,7 @@ if (params.mode == 'reference') {
 - [ ] **Step 1: 从 nf-core/modules 复制 fastp 模块**
 
 ```bash
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 # 从 modules 仓库复制 fastp 模块
 cp -r ../modules/modules/nf-core/fastp modules/nf-core/
 ```
@@ -304,13 +304,13 @@ process {
 - [ ] **Step 1: 从 nf-core/modules 复制 bwamem2 模块**
 
 ```bash
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 cp -r ../modules/modules/nf-core/bwamem2 modules/nf-core/
 ```
 
 - [ ] **Step 2: 修改 bam_preprocessing subworkflow**
 
-在 [bam_preprocessing/main.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/subworkflows/local/bam_preprocessing/main.nf) 中：
+在 [bam_preprocessing/main.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/subworkflows/local/bam_preprocessing/main.nf) 中：
 
 ```groovy
 // 替换 include
@@ -354,7 +354,7 @@ if (run_bwa) {
 - [ ] **Step 1: 从 nf-core/modules 复制 mosdepth 模块**
 
 ```bash
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 cp -r ../modules/modules/nf-core/mosdepth modules/nf-core/
 ```
 
@@ -430,7 +430,7 @@ workflow REFERENCE_MODE {
 
 - [ ] **Step 2: 在主工作流中集成 REFERENCE_MODE 调用**
 
-在 [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf) 中：
+在 [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf) 中：
 
 ```groovy
 include { REFERENCE_MODE } from '../subworkflows/local/reference_mode/main'
@@ -907,7 +907,7 @@ process CANDIDATE_MERGE {
 - [ ] **Step 3: 单元测试 merge_candidates.py**
 
 ```bash
-cd /Users/siyangming/nextflow_nf_core/circdna.nf
+cd /Users/siyangming/nextflow_nf_core/eccdnaPipline
 python bin/merge_candidates.py --help
 ```
 
@@ -1248,7 +1248,7 @@ workflow INTEGRATED_MODE {
 
 - [ ] **Step 1: 完整集成所有模式到主工作流**
 
-在 [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf) 中完成三种模式的完整调用
+在 [workflows/circdna.nf](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf) 中完成三种模式的完整调用
 
 - [ ] **Step 2: 创建测试 samplesheet**
 

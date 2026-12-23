@@ -1,8 +1,8 @@
-# circdna.nf 三代长读长 eccDNA 分析集成计划 (circdnalr) - 方案 B
+# eccdnaPipline 三代长读长 eccDNA 分析集成计划 (circdnalr) - 方案 B
 
 ## 1. 执行摘要
 
-在 `circdna.nf` v3.1.0 中集成 PacBio / ONT 三代长读长 eccDNA 分析流程。**方案 B：内部构建预处理子流程**，直接引用 nf-core 独立模块（PBCCS, LIMA, CHOPPER, PYCHOPPER）按需组装，而非调用完整的 `isoseq.nf` 或 `nanoseq.nf`。核心分析采用 **CReSIL（mapping）+ FLED（mapping）+ Flye（assembly）** 三引擎架构，并增加结果收敛与过滤子流程。
+在 `eccdnaPipline` v3.1.0 中集成 PacBio / ONT 三代长读长 eccDNA 分析流程。**方案 B：内部构建预处理子流程**，直接引用 nf-core 独立模块（PBCCS, LIMA, CHOPPER, PYCHOPPER）按需组装，而非调用完整的 `isoseq.nf` 或 `nanoseq.nf`。核心分析采用 **CReSIL（mapping）+ FLED（mapping）+ Flye（assembly）** 三引擎架构，并增加结果收敛与过滤子流程。
 
 ## 2. 方案决策理由
 
@@ -144,7 +144,7 @@
 
 **文件**: `modules/local/cresil_identify/main.nf`
 
-- **What**: 复制 `bio.nf/modules/cresil/identify/main.nf`，调整输入输出格式适配 circdna.nf。
+- **What**: 复制 `bio.nf/modules/cresil/identify/main.nf`，调整输入输出格式适配 eccdnaPipline。
 - **容器**: `quay.io/bioinfortools/cresil:1.2.1`（与 bio.nf 一致）。
 
 #### 4.3.2 Flye 模块
@@ -203,7 +203,7 @@ dependencies:
   - pysam
 ```
 
-**复制到 circdna.nf**: `modules/local/fled/main.nf` 和 `modules/local/fled/environment.yml`
+**复制到 eccdnaPipline**: `modules/local/fled/main.nf` 和 `modules/local/fled/environment.yml`
 
 ### 4.4 新建长读子流程
 

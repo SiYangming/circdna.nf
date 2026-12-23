@@ -2,7 +2,7 @@
 
 ## Why
 
-`ecc_pipe-main与ECCsplorer整合迁移指南（全量整合版）.md` 已经明确了 `circdna.nf` 上游、`eccdna.smk` 下游的总体路线，但对“二代测序相关的分析模块”还停留在结构级描述，缺少可直接落地的模块边界、输入输出契约和验证顺序。
+`ecc_pipe-main与ECCsplorer整合迁移指南（全量整合版）.md` 已经明确了 `eccdnaPipline` 上游、`eccdna.smk` 下游的总体路线，但对“二代测序相关的分析模块”还停留在结构级描述，缺少可直接落地的模块边界、输入输出契约和验证顺序。
 
 同时，现有真实测试规格主要验证 `test_local` 能否跑通，还没有把“利用 `-resume` 快速复测”定义为正式要求。为了后续实施不反复返工，需要把 NGS 分析模块设计与 `test_local` 真实验证策略一起规格化。
 
@@ -10,9 +10,9 @@
 
 - 明确记录 `ECCsplorer` 的迁移现状，区分“已迁移部分”和“本次需继续完成的部分”
 - 为二代测序主链补充一套可实现的分析模块设计，限定首期范围为：
-  - `circdna.nf` 上游 NGS 检测与交接
+  - `eccdnaPipline` 上游 NGS 检测与交接
   - `eccdna.smk` 下游 `score / standardize / distribution / deg / visualize`
-- 明确 `circdna.nf -> eccdna.smk` 的交接契约，包括 `handoff.tsv` 与 `samples.auto.yaml` 的字段要求
+- 明确 `eccdnaPipline -> eccdna.smk` 的交接契约，包括 `handoff.tsv` 与 `samples.auto.yaml` 的字段要求
 - 明确 `eccdna.smk` 的 NGS 下游规则边界、脚本来源和阶段顺序
 - 将 `test_local` 真实测试从“单次全量跑通”升级为“首轮真实跑通 + 后续利用 `-resume` 快速复测”
 - 约束首期只覆盖二代测序主链，不把 `AA / CReSIL / FLED / ECCsplorer clu` 纳入本次验收
@@ -20,18 +20,18 @@
 ## Impact
 
 - Affected specs:
-  - `circdna.nf/.trae/specs/migrate-exploration-to-snakemake`
-  - `circdna.nf/.trae/specs/verify-test-local-real-run`
-  - `circdna.nf/.trae/specs/rename-samplesheets-and-real-test`
-  - `circdna.nf/.trae/specs/add-eccsplorer-database-and-control`
+  - `eccdnaPipline/.trae/specs/migrate-exploration-to-snakemake`
+  - `eccdnaPipline/.trae/specs/verify-test-local-real-run`
+  - `eccdnaPipline/.trae/specs/rename-samplesheets-and-real-test`
+  - `eccdnaPipline/.trae/specs/add-eccsplorer-database-and-control`
   - `ECCsplorer/.trae/specs/build-eccsplorer-from-source-and-bam-support`
 - Affected code:
-  - `circdna.nf/workflows/circdna.nf`
-  - `circdna.nf/subworkflows/local/eccdna_mode/main.nf`
-  - `circdna.nf/subworkflows/local/input_check/main.nf`
-  - `circdna.nf/modules/local/export_handoff/`
-  - `circdna.nf/bin/export_handoff_manifest.py`
-  - `circdna.nf/conf/test_local.config`
+  - `eccdnaPipline/workflows/circdna.nf`
+  - `eccdnaPipline/subworkflows/local/eccdna_mode/main.nf`
+  - `eccdnaPipline/subworkflows/local/input_check/main.nf`
+  - `eccdnaPipline/modules/local/export_handoff/`
+  - `eccdnaPipline/bin/export_handoff_manifest.py`
+  - `eccdnaPipline/conf/test_local.config`
   - `eccdna.smk/Snakefile`
   - `eccdna.smk/config/config.yaml`
   - `eccdna.smk/config/samples.template.yaml`
@@ -51,7 +51,7 @@
 
 #### Scenario: 已迁移能力
 
-- **WHEN** 审查当前 `circdna.nf` 与相关已完成规格
+- **WHEN** 审查当前 `eccdnaPipline` 与相关已完成规格
 - **THEN** 系统 SHALL 认定以下能力已经迁移到现有主链：
   - `map` 模式作为 `ECCSPLORER` / `ECCSPLORER_WITH_CONTROL` 模块接入 `eccdna` 主链
   - FASTQ / BAM 双输入支持
@@ -71,11 +71,11 @@
 
 ### Requirement: 二代测序主链交接清单
 
-系统 SHALL 在 `circdna.nf` 的 `eccdna` 模式末端导出一套供 `eccdna.smk` 直接消费的交接清单，而不是继续依赖手工维护样本路径。
+系统 SHALL 在 `eccdnaPipline` 的 `eccdna` 模式末端导出一套供 `eccdna.smk` 直接消费的交接清单，而不是继续依赖手工维护样本路径。
 
 #### Scenario: 导出 handoff 契约
 
-- **WHEN** 用户执行 `circdna.nf` 的 `eccdna` 模式并完成 NGS 检测主链
+- **WHEN** 用户执行 `eccdnaPipline` 的 `eccdna` 模式并完成 NGS 检测主链
 - **THEN** 系统 SHALL 产出 `handoff.tsv`
 - **AND** 系统 SHALL 同步产出 `samples.auto.yaml`
 - **AND** 两个文件 SHALL 至少包含 `sample`、`group`、`genome`、`eccsplorer_bed`、`circle_map_bed`、`eccdna_mosdepth_bed`
@@ -171,5 +171,5 @@
 
 ### Requirement: 首期同时覆盖所有检测器与所有模式
 
-**Reason**: 当前任务目标明确指向 `circdna.nf` 二代测序相关分析模块设计，若同时纳入长读长与扩展检测器会扩大范围并削弱可交付性。
+**Reason**: 当前任务目标明确指向 `eccdnaPipline` 二代测序相关分析模块设计，若同时纳入长读长与扩展检测器会扩大范围并削弱可交付性。
 **Migration**: `AA / CReSIL / FLED / ECCsplorer clu` 保持在后续扩展阶段，另行建变更或在后续规格中追加。

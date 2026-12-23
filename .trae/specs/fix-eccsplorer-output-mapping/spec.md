@@ -2,18 +2,18 @@
 
 ## Why
 
-`circdna.nf/modules/local/eccsplorer/main.nf` 的 script 块使用 `mv ${prefix}_output/*_candidates.bed` 和 `mv ${prefix}_output/*_junction_reads.txt` 重命名 ECCsplorer 输出，但 ECCsplorer 从不生成这两个文件名。实际输出文件位于 `${prefix}_output/eccpipe_results/mapping_results/` 下，文件名为 `TR_hiconf-ECC-REGIONS.bed`、`TR_lowconf-ECC-regions.bed`、`TR.trns.txt` 等。
+`eccdnaPipline/modules/local/eccsplorer/main.nf` 的 script 块使用 `mv ${prefix}_output/*_candidates.bed` 和 `mv ${prefix}_output/*_junction_reads.txt` 重命名 ECCsplorer 输出，但 ECCsplorer 从不生成这两个文件名。实际输出文件位于 `${prefix}_output/eccpipe_results/mapping_results/` 下，文件名为 `TR_hiconf-ECC-REGIONS.bed`、`TR_lowconf-ECC-regions.bed`、`TR.trns.txt` 等。
 
 由于 `mv` 的 glob 匹配不到任何文件，`|| touch` 兜底创建了 0 字节空文件，导致 `circdna_test_local_eccdna/eccsplorer/` 下 6 个文件全部为空。实际工作目录中 ECCsplorer 正常生成了 78 个高置信度 eccDNA 区域和 2388 个低置信度区域，但未被发布到输出目录。
 
 ## What Changes
 
-- 修复 `circdna.nf/modules/local/eccsplorer/main.nf` 的 script 块：将 `*_candidates.bed` 和 `*_junction_reads.txt` 的 glob 替换为 ECCsplorer 真实输出文件名
+- 修复 `eccdnaPipline/modules/local/eccsplorer/main.nf` 的 script 块：将 `*_candidates.bed` 和 `*_junction_reads.txt` 的 glob 替换为 ECCsplorer 真实输出文件名
 - 新增输出声明：`eccpipe_results` 目录（完整 ECCsplorer 结果树）、`lowconf_ecc_regions`（低置信度区域）、`alignment_stats`（比对统计）、`ecc_sequences`（eccDNA 序列）
-- 更新 `circdna.nf/modules/local/eccsplorer/meta.yml`：补充新增输出的描述
-- 更新 `circdna.nf/conf/modules.config` 的 ECCSPLORER publishDir：发布所有新增输出
+- 更新 `eccdnaPipline/modules/local/eccsplorer/meta.yml`：补充新增输出的描述
+- 更新 `eccdnaPipline/conf/modules.config` 的 ECCSPLORER publishDir：发布所有新增输出
 - 同步修复 `bio.nf/modules/eccsplorer/main.nf` 和 `bio.nf/modules/eccsplorer/meta.yml`（保持上游模块集合一致）
-- 更新 `circdna.nf/CHANGELOG.md`：v4.2.1 版本下新增条目
+- 更新 `eccdnaPipline/CHANGELOG.md`：v4.2.1 版本下新增条目
 - 版本 bump：v4.2.0 → v4.2.1（PATCH，bug fix）
 
 ### 文件名映射关系
@@ -36,13 +36,13 @@
 
 - Affected specs: 无（本次为 bug fix，不改变模块接口契约）
 - Affected code:
-  - `circdna.nf/modules/local/eccsplorer/main.nf`（核心修复）
-  - `circdna.nf/modules/local/eccsplorer/meta.yml`（补充输出描述）
-  - `circdna.nf/conf/modules.config`（publishDir 更新）
+  - `eccdnaPipline/modules/local/eccsplorer/main.nf`（核心修复）
+  - `eccdnaPipline/modules/local/eccsplorer/meta.yml`（补充输出描述）
+  - `eccdnaPipline/conf/modules.config`（publishDir 更新）
   - `bio.nf/modules/eccsplorer/main.nf`（同步修复）
   - `bio.nf/modules/eccsplorer/meta.yml`（同步更新）
-  - `circdna.nf/CHANGELOG.md`（版本记录）
-  - `circdna.nf/nextflow.config`（版本号 bump）
+  - `eccdnaPipline/CHANGELOG.md`（版本记录）
+  - `eccdnaPipline/nextflow.config`（版本号 bump）
 
 ## MODIFIED Requirements
 
@@ -90,10 +90,10 @@ ECCSPLORER 模块 SHALL 正确映射 ECCsplorer 工具的实际输出文件到�
 
 ### Requirement: bio.nf 上游模块同步
 
-`bio.nf/modules/eccsplorer/main.nf` SHALL 与 `circdna.nf/modules/local/eccsplorer/main.nf` 保持同步，确保上游模块集合与下游流程使用相同的输出映射逻辑。
+`bio.nf/modules/eccsplorer/main.nf` SHALL 与 `eccdnaPipline/modules/local/eccsplorer/main.nf` 保持同步，确保上游模块集合与下游流程使用相同的输出映射逻辑。
 
 #### Scenario: bio.nf 模块同步
 
-- **WHEN** circdna.nf 的 ECCSPLORER 模块输出映射被修复
+- **WHEN** eccdnaPipline 的 ECCSPLORER 模块输出映射被修复
 - **THEN** bio.nf 的 ECCSPLORER 模块 SHALL 应用相同的修复
 - **AND** bio.nf 的 `meta.yml` SHALL 同步更新输出描述

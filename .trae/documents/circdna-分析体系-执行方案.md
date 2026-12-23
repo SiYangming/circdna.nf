@@ -1,8 +1,8 @@
-# circdna.nf 三代 eccDNA 分析体系完善计划
+# eccdnaPipline 三代 eccDNA 分析体系完善计划
 
-> 本文档在 `circdna-分析体系-蓝图设计.md` 基础上，针对 `circdna.nf` 和 `circdnalr.nf` 两个流程给出可执行的修改方案。
+> 本文档在 `circdna-分析体系-蓝图设计.md` 基础上，针对 `eccdnaPipline` 和 `circdnalr.nf` 两个流程给出可执行的修改方案。
 >
-> **范围说明**：本计划仅覆盖 `circdna.nf` 与 `circdnalr.nf`。`circrna.nf` 已有其他任务在完善，本次不修改。
+> **范围说明**：本计划仅覆盖 `eccdnaPipline` 与 `circdnalr.nf`。`eccrnaPipline` 已有其他任务在完善，本次不修改。
 
 ## 一、容器与模块构建策略（强制约定）
 
@@ -16,9 +16,9 @@
 
 ### 1.2 模块来源优先级
 
-1. **优先**：`nf-core modules install <tool>` 安装到 `circdna.nf/modules/nf-core/`
-2. **次选**：若 nf-core 无对应模块，先在 **bio.nf** 仓库新建分支构建模块，验证通过后复制到 `circdna.nf/modules/local/`
-3. **subworkflow 同样遵循**：先在 bio.nf 验证，再复制到 `circdna.nf/subworkflows/local/`
+1. **优先**：`nf-core modules install <tool>` 安装到 `eccdnaPipline/modules/nf-core/`
+2. **次选**：若 nf-core 无对应模块，先在 **bio.nf** 仓库新建分支构建模块，验证通过后复制到 `eccdnaPipline/modules/local/`
+3. **subworkflow 同样遵循**：先在 bio.nf 验证，再复制到 `eccdnaPipline/subworkflows/local/`
 
 ### 1.3 双分支策略
 
@@ -29,7 +29,7 @@
 
 ## 二、当前状态分析
 
-### 2.1 circdna.nf（v3.1.0）
+### 2.1 eccdnaPipline（v3.1.0）
 
 **已具备**：
 
@@ -71,78 +71,78 @@
 
 ### 2.2 circdnalr.nf（v1.0.0dev）
 
-**可保留资产**（迁入 `circdna.nf` 的 `circdnalr` 分支）：
+**可保留资产**（迁入 `eccdnaPipline` 的 `circdnalr` 分支）：
 
 | 资产                          | 路径                                                                                                                             | 保留理由                                                                                                                                      | 迁入目标                                                                                     |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| **NanoPlot 模块**             | `circdnalr.nf/modules/nf-core/nanoplot/`                                                                                         | 长读 QC 必需，circdna.nf 缺失                                                                                                                 | `circdna.nf/modules/nf-core/nanoplot/`（通过 `nf-core modules install nanoplot` 安装最新版） |
-| **平台自动切换设计**          | `circdnalr.nf/conf/modules.config` 中 `MINIMAP2_ALIGN.ext.args = { meta.platform == 'pacbio' ? '-ax map-hifi' : '-ax map-ont' }` | **核心设计**：通过 meta.platform 驱动 minimap2 preset 自动切换。circdna.nf 已采纳此设计（`-x map-hifi`/`-x map-ont`），仅参考 publishDir 模式 | ✅ 已整合到 circdna.nf 的 `conf/modules.config`，保持 `meta.platform` 驱动                   |
-| **多识别器并行机制**          | `circdnalr.nf/workflows/circdna_lr.nf` 中 `circle_identifier.tokenize(',').collect { it.trim().toLowerCase() }`                  | 优雅的逗号分隔多选设计，可同时跑 CReSIL+ecc_finder_map+ecc_finder_asm                                                                         | 参考，circdna.nf 已有类似机制（`long_read_identifier`），确保一致性                          |
-| **test_pacbio.config 思路**   | `circdnalr.nf/conf/test_pacbio.config`                                                                                           | 测试样本来源（PRJNA896947 CHO-K1, ~33MB 20k reads）、资源限制（2 CPU/6GB/6h）                                                                 | `circdna.nf/conf/test_pacbio_lr.config`，需将 GitHub URL 数据本地化                          |
-| **test_nanopore.config 思路** | `circdnalr.nf/conf/test_nanopore.config`                                                                                         | 测试样本来源（PRJNA1251131, ~9MB 1.5k reads）、资源限制                                                                                       | `circdna.nf/conf/test_nanopore_lr.config`，需将 GitHub URL 数据本地化                        |
-| **长读模块 publishDir 模式**  | `circdnalr.nf/conf/modules.config`                                                                                               | NanoPlot/minimap2/samtools/ecc_finder 的完整输出目录结构（qc/alignment/eccdna/multiqc）                                                       | 参考，整合到 circdna.nf 的 `conf/modules.config`                                             |
-| **WorkflowCircdnalr.groovy**  | `circdnalr.nf/lib/WorkflowCircdnalr.groovy`                                                                                      | MultiQC summary 生成逻辑、引用文本                                                                                                            | 参考迁移到 circdna.nf 的 `lib/WorkflowCircdna.groovy`                                        |
+| **NanoPlot 模块**             | `circdnalr.nf/modules/nf-core/nanoplot/`                                                                                         | 长读 QC 必需，eccdnaPipline 缺失                                                                                                                 | `eccdnaPipline/modules/nf-core/nanoplot/`（通过 `nf-core modules install nanoplot` 安装最新版） |
+| **平台自动切换设计**          | `circdnalr.nf/conf/modules.config` 中 `MINIMAP2_ALIGN.ext.args = { meta.platform == 'pacbio' ? '-ax map-hifi' : '-ax map-ont' }` | **核心设计**：通过 meta.platform 驱动 minimap2 preset 自动切换。eccdnaPipline 已采纳此设计（`-x map-hifi`/`-x map-ont`），仅参考 publishDir 模式 | ✅ 已整合到 eccdnaPipline 的 `conf/modules.config`，保持 `meta.platform` 驱动                   |
+| **多识别器并行机制**          | `circdnalr.nf/workflows/circdna_lr.nf` 中 `circle_identifier.tokenize(',').collect { it.trim().toLowerCase() }`                  | 优雅的逗号分隔多选设计，可同时跑 CReSIL+ecc_finder_map+ecc_finder_asm                                                                         | 参考，eccdnaPipline 已有类似机制（`long_read_identifier`），确保一致性                          |
+| **test_pacbio.config 思路**   | `circdnalr.nf/conf/test_pacbio.config`                                                                                           | 测试样本来源（PRJNA896947 CHO-K1, ~33MB 20k reads）、资源限制（2 CPU/6GB/6h）                                                                 | `eccdnaPipline/conf/test_pacbio_lr.config`，需将 GitHub URL 数据本地化                          |
+| **test_nanopore.config 思路** | `circdnalr.nf/conf/test_nanopore.config`                                                                                         | 测试样本来源（PRJNA1251131, ~9MB 1.5k reads）、资源限制                                                                                       | `eccdnaPipline/conf/test_nanopore_lr.config`，需将 GitHub URL 数据本地化                        |
+| **长读模块 publishDir 模式**  | `circdnalr.nf/conf/modules.config`                                                                                               | NanoPlot/minimap2/samtools/ecc_finder 的完整输出目录结构（qc/alignment/eccdna/multiqc）                                                       | 参考，整合到 eccdnaPipline 的 `conf/modules.config`                                             |
+| **WorkflowCircdnalr.groovy**  | `circdnalr.nf/lib/WorkflowCircdnalr.groovy`                                                                                      | MultiQC summary 生成逻辑、引用文本                                                                                                            | 参考迁移到 eccdnaPipline 的 `lib/WorkflowCircdna.groovy`                                        |
 
 > **ecc_finder 模块来源决策**：circdnalr.nf 的 `modules/local/eccfinder/{map,asm}.nf` 为简化版（单文件、无 meta.yml、用 `map-sr`/`asm-sr` 统一命令通过 `--data-type` 切换平台）。**bio.nf 已有更完整的 ecc_finder 模块**（`map_ont`/`map_sr`/`asm_ont`/`asm_sr` 四个子模块，含完整 meta.yml + environment.yml + tests + testdata），按模块来源优先级策略，**应从 bio.nf 迁移完整版**，放弃 circdnalr.nf 的简化版。
 
-> **CReSIL 模块说明**：circdnalr.nf 用 CReSIL 1.1.1（旧版单 `detect` 命令），bio.nf 用 CReSIL 1.2.1（新版拆为 trim/identify/identify_wgls/annotate/visualize 5 个模块）。circdna.nf v3.1.0 已集成 bio.nf 的完整版本，无需从 circdnalr.nf 迁移。
+> **CReSIL 模块说明**：circdnalr.nf 用 CReSIL 1.1.1（旧版单 `detect` 命令），bio.nf 用 CReSIL 1.2.1（新版拆为 trim/identify/identify_wgls/annotate/visualize 5 个模块）。eccdnaPipline v3.1.0 已集成 bio.nf 的完整版本，无需从 circdnalr.nf 迁移。
 
-> **samplesheet schema 不一致问题**：circdnalr.nf 的 `assets/schema_input.json` 定义格式为 `sample,fastq,platform`（单 fastq + 平台列），但 `samplesheets/circdnalr_*.csv` 实际生成的是 `sample,fastq_1,fastq_2`（双 fastq 列、无 platform 列、第二列留空），二者不匹配。迁移时需统一为 circdna.nf 的 `sample,fastq_1,fastq_2` 格式（已在 v3.1.0 中支持长读单端）。
+> **samplesheet schema 不一致问题**：circdnalr.nf 的 `assets/schema_input.json` 定义格式为 `sample,fastq,platform`（单 fastq + 平台列），但 `samplesheets/circdnalr_*.csv` 实际生成的是 `sample,fastq_1,fastq_2`（双 fastq 列、无 platform 列、第二列留空），二者不匹配。迁移时需统一为 eccdnaPipline 的 `sample,fastq_1,fastq_2` 格式（已在 v3.1.0 中支持长读单端）。
 
 **直接删除/放弃**：
 
-- `main.nf`、`workflows/circdna_lr.nf`、`nextflow.config`、`nextflow_schema.json` —— 已被 circdna.nf v3.1.0 取代
-- `lib/Utils.groovy`、`conf/base.config` —— 已被 circdna.nf v3.1.0 取代
-- `samplesheets/` —— 已在 circdna.nf/samplesheets/circdnalr\_\*.csv 中存在，且路径写死需重新生成
+- `main.nf`、`workflows/circdna_lr.nf`、`nextflow.config`、`nextflow_schema.json` —— 已被 eccdnaPipline v3.1.0 取代
+- `lib/Utils.groovy`、`conf/base.config` —— 已被 eccdnaPipline v3.1.0 取代
+- `samplesheets/` —— 已在 eccdnaPipline/samplesheets/circdnalr\_\*.csv 中存在，且路径写死需重新生成
 - `CHANGE&FIX/20260701.md` —— 历史记录，无技术价值
-- `CRESIL_DETECT` 简化版（`modules/local/cresil/detect.nf`，v1.1.1）—— circdna.nf 已有更完整的 CReSIL 1.2.1（trim+identify+identify_wgls+annotate+visualize）
+- `CRESIL_DETECT` 简化版（`modules/local/cresil/detect.nf`，v1.1.1）—— eccdnaPipline 已有更完整的 CReSIL 1.2.1（trim+identify+identify_wgls+annotate+visualize）
 - `ECCFINDER_MAP`/`ECCFINDER_ASM` 简化版（`modules/local/eccfinder/{map,asm}.nf`）—— bio.nf 有更完整的 4 子模块版本
-- `assets/email_template.*`、`assets/multiqc_config.yml` —— nf-core 通用模板，circdna.nf 已有
+- `assets/email_template.*`、`assets/multiqc_config.yml` —— nf-core 通用模板，eccdnaPipline 已有
 - `tree.txt`、`acc_list.txt` —— 辅助文件，无迁移价值
 
 **结论（2026-07-24 最终评估）**：
 
-经逐文件核查，circdnalr.nf 的**所有可保留资产均已迁移**到 circdna.nf 的 circdnalr 分支：
+经逐文件核查，circdnalr.nf 的**所有可保留资产均已迁移**到 eccdnaPipline 的 circdnalr 分支：
 
-| circdnalr.nf 资产                                       | 迁移状态      | circdna.nf 对应位置                                                                            |
+| circdnalr.nf 资产                                       | 迁移状态      | eccdnaPipline 对应位置                                                                            |
 | ------------------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| NanoPlot 模块 (`modules/nf-core/nanoplot/`)             | ✅ 已迁移     | `circdna.nf/modules/nf-core/nanoplot/`（含 tests）                                             |
-| 平台自动切换设计 (`conf/modules.config` MINIMAP2_ALIGN) | ✅ 已采纳     | `circdna.nf/conf/modules.config`（`-x map-hifi`/`-x map-ont`）                                 |
-| 长读 publishDir 模式                                    | ✅ 已整合     | `circdna.nf/conf/modules.config`（long_read/ 目录结构）                                        |
-| 多识别器并行机制 (`workflows/circdna_lr.nf`)            | ✅ 已采纳     | `circdna.nf/workflows/circdna.nf`（`long_read_identifier` 逗号分隔）                           |
-| test_pacbio/test_nanopore 配置思路                      | ✅ 已参考重建 | `circdna.nf/conf/test_pacbio_lr.config` + `test_nanopore_lr.config`（数据本地化）              |
-| WorkflowCircdnalr.groovy                                | ❌ 无迁移价值 | 仅含 NanoPlot/Minimap2/Samtools/MultiQC 4 条引用，circdna.nf 已有自己的 WorkflowCircdna.groovy |
+| NanoPlot 模块 (`modules/nf-core/nanoplot/`)             | ✅ 已迁移     | `eccdnaPipline/modules/nf-core/nanoplot/`（含 tests）                                             |
+| 平台自动切换设计 (`conf/modules.config` MINIMAP2_ALIGN) | ✅ 已采纳     | `eccdnaPipline/conf/modules.config`（`-x map-hifi`/`-x map-ont`）                                 |
+| 长读 publishDir 模式                                    | ✅ 已整合     | `eccdnaPipline/conf/modules.config`（long_read/ 目录结构）                                        |
+| 多识别器并行机制 (`workflows/circdna_lr.nf`)            | ✅ 已采纳     | `eccdnaPipline/workflows/circdna.nf`（`long_read_identifier` 逗号分隔）                           |
+| test_pacbio/test_nanopore 配置思路                      | ✅ 已参考重建 | `eccdnaPipline/conf/test_pacbio_lr.config` + `test_nanopore_lr.config`（数据本地化）              |
+| WorkflowCircdnalr.groovy                                | ❌ 无迁移价值 | 仅含 NanoPlot/Minimap2/Samtools/MultiQC 4 条引用，eccdnaPipline 已有自己的 WorkflowCircdna.groovy |
 | ecc_finder 简化版 (`modules/local/eccfinder/`)          | ❌ 已放弃     | 改用 bio.nf 完整版 4 子模块                                                                    |
-| CReSIL v1.1.1 简化版 (`modules/local/cresil/detect.nf`) | ❌ 已放弃     | circdna.nf 已有 CReSIL v1.2.1 完整版                                                           |
-| samplesheets/ (路径写死)                                | ❌ 无迁移价值 | circdna.nf/samplesheets/ 已重新生成                                                            |
-| assets/、docs/、.github/                                | ❌ 无迁移价值 | nf-core 通用模板，circdna.nf 已有                                                              |
-| lib/Utils.groovy、conf/base.config                      | ❌ 已被取代   | circdna.nf 已有更完整版本                                                                      |
+| CReSIL v1.1.1 简化版 (`modules/local/cresil/detect.nf`) | ❌ 已放弃     | eccdnaPipline 已有 CReSIL v1.2.1 完整版                                                           |
+| samplesheets/ (路径写死)                                | ❌ 无迁移价值 | eccdnaPipline/samplesheets/ 已重新生成                                                            |
+| assets/、docs/、.github/                                | ❌ 无迁移价值 | nf-core 通用模板，eccdnaPipline 已有                                                              |
+| lib/Utils.groovy、conf/base.config                      | ❌ 已被取代   | eccdnaPipline 已有更完整版本                                                                      |
 
 > **circdnalr.nf 已无任何剩余保留价值。所有有用资产均已迁移完毕。**
 >
-> **处理决策**：直接删除整个 `circdnalr.nf/` 目录（依赖 GitHub 版本控制保留历史，无需本地归档）。删除时机：在 circdna.nf circdnalr 分支的当前未提交改动提交并验证 stub 测试通过后执行。
+> **处理决策**：直接删除整个 `circdnalr.nf/` 目录（依赖 GitHub 版本控制保留历史，无需本地归档）。删除时机：在 eccdnaPipline circdnalr 分支的当前未提交改动提交并验证 stub 测试通过后执行。
 
 ## 三、修改方案
 
-### 3.1 circdna.nf（circdnalr 分支，v3.2.0）
+### 3.1 eccdnaPipline（circdnalr 分支，v3.2.0）
 
 #### 3.1.1 资产迁移
 
 ##### A. ecc_finder 模块迁移（从 bio.nf 迁移完整版）
 
 **来源**：`bio.nf/modules/ecc_finder/{map_ont,map_sr,asm_ont,asm_sr}/`（每个子模块含 `main.nf` + `meta.yml` + `environment.yml` + `tests/` + `testdata/`）
-**目标**：`circdna.nf/modules/local/ecc_finder/{map_ont,map_sr,asm_ont,asm_sr}/`
+**目标**：`eccdnaPipline/modules/local/ecc_finder/{map_ont,map_sr,asm_ont,asm_sr}/`
 
 > **为什么不从 circdnalr.nf 迁移**：circdnalr.nf 的 ecc_finder 为简化版（单文件 `map.nf`/`asm.nf`，无 meta.yml，用 `map-sr`/`asm-sr` 统一命令通过 `--data-type` 切换平台，无测试）。bio.nf 的版本按平台拆分为 4 个独立子模块（`map_ont`/`map_sr`/`asm_ont`/`asm_sr`），更符合 ecc_finder 原生设计，且自带完整测试和 testdata。按模块来源优先级策略，优先使用 bio.nf 完整版。
 
 **迁移步骤**：
 
-1. 从 bio.nf 的 `ecc_finder` 分支复制 4 个子模块到 `circdna.nf/modules/local/ecc_finder/`：
+1. 从 bio.nf 的 `ecc_finder` 分支复制 4 个子模块到 `eccdnaPipline/modules/local/ecc_finder/`：
    ```
-   cp -r bio.nf/modules/ecc_finder/map_ont  circdna.nf/modules/local/ecc_finder/map_ont/
-   cp -r bio.nf/modules/ecc_finder/map_sr   circdna.nf/modules/local/ecc_finder/map_sr/
-   cp -r bio.nf/modules/ecc_finder/asm_ont  circdna.nf/modules/local/ecc_finder/asm_ont/
-   cp -r bio.nf/modules/ecc_finder/asm_sr   circdna.nf/modules/local/ecc_finder/asm_sr/
+   cp -r bio.nf/modules/ecc_finder/map_ont  eccdnaPipline/modules/local/ecc_finder/map_ont/
+   cp -r bio.nf/modules/ecc_finder/map_sr   eccdnaPipline/modules/local/ecc_finder/map_sr/
+   cp -r bio.nf/modules/ecc_finder/asm_ont  eccdnaPipline/modules/local/ecc_finder/asm_ont/
+   cp -r bio.nf/modules/ecc_finder/asm_sr   eccdnaPipline/modules/local/ecc_finder/asm_sr/
    ```
 2. 保留各子模块的 `main.nf` + `meta.yml` + `environment.yml`，可选保留 `tests/` 和 `testdata/`（用于模块级测试）
 3. 容器配置：bio.nf 版本使用 `quay.io/bioinfortools/ecc_finder:1.0.0`（用户自构建频道），已满足策略
@@ -173,7 +173,7 @@ dependencies:
 
 ##### B. NanoPlot 模块安装
 
-**方式**：通过 `nf-core modules install nanoplot` 直接安装到 `circdna.nf/modules/nf-core/nanoplot/`
+**方式**：通过 `nf-core modules install nanoplot` 直接安装到 `eccdnaPipline/modules/nf-core/nanoplot/`
 
 **验证**：`nf-core modules list local` 应显示 nanoplot
 
@@ -184,12 +184,12 @@ dependencies:
 > - PacBio 测试数据：PRJNA896947 CHO-K1（~33MB, 20k reads），参考基因组 chr1_subset.fa
 > - Nanopore 测试数据：PRJNA1251131（~9MB, 1.5k reads），参考基因组 chr22_subset.fa
 
-**新建** `circdna.nf/conf/test_pacbio_lr.config`：
+**新建** `eccdnaPipline/conf/test_pacbio_lr.config`：
 
 ```groovy
 params {
     config_profile_name        = 'Test PacBio Long-Read profile'
-    config_profile_description = 'Minimal PacBio eccDNA dataset for circdna.nf long-read pipeline'
+    config_profile_description = 'Minimal PacBio eccDNA dataset for eccdnaPipline long-read pipeline'
 
     max_cpus   = 2
     max_memory = '6.GB'
@@ -208,12 +208,12 @@ params {
 }
 ```
 
-**新建** `circdna.nf/conf/test_nanopore_lr.config`：
+**新建** `eccdnaPipline/conf/test_nanopore_lr.config`：
 
 ```groovy
 params {
     config_profile_name        = 'Test Nanopore Long-Read profile'
-    config_profile_description = 'Minimal Nanopore eccDNA dataset for circdna.nf long-read pipeline'
+    config_profile_description = 'Minimal Nanopore eccDNA dataset for eccdnaPipline long-read pipeline'
 
     max_cpus   = 2
     max_memory = '6.GB'
@@ -239,11 +239,11 @@ test_pacbio_lr     { includeConfig 'conf/test_pacbio_lr.config' }
 test_nanopore_lr   { includeConfig 'conf/test_nanopore_lr.config' }
 ```
 
-**测试数据本地化**：需将 circdnalr.nf 的 GitHub URL 数据下载到 `circdna.nf/testdatasets/` 和 `circdna.nf/samplesheets/` 下，避免依赖外部仓库。
+**测试数据本地化**：需将 circdnalr.nf 的 GitHub URL 数据下载到 `eccdnaPipline/testdatasets/` 和 `eccdnaPipline/samplesheets/` 下，避免依赖外部仓库。
 
 #### 3.1.2 新增 ecc_finder 子流程（第四引擎）
 
-**新建文件**：`circdna.nf/subworkflows/local/eccfinder_pipeline/main.nf`
+**新建文件**：`eccdnaPipline/subworkflows/local/eccfinder_pipeline/main.nf`
 
 > **设计说明**：bio.nf 的 ecc_finder 按平台拆分为 4 个子模块（`map_ont`/`map_sr`/`asm_ont`/`asm_sr`），子流程根据 `params.protocol` 自动选择对应平台模块。`eccfinder_mode` 控制运行 map（mapping-based）、asm（assembly-based）还是 both。
 
@@ -333,10 +333,10 @@ if (run_eccfinder) {
 **模块来源策略**：
 
 1. 尝试 `nf-core modules install sniffles2` / `nf-core modules install cutesv` / `nf-core modules install svim`
-2. 若 nf-core 无对应模块，按 1.2 节策略在 bio.nf 新建分支构建后复制到 `circdna.nf/modules/local/`
+2. 若 nf-core 无对应模块，按 1.2 节策略在 bio.nf 新建分支构建后复制到 `eccdnaPipline/modules/local/`
 3. 容器优先 `quay.io/biocontainers/<tool>`，无则自构建上传至 `quay.io/bioinfortools/<tool>` 和 `anaconda.org/yangmingsi/<tool>`
 
-**新建子流程**：`circdna.nf/subworkflows/local/sv_detection_pipeline/main.nf`
+**新建子流程**：`eccdnaPipline/subworkflows/local/sv_detection_pipeline/main.nf`
 
 ```groovy
 include { SNIFFLES2 } from '../../../modules/nf-core/sniffles2/main'
@@ -397,9 +397,9 @@ if (params.run_sv_for_wgs && params.protocol in ["pacbio", "ont"]) {
   1. `quay.io/biocontainers/deconcat`、`quay.io/biocontainers/tidehunter`、`quay.io/biocontainers/circleseeker`
   2. 若无，构建 docker 镜像推送至 `quay.io/bioinfortools/<tool>:<version>`
   3. conda 包推送至 `anaconda.org/yangmingsi/<tool>`
-- 验证通过后复制到 `circdna.nf/modules/local/{deconcat,tidehunter,circleseeker}/`
+- 验证通过后复制到 `eccdnaPipline/modules/local/{deconcat,tidehunter,circleseeker}/`
 
-**新建子流程**：`circdna.nf/subworkflows/local/ciderseq_pipeline/main.nf`
+**新建子流程**：`eccdnaPipline/subworkflows/local/ciderseq_pipeline/main.nf`
 
 ```groovy
 include { DECONCAT     } from '../../../modules/local/deconcat/main'
@@ -452,7 +452,7 @@ if (params.ciderseq_enabled) {
 
 #### 3.1.5 新增 NanoPlot 长读 QC 步骤
 
-**修改文件**：`circdna.nf/subworkflows/local/long_read_preprocessing/main.nf`
+**修改文件**：`eccdnaPipline/subworkflows/local/long_read_preprocessing/main.nf`
 
 在 `LONG_READ_PREPROCESSING` 开头增加 NanoPlot QC：
 
@@ -498,7 +498,7 @@ withName: 'NANOPLOT' {
 
 **模块来源策略**：
 
-- `bedtools/intersect` 已存在于 `circdna.nf/modules/local/bedtools/intersect/`
+- `bedtools/intersect` 已存在于 `eccdnaPipline/modules/local/bedtools/intersect/`
 - annotation 整合脚本为自定义 Python，新建 `modules/local/annotate_eccdna/`
 - 按 1.2 节策略，先在 bio.nf 新建 `modules/annotate_eccdna/`，验证后复制
 
@@ -529,7 +529,7 @@ if __name__ == '__main__':
     annotate(args.input, args.gene_bed, args.te_bed, args.repeat_bed, args.cds_bed, args.output)
 ```
 
-**新建子流程**：`circdna.nf/subworkflows/local/eccdna_annotation/main.nf`
+**新建子流程**：`eccdnaPipline/subworkflows/local/eccdna_annotation/main.nf`
 
 ```groovy
 include { ANNOTATE_ECCDNA } from '../../../modules/local/annotate_eccdna/main'
@@ -582,7 +582,7 @@ support_reads | support_method | platform | technology | circularity_score |
 breakpoint_confidence | gene | TE | repeat | GC | copy_number | abundance
 ```
 
-**新建子流程**：`circdna.nf/subworkflows/local/unified_output/main.nf`
+**新建子流程**：`eccdnaPipline/subworkflows/local/unified_output/main.nf`
 
 ```groovy
 workflow UNIFIED_OUTPUT {
@@ -652,7 +652,7 @@ include { UNIFIED_OUTPUT } from '../subworkflows/local/unified_output/main'
 
 #### 3.1.9 Metadata 分层系统
 
-**新建目录**：`circdna.nf/metadata/eccDNA/`
+**新建目录**：`eccdnaPipline/metadata/eccDNA/`
 
 按计划第 4 节，每个物种一个 TSV：
 
@@ -766,10 +766,10 @@ withName: 'SNIFFLES2' {
 **Bug 5: ✅ 已修复 — minimap2 preset 切换为 meta.platform 驱动**
 
 - **当前状态**：`conf/modules.config` 中 `MINIMAP2_ALIGN` 的 `ext.args` 已改为 `{ meta.platform == "pacbio" ? "-x map-hifi" : "-x map-ont" }`，使用 `meta.platform` 驱动。
-- **注意**：circdnalr.nf 中使用 `-ax map-hifi`（含 `a` 前缀，输出 SAM 格式），circdna.nf 中使用 `-x map-hifi`（仅 preset）。两者均可工作，但 `-ax` 会显式指定输出格式为 SAM。保持 circdna.nf 现有 `-x` 写法即可（minimap2 默认输出 SAM）。
+- **注意**：circdnalr.nf 中使用 `-ax map-hifi`（含 `a` 前缀，输出 SAM 格式），eccdnaPipline 中使用 `-x map-hifi`（仅 preset）。两者均可工作，但 `-ax` 会显式指定输出格式为 SAM。保持 eccdnaPipline 现有 `-x` 写法即可（minimap2 默认输出 SAM）。
 - **无需额外操作**。
 
-### 3.2 circdna.nf（master 分支，v3.2.1）
+### 3.2 eccdnaPipline（master 分支，v3.2.1）
 
 > 二代流程改动较小，仅做必要完善。
 
@@ -800,11 +800,11 @@ if (params.trimmer == "fastp") {
 
 ### 3.3 circdnalr.nf 处理
 
-**步骤 1**：将 3.1.1 中列出的资产复制到 `circdna.nf` 的 `circdnalr` 分支。
+**步骤 1**：将 3.1.1 中列出的资产复制到 `eccdnaPipline` 的 `circdnalr` 分支。
 
 **步骤 2**：完成资产迁移并验证后，将 `circdnalr.nf/` 整体归档为 `circdnalr.nf.archive/` 或直接删除。
 
-**步骤 3**：在 `circdna.nf/CHANGELOG.md` 中明确记录"合并 circdnalr.nf 资产"的变更条目。
+**步骤 3**：在 `eccdnaPipline/CHANGELOG.md` 中明确记录"合并 circdnalr.nf 资产"的变更条目。
 
 ## 四、实施顺序与依赖
 
@@ -847,13 +847,13 @@ Phase 4: CIDER-seq（circdnalr 分支）❌ 待实现
 ├─ 在 bio.nf 新建分支 ciderseq
 ├─ 构建 deconcat/tidehunter/circleseeker 三个模块
 ├─ 检查 biocontainers；无则自构建上传至 quay.io/bioinfortools + anaconda.org/yangmingsi
-├─ 复制到 circdna.nf/modules/local/
+├─ 复制到 eccdnaPipline/modules/local/
 ├─ 新建 CIDERSEQ_PIPELINE 子流程
 └─ 集成到主流程
 
 Phase 5: Annotation + 统一输出（circdnalr 分支）❌ 待实现
 ├─ 在 bio.nf 新建 annotate_eccdna 模块
-├─ 复制到 circdna.nf/modules/local/
+├─ 复制到 eccdnaPipline/modules/local/
 ├─ 编写 bin/unify_eccdna_output.py + bin/annotate_eccdna.py
 ├─ 新建 ECCDNA_ANNOTATION + UNIFIED_OUTPUT 子流程
 └─ 集成到主流程
@@ -915,9 +915,9 @@ Phase 8: 二代完善（master 分支）❌ 待实现
 | B     | Enriched eccDNA + PacBio      | 2          | SRR16958693 (CIDER), SRR26069818 (RCA)                                                   |
 | C     | Enriched eccDNA + ONT         | 7          | ERR12724336, ERR6326020, SRR24335762, SRR24693334, SRR36603439, SRR28004411, SRR31773424 |
 | D     | WGS / genome-skimming         | 10         | ERR11838731, SRR30359583, ERR12723706, ERR11535563 等                                    |
-| E     | RNA-seq（不进入 eccDNA 流程） | 2          | ERR10889820, ERR12724677（归 circrna.nf）                                                |
+| E     | RNA-seq（不进入 eccDNA 流程） | 2          | ERR10889820, ERR12724677（归 eccrnaPipline）                                                |
 
-> **A+B+C = 18 条核心 eccDNA 数据**，是 circdna.nf 的主要处理对象。D 类 10 条作为 WGS 参考用于 SV 验证和基因组背景。
+> **A+B+C = 18 条核心 eccDNA 数据**，是 eccdnaPipline 的主要处理对象。D 类 10 条作为 WGS 参考用于 SV 验证和基因组背景。
 
 ## 五、假设与决策
 
@@ -940,7 +940,7 @@ Phase 8: 二代完善（master 分支）❌ 待实现
 
 ## 六、验证步骤
 
-### 6.1 circdna.nf（circdnalr 分支）
+### 6.1 eccdnaPipline（circdnalr 分支）
 
 0. **Bug 修复验证（Phase 0）**：
 
@@ -987,7 +987,7 @@ Phase 8: 二代完善（master 分支）❌ 待实现
    - `--protocol short_read --circle_identifier circle_map_realign` 二代流程不变
    - `--protocol pacbio --long_read_identifier cresil,fled,flye` 三引擎回归
 
-### 6.2 circdna.nf（master 分支）
+### 6.2 eccdnaPipline（master 分支）
 
 1. **fastp 验证**：
 
@@ -999,12 +999,12 @@ Phase 8: 二代完善（master 分支）❌ 待实现
 
 ### 6.3 整体一致性验证
 
-- `nf-core lint circdna.nf/` 无致命错误
+- `nf-core lint eccdnaPipline/` 无致命错误
 - `unified_eccdna.tsv` 字段名与下游 Snakemake 整合层期望一致
 
 ## 七、修改文件清单
 
-### 7.1 circdna.nf（circdnalr 分支，v3.2.0）
+### 7.1 eccdnaPipline（circdnalr 分支，v3.2.0）
 
 **新增文件**：
 
@@ -1045,7 +1045,7 @@ Phase 8: 二代完善（master 分支）❌ 待实现
 
 > **注**：Phase 0 中 Bug 1/2/3/5 已在当前代码中修复，无需修改 `long_read_mapping/main.nf`、`fled_pipeline/main.nf`、`flye_pipeline/main.nf`、`long_read_filtering/main.nf`、`conf/modules.config`（MINIMAP2_ALIGN 部分）。仅 Bug 4 需新建测试配置文件。
 
-### 7.2 circdna.nf（master 分支，v3.2.1）
+### 7.2 eccdnaPipline（master 分支，v3.2.1）
 
 **新增文件**：
 
@@ -1062,7 +1062,7 @@ Phase 8: 二代完善（master 分支）❌ 待实现
 
 ### 7.3 circdnalr.nf 处理
 
-- 复制资产到 `circdna.nf` 的 `circdnalr` 分支
+- 复制资产到 `eccdnaPipline` 的 `circdnalr` 分支
 - 归档为 `circdnalr.nf.archive/` 或删除
 
 ### 7.4 bio.nf 新建分支与模块（外部依赖）
@@ -1117,8 +1117,8 @@ integration/
 
 输入：
 
-- `circdna.nf` → `unified_eccdna.tsv` + `unified_eccdna.bed` + `unified_eccdna.fa`
-- circrna.nf 输出（由其他任务负责）
+- `eccdnaPipline` → `unified_eccdna.tsv` + `unified_eccdna.bed` + `unified_eccdna.fa`
+- eccrnaPipline 输出（由其他任务负责）
 - 基因组注释、TE 注释、表达矩阵
 
 输出：`Circular DNA-RNA atlas`（按计划第 18 节的三类关联）。
@@ -1127,5 +1127,5 @@ integration/
 
 **计划生成时间**：2026-07-24
 **分支策略**：circdnalr 分支（三代）+ master 分支（二代）
-**版本目标**：circdna.nf v3.2.0/v3.2.1
-**范围**：仅 circdna.nf 与 circdnalr.nf；circrna.nf 由其他任务处理
+**版本目标**：eccdnaPipline v3.2.0/v3.2.1
+**范围**：仅 eccdnaPipline 与 circdnalr.nf；eccrnaPipline 由其他任务处理

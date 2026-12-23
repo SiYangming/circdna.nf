@@ -22,21 +22,21 @@
 | `short_read` | Illumina NGS short-read detection (default) |
 | `pacbio` / `ont` | Long-read detection via `--long_read_identifier` (cresil/fled/flye/eccfinder/circleseeker) |
 
-> **Note**: The `integrated` mode was removed in v4.0.0. ECC_SCORE scoring was moved to `eccdna.smk` (independent post-processing layer, located at `/Users/siyangming/nextflow_nf_core/eccdna.smk`), which consumes circdna.nf detection outputs.
+> **Note**: The `integrated` mode was removed in v4.0.0. ECC_SCORE scoring was moved to `eccdna.smk` (independent post-processing layer, located at `/Users/siyangming/nextflow_nf_core/eccdna.smk`), which consumes eccdnaPipline detection outputs.
 
 ---
 
 ## 2. Directory Architecture
 
 ```
-circdna.nf/
+eccdnaPipline/
 ├── main.nf                          # ENTRY POINT: orchestrates workflow lifecycle
 ├── nextflow.config                  # GLOBAL CONFIG: params, profiles, manifests
 ├── nextflow_schema.json             # PARAMETER SCHEMA: auto-generated from params
 ├── modules.json                     # MODULE MANIFEST: all module dependencies
 │
 ├── workflows/
-│   └── circdna.nf                   # TOP-LEVEL WORKFLOW: mode selection + data routing
+│   └── eccdnaPipline                   # TOP-LEVEL WORKFLOW: mode selection + data routing
 │
 ├── subworkflows/local/              # CUSTOM SUBWORKFLOWS
 │   ├── input_check/main.nf          #   Samplesheet parsing + validation
@@ -532,8 +532,8 @@ params.mode == 'eccdna'     → ECCDNA_MODE (+ optional legacy/blackbox/slim bra
 ### 7.8 ECC_SCORE (moved to eccdna.smk)
 
 - ECC_SCORE scoring was moved to `eccdna.smk` (independent post-processing layer) in v4.0.0
-- `eccdna.smk` consumes circdna.nf detection outputs (mosdepth bed, eccsplorer bed, circle_map bed)
-- Data flow: `circdna.nf (detection) → eccdna.smk (scoring)`
+- `eccdna.smk` consumes eccdnaPipline detection outputs (mosdepth bed, eccsplorer bed, circle_map bed)
+- Data flow: `eccdnaPipline (detection) → eccdna.smk (scoring)`
 
 ### 7.9 Platform Values
 
@@ -661,14 +661,14 @@ nextflow run main.nf \
 
 | 项目           | 路径                                                                                                               | 关联关系                                                  |
 | -------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| **circdna.nf** | 本地：`/Users/siyangming/nextflow_nf_core/circdna.nf` · 服务器：`/data1/users/siyangming/PlanteccDNADB/circdna.nf` | eccDNA 检测（本流程）                                     |
-| **circrna.nf** | `/Users/siyangming/nextflow_nf_core/circrna.nf`                                                                    | circRNA 检测；共享 SRA 元数据与部分样本表                 |
+| **eccdnaPipline** | 本地：`/Users/siyangming/nextflow_nf_core/eccdnaPipline` · 服务器：`/data1/users/siyangming/PlanteccDNADB/eccdnaPipline` | eccDNA 检测（本流程）                                     |
+| **eccrnaPipline** | `/Users/siyangming/nextflow_nf_core/eccrnaPipline`                                                                    | circRNA 检测；共享 SRA 元数据与部分样本表                 |
 | **eccdna.smk** | `/Users/siyangming/nextflow_nf_core/eccdna.smk`                                                                    | 独立后处理层：消费本流程检测产物并产出 ECC_SCORE 评分 BED |
 
 **Shared Resources**:
 
 - `samplesheets/SraRunInfo_eccDNA_all2.csv` — SRA 元数据（TaxID、ScientificName），用于物种目录核对
-- `samplesheets/circrna_*.csv` — circRNA 样本表（与 circrna.nf 共享）
+- `samplesheets/circrna_*.csv` — circRNA 样本表（与 eccrnaPipline 共享）
 
 ---
 

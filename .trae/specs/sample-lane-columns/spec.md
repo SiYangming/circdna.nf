@@ -26,7 +26,7 @@
 
 ### 当前机制
 
-[workflows/circdna.nf:118-121](file:///Users/siyangming/nextflow_nf_core/circdna.nf/workflows/circdna.nf#L118-L121) 中存在隐式样本归并逻辑：
+[workflows/circdna.nf:118-121](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/workflows/circdna.nf#L118-L121) 中存在隐式样本归并逻辑：
 
 ```nextflow
 .map { meta, fastq ->
@@ -44,7 +44,7 @@
 
 ### 验证结果
 
-在 [incremental-cache spec](file:///Users/siyangming/nextflow_nf_core/circdna.nf/.trae/specs/incremental-cache/checklist.md) 的 4 次缓存测试中，仅参考基因组任务（BWA_INDEX, SAMTOOLS_FAIDX）被缓存，样本级任务全部为 NEW，证实了此问题。
+在 [incremental-cache spec](file:///Users/siyangming/nextflow_nf_core/eccdnaPipline/.trae/specs/incremental-cache/checklist.md) 的 4 次缓存测试中，仅参考基因组任务（BWA_INDEX, SAMTOOLS_FAIDX）被缓存，样本级任务全部为 NEW，证实了此问题。
 
 ## Functional Requirements
 
