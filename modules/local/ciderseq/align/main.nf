@@ -6,7 +6,7 @@ process CIDERSEQ_ALIGN {
     container 'quay.io/bioinfortools/ciderseq2:2.0.0'
 
     input:
-    tuple val(meta), path(reads)
+    tuple val(meta), path(reads, stageAs: 'input/*')
     path(config)
     path(targets)
     val(genome)
@@ -20,7 +20,7 @@ process CIDERSEQ_ALIGN {
 
     script:
     def args = task.ext.args ?: ''
-    prefix = task.ext.prefix ?: "${meta.id}.${genome}.aligned"
+    prefix = task.ext.prefix ?: "${meta.id}.${genome}"
     """
     ciderseq_align.py \\
         --config ${config} \\
@@ -40,7 +40,7 @@ process CIDERSEQ_ALIGN {
     """
 
     stub:
-    prefix = task.ext.prefix ?: "${meta.id}.${genome}.aligned"
+    prefix = task.ext.prefix ?: "${meta.id}.${genome}"
     """
     touch ${prefix}.fa
 

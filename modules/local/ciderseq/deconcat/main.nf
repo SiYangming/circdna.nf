@@ -6,7 +6,7 @@ process CIDERSEQ_DECONCAT {
     container 'quay.io/bioinfortools/ciderseq2:2.0.0'
 
     input:
-    tuple val(meta), path(reads)
+    tuple val(meta), path(reads, stageAs: 'input/*')
     path(config)
 
     output:
