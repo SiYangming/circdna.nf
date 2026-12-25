@@ -1,0 +1,3 @@
+genome_key	species	haplotype	fasta	gene_anno	gene_flag	extra_annos	repeat_gff	chrom_fix	chrom_map_path	organelle_chroms	run_homer	run_repeat	note
+Example_thaliana	Example thaliana	NA	inputs/reference/Example_thaliana/genome.fa.gz	inputs/reference/Example_thaliana/genes.gtf.gz	-gtf		inputs/reference/Example_thaliana/repeats.gff3.gz	none		Pt,Mt	1	1	example protein-coding GTF + RepeatMasker; Pt/Mt treated as organelle
+Example_sativa	Example sativa	NA	inputs/reference/Example_sativa/genome.fa.gz	inputs/reference/Example_sativa/genes.gff3.gz	-gtf	inputs/reference/Example_sativa/ncRNA.gff3.gz		map_file	config/chrom_maps/Example_sativa.tsv	ChrC,ChrM	1	0	gff3 primary + extra ncRNA; strip_version or map_file

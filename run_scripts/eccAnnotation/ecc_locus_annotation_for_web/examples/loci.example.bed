@@ -1,0 +1,4 @@
+# 标准 BED6：chrom  start  end  uid  score  strand（uid 可由 lib_anno.locus_uid 生成）
+1	12345	13567	0123456789abcdef	0	+
+1	23456	24678	89abcdef01234567	0	-
+2	900000	902500	abcdef0123456789	0	.

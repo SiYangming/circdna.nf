@@ -1,0 +1,11 @@
+name: ecc_locus_annotation_web
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.9
+  - numpy>=1.22
+  - bedtools>=2.30
+  # HOMER 需单独安装并确保 annotatePeaks.pl 在 PATH 中：
+  #   conda install -c bioconda homer      （或官方 configureHomer.pl 安装，推荐后者）
+  - gzip

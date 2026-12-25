@@ -35,3 +35,9 @@ testdatasets/pacbio/*consistency.fastq.gz
 # Host-local artifacts
 .apptainer-cache/
 *.bak*
+
+# Host-local MOSEK license for AmpliconArchitect; do not commit
+run_scripts/mosek/
+
+# Host-local run logs; do not commit
+run_scripts/logs/

@@ -1,0 +1,3 @@
+species	kind	accession	length	source_organism	title	path
+Example_thaliana	plastid	EXAMPLE_PT	150000	Example thaliana	Example plastid	inputs/reference/Example_thaliana/plastid.fa
+Example_thaliana	mitochondrion	EXAMPLE_MT	400000	Example thaliana	Example mitochondrion	inputs/reference/Example_thaliana/mitochondrion.fa
